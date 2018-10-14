@@ -148,7 +148,7 @@ void Screen::onKeyUp()
 {
   period = HAL_GetTick() - lastTime;
   lastTime = 0;
-  if (period > 700)
+  if (period > 8000)
   {
     onLongClick();
   } else
