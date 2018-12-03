@@ -57,9 +57,10 @@
 #include <tim.h>
 #include <ctime>
 
-#define BUFFER_LENGTH 16
+#define BUFFER_LENGTH 1
 uint16_t bufferIn[BUFFER_LENGTH];
-uint16_t bufferOut[BUFFER_LENGTH] = {1024, 1024, 800, 800, 800, 800, 1024, 1000, 800, 100, 756, 756, 23, 23, 1000, 1000};
+uint16_t bufferOut[BUFFER_LENGTH];// = {1024, 1024, 800, 800, 800, 800, 1024, 1000, 800, 100, 756, 756, 23, 23, 1000,
+                                     //1000};
 
 
 NavigationController navigationController;
@@ -107,13 +108,26 @@ void HAL_I2S_RxHalfCpltCallback(I2S_HandleTypeDef *hi2s) {
               the HAL_I2S_RxHalfCpltCallback could be implemented in the user file
      */
 }
-
+bool started = false;
 void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s) {
     /* Prevent unused argument(s) compilation warning */
 //    UNUSED(hi2s);
     /* NOTE : This function Should not be modified, when the callback is needed,
               the HAL_I2S_RxCpltCallback could be implemented in the user file
      */
+    for (int i = 0; i < BUFFER_LENGTH; ++i) {
+        bufferOut[i] = bufferIn[i];
+    }
+    if(!started){
+            HAL_I2S_Transmit_DMA(&hi2s3, bufferOut, BUFFER_LENGTH);
+        started= true;
+    }
+//    HAL_I2S_Transmit_DMA(&hi2s3, bufferOut, BUFFER_LENGTH);
+
+//    HAL_I2S_Transmit_DMA(&hi2s3, bufferOut, BUFFER_LENGTH);
+//    HAL_I2S_Receive_DMA(&hi2s2, bufferIn, BUFFER_LENGTH);
+
+
 }
 
 void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s) {
@@ -160,9 +174,7 @@ int main(void) {
     MX_TIM2_Init();
     MX_I2S2_Init();
     MX_I2S3_Init();
-    time_t t;
 
-    srand((unsigned) time(&t));
     /* Initialize interrupts */
     MX_NVIC_Init();
     /* USER CODE BEGIN 2 */
@@ -208,10 +220,6 @@ int main(void) {
     HAL_I2S_Receive_DMA(&hi2s2, bufferIn, BUFFER_LENGTH);
     HAL_I2S_Transmit_DMA(&hi2s3, bufferOut, BUFFER_LENGTH);
     while (1) {
-//        for (int i = 0; i < BUFFER_LENGTH; ++i) {
-//            bufferOut[i] = rand() % 1024;
-//        }
-//        HAL_I2S_Transmit_DMA(&hi2s3, bufferOut, BUFFER_LENGTH);
     }
     /* USER CODE END WHILE */
 
@@ -239,7 +247,7 @@ void SystemClock_Config(void) {
     RCC_OscInitStruct.HSIState = RCC_HSI_ON;
     RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
     RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
-    RCC_OscInitStruct.PLL.PLLMUL = RCC_PLL_MUL9;
+    RCC_OscInitStruct.PLL.PLLMUL = RCC_PLL_MUL16;
     if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK) {
         _Error_Handler(__FILE__, __LINE__);
     }

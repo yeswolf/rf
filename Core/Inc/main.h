@@ -49,6 +49,9 @@
 
 /* Private define ------------------------------------------------------------*/
 
+#define INPUT_TEST_Pin GPIO_PIN_1
+#define INPUT_TEST_GPIO_Port GPIOC
+
 /* ########################## Assert Selection ############################## */
 /**
   * @brief Uncomment the line below to expanse the "assert_param" macro in the 
