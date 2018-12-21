@@ -25,7 +25,7 @@ SET(LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/STM32F103RCTx_FLASH.ld)
 #Uncomment for software floating point
 #SET(FPU_FLAGS "-mfloat-abi=soft")
 
-SET(COMMON_FLAGS "-mcpu=cortex-m3 ${FPU_FLAGS} -mthumb -mthumb-interwork -ffunction-sections -fdata-sections -g -fno-common -fmessage-length=0 -specs=nosys.specs -specs=nano.specs")
+SET(COMMON_FLAGS "-mcpu=cortex-m3 ${FPU_FLAGS} -mthumb -mthumb-interwork -ffunction-sections -fdata-sections -g -fno-common -fmessage-length=0 -specs=nosys.specs -specs=nano.specs -specs=rdimon.specs -lc -lrdimon")
 
 SET(CMAKE_CXX_FLAGS_INIT "${COMMON_FLAGS} -std=c++11")
 SET(CMAKE_C_FLAGS_INIT "${COMMON_FLAGS} -std=gnu99")
@@ -43,6 +43,7 @@ include_directories(Inc
         Core/Inc
         Core/Inc/adafruit
         Core/Inc/adafruit/Fonts
+        Core/Inc/nrf24
         Core/Inc/menu
         Core/Inc/menu/screens
         Core/Inc/menu/screens/base
@@ -51,7 +52,6 @@ include_directories(Inc
         Drivers/STM32F1xx_HAL_Driver/Inc/Legacy
         Drivers/CMSIS/Device/ST/STM32F1xx/Include
         Drivers/CMSIS/Include
-
         )
 
 add_executable(${PROJECT_NAME}.elf ${SOURCES} ${LINKER_SCRIPT} )
@@ -69,6 +69,7 @@ Building ${BIN_FILE}")
 
 add_custom_target(UPLOAD
         ${COMP_PATH}/arm-none-eabi-gdb -iex "target remote tcp:127.0.0.1:3333"
+        -iex "monitor arm semihosting enable"
         -iex "monitor program $<TARGET_FILE:${PROJECT_NAME}.elf>"
         -iex "monitor reset init"
         -iex "disconnect" -iex "quit")
