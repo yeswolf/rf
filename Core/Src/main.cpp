@@ -136,10 +136,10 @@ uint32_t i, j, k;
 // Length of received payload
 static uint8_t payload_length;
 
-#define DEMO_RX_SINGLE      1 // Single address receiver (1 pipe)
+#define DEMO_RX_SINGLE      0 // Single address receiver (1 pipe)
 #define DEMO_RX_MULTI       0 // Multiple address receiver (3 pipes)
 #define DEMO_RX_SOLAR       0 // Solar temperature sensor receiver
-#define DEMO_TX_SINGLE      0 // Single address transmitter (1 pipe)
+#define DEMO_TX_SINGLE      1 // Single address transmitter (1 pipe)
 #define DEMO_TX_MULTI       0 // Multiple address transmitter (3 pipes)
 #define DEMO_RX_SINGLE_ESB  0 // Single address receiver with Enhanced ShockBurst (1 pipe)
 #define DEMO_TX_SINGLE_ESB  0 // Single address transmitter with Enhanced ShockBurst (1 pipe)
@@ -569,10 +569,9 @@ int runRadio(void) {
     // The main loop
     j = 0;
 //    int tx_res = nRF24_TransmitPacket((uint8_t*)&bufferIn, BUFFER_LENGTH*2);
-
+    HAL_I2S_Receive_DMA(&hi2s2, nRF24_payload, 4);
   while (1) {
 
-      HAL_StatusTypeDef receive = HAL_I2S_Receive(&hi2s2, nRF24_payload, 4, 2000);
       int tx_res = nRF24_TransmitPacket((uint8_t*)&nRF24_payload, static_cast<uint8_t>(payload_length * 2));
     switch (tx_res) {
       case nRF24_TX_SUCCESS:
