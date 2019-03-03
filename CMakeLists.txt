@@ -69,7 +69,6 @@ Building ${BIN_FILE}")
 
 add_custom_target(UPLOAD
         ${COMP_PATH}/arm-none-eabi-gdb -iex "target remote tcp:127.0.0.1:3333"
-        -iex "monitor arm semihosting enable"
         -iex "monitor program $<TARGET_FILE:${PROJECT_NAME}.elf>"
         -iex "monitor reset init"
         -iex "disconnect" -iex "quit")
