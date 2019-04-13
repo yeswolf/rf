@@ -34,7 +34,7 @@
 //		//flush any remaining bytes
 //		do_rxflush: StrobeCmd(CMD_RX);
 //		StrobeCmd(CMD_RFR);
-//		Set_FIFO_len(0xff, 0x01);  // 复位FIFO指针
+//		SetFifoLen(0xff, 0x01);  // 复位FIFO指针
 //		A7190_set_state(IDLE);
 //	}	//end receive interrupt (FIFOP)
 //
@@ -42,7 +42,7 @@
 //	if (A7190_read_state() == BUSY_TX) {
 //		//Finished TX, do call back
 //		A7190_set_state(IDLE);
-//		Set_FIFO_len(0xff, 0x01);  // 复位FIFO指针
+//		SetFifoLen(0xff, 0x01);  // 复位FIFO指针
 //		StrobeCmd( CMD_RX);
 //		StrobeCmd(CMD_RFR);
 //	}

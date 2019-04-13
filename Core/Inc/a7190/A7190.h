@@ -1,16 +1,11 @@
-#ifndef A7190_H
-#define A7190_H
-#ifdef __cplusplus
-extern "C" {
-#endif
+#ifndef H
+#define H
+
 
 #include "stm32f1xx_hal.h"
 #include "A7190reg.h"
 #include "define.h"
 #include "main.h"
-
-#define CS_ENABLE()  HAL_GPIO_WritePin(SPI1_SS_GPIO_Port, SPI1_SS_Pin, GPIO_PIN_RESET);__NOP();__NOP();__NOP()
-#define CS_DISABLE() HAL_GPIO_WritePin(SPI1_SS_GPIO_Port, SPI1_SS_Pin, GPIO_PIN_SET);
 
 typedef enum {
     BUSY_TX = 0x01,
@@ -20,53 +15,77 @@ typedef enum {
     LOCK_A7190 = 0x05
 } rtx_state_t;
 
+class A7190 {
+public:
+    SPI_HandleTypeDef *hspi;
+    GPIO_TypeDef* ssPort;
+    uint16_t ssPin;
 
-rtx_state_t A7190_read_state(void);
+    A7190(SPI_HandleTypeDef *hspi, GPIO_TypeDef *ssPort, uint16_t ssPin);
+    A7190();
 
-void A7190_WriteReg_Page(Uint8, Uint8, Uint8);
+    void InitPeripherals(SPI_HandleTypeDef *hspi, GPIO_TypeDef *ssPort, uint16_t ssPin);
 
-void A7190_WriteReg(Uint8, Uint8);
 
-Uint8 A7190_ReadReg(Uint8);
+    void CS_ENABLE();
+    void CS_DISABLE();
 
-void StrobeCmd(Uint8 src);
+    rtx_state_t ReadState(void);
 
-Uint8 ByteSend(Uint8 src);
+    void WriteRegPage(Uint8, Uint8, Uint8);
 
-void A7190_Reset(void);
+    void WriteReg(Uint8, Uint8);
 
-void A7190_WriteID(void);
+    Uint8 ReadReg(Uint8);
 
-void A7190_ReadID(Uint8 *ID);
+    void StrobeCmd(Uint8 src);
 
-Uint8 A7190_ReadRSSI(void);
+    Uint8 ByteSend(Uint8 src);
 
-void initRF(void);
+    void Reset(void);
 
-void A7190_KeyData(void);
+    void WriteID(void);
 
-void A7190_FCB(void);
+    void ReadID(Uint8 *ID);
 
-void A7190_Config(void);
+    Uint8 ReadRSSI(void);
 
-void A7190_Cal(void);
+    void Init(void);
 
-void WriteFIFO(Uint8 *txbuf, Uint16 length);
+    void KeyData(void);
 
-void WriteFIFO1(Uint8 buf);
+    void FCB(void);
 
-void ReadFIFO(Uint8 *RfBuf, Uint16 length);
+    void Config(void);
 
-Uint8 ReadFIFO1(Uint8 length);
+    void Cal(void);
 
-void Set_FIFO_len(Uint8 length_low, Uint8 length_high);
+    void WriteFIFO(Uint8 *txbuf, Uint16 length);
+    void WriteTestFIFO(uint16_t length);
 
-void A7190_set_state(rtx_state_t state);
+    void WriteFIFO1();
 
-void A7190_SetFrequency(Uint8 channel);
+    void ReadFIFO(Uint8 *RfBuf, Uint16 length);
 
-Uint32 RxPacket(Uint8 *tmpbuf, int length);
-#ifdef __cplusplus
-}
-#endif
+    Uint8 ReadFIFO1(Uint8 length);
+
+    void SetFifoLen(Uint8 length_low, Uint8 length_high);
+
+    void SetState(rtx_state_t state);
+
+    void SetFrequency(Uint8 channel);
+
+    Uint32 ReadTestFIFO(Uint8 *tmpbuf, int length);
+
+    bool FIFOReady();
+
+    void WriteFIFO2(uint16_t length);
+
+    void ErrState(void);
+
+    void CHGroupCal(uint8_t ch);
+
+    void SetCH(uint8_t ch);
+};
+
 #endif

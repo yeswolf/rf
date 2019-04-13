@@ -40,16 +40,7 @@ Uint8 PN9_Tab[] =
         };
 //-----------------------------------------------------------------------------
 // RF ID code
-//-----------------------------------------------------------------------------
-// const Uint8 ID_Tab[8]=
-// {
-//     0x54, 0x75, 0xC5, 0x2A
-// }; //ID code
-#ifdef LRWPAN_COORDINATOR
-const Uint8 ID_Tab[8]={0x34,0x75,0xC5,0x2A,0xC7,0x33,0x45,0xEA}; //ID code
-#else
 const Uint8 ID_Tab[8] = {0x34, 0x75, 0xC5, 0x2A, 0xC7, 0x33, 0x45, 0xF0}; //ID code
-#endif
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 //                                   NOTE                                    !!
 // !!         THIS CONFIG TABLE ONLY USE ON RF CRYSTAL = 16MHz               !!
@@ -123,7 +114,7 @@ const Uint8 A7190Config[] =
                 0x00,   //0x3E  ; KEYC_REG
                 0x00    //0x3F  ; USID_REG
         };
-const Uint8 A7190_Addr2A_Config[] =
+const Uint8 Addr2A_Config[] =
         {
                 0xF7, //page0,
                 0x51, //page1,
@@ -137,7 +128,7 @@ const Uint8 A7190_Addr2A_Config[] =
                 0x3C, //page9,
                 0x00, //pageA,
         };
-const Uint8 A7190_Addr38_Config[] =
+const Uint8 Addr38_Config[] =
         {
                 0x00, //page0,
                 0x00, //page1,
@@ -151,7 +142,7 @@ const Uint8 A7190_Addr38_Config[] =
 /*********************************************************************
 ** Err_State
 *********************************************************************/
-void Err_State(void) {
+void A7190::ErrState(void) {
     //ERR display
     //Error Proc...
     printf("a7190: error state...");
@@ -160,17 +151,17 @@ void Err_State(void) {
 }
 
 /*********************************************************************
-** A7190_WriteReg_Page
+** WriteReg_Page
 *********************************************************************/
-void A7190_WriteReg_Page(Uint8 addr, Uint8 wbyte, Uint8 page) {
-    A7190_WriteReg(RFANALOG_REG, A7190Config[RFANALOG_REG] | PageTab[page]);//page select
-    A7190_WriteReg(addr, wbyte);
+void A7190::WriteRegPage(Uint8 addr, Uint8 wbyte, Uint8 page) {
+    WriteReg(RFANALOG_REG, A7190Config[RFANALOG_REG] | PageTab[page]);//page select
+    WriteReg(addr, wbyte);
 }
 
 /************************************************************************
-**  A7190_WriteReg
+**  WriteReg
 ************************************************************************/
-void A7190_WriteReg(uint8_t addr, Uint8 dataByte) {
+void A7190::WriteReg(uint8_t addr, Uint8 dataByte) {
     CS_ENABLE();
     __NOP();
     __NOP();
@@ -181,9 +172,9 @@ void A7190_WriteReg(uint8_t addr, Uint8 dataByte) {
     CS_DISABLE();
 }
 /************************************************************************
-**  A7190_ReadReg
+**  ReadReg
 ************************************************************************/
-Uint8 A7190_ReadReg(Uint8 addr) {
+Uint8 A7190::ReadReg(Uint8 addr) {
     CS_ENABLE();
     __NOP();
     __NOP();
@@ -199,7 +190,7 @@ Uint8 A7190_ReadReg(Uint8 addr) {
 /*********************************************************************
 ** Strobe Command
 *********************************************************************/
-void StrobeCmd(Uint8 src) {
+void A7190::StrobeCmd(Uint8 src) {
     CS_ENABLE();
     __NOP();
     __NOP();
@@ -209,27 +200,16 @@ void StrobeCmd(Uint8 src) {
 /************************************************************************
 **  ByteSend
 ************************************************************************/
-Uint8 ByteSend(Uint8 src) {
-   //TODO: reimplemement if needed, commented out first part
-
-//    while ((SPI1->SR & SPI_FLAG_TXE) == RESET);
-//    SPI1->DR = src;
-//    while ((SPI1->SR & SPI_FLAG_RXNE) == RESET);
-//    return SPI1->DR;
-
+Uint8 A7190::ByteSend(Uint8 src) {
     uint8_t res = 0;
-    HAL_StatusTypeDef result = HAL_SPI_TransmitReceive(&hspi1, &src, &res, 1, HAL_MAX_DELAY);
+    HAL_StatusTypeDef result = HAL_SPI_TransmitReceive(hspi, &src, &res, 1, HAL_MAX_DELAY);
     return res;
-//     while(SPI_I2S_GetFlagStatus(SPI1,SPI_I2S_FLAG_TXE) == RESET);
-//     SPI_I2S_SendData(SPI1,src);
-//     while(SPI_I2S_GetFlagStatus(SPI1,SPI_I2S_FLAG_RXNE) == RESET);
-//     return SPI_I2S_ReceiveData(SPI1);
 }
 
 /************************************************************************
 **  WriteID
 ************************************************************************/
-void A7190_WriteID(void) {
+void A7190::WriteID(void) {
     Uint8 i;
     Uint8 addr;
 
@@ -243,7 +223,7 @@ void A7190_WriteID(void) {
     CS_DISABLE();
 }
 
-void A7190_ReadID(Uint8 *ID) {
+void A7190::ReadID(Uint8 *ID) {
     Uint8 i;
     Uint8 addr;
 
@@ -253,11 +233,11 @@ void A7190_ReadID(Uint8 *ID) {
     __NOP();
     ByteSend(addr);
     for (i = 0; i < 8; i++)
-        *(ID++) = ByteSend(0x00);
+        *(ID++) = ByteSend(0xff);
     CS_DISABLE();
 }
 
-Uint8 A7190_ReadRSSI(void) {
+Uint8 A7190::ReadRSSI(void) {
     Uint8 i;
     Uint8 addr;
 
@@ -275,56 +255,56 @@ Uint8 A7190_ReadRSSI(void) {
 /************************************************************************
 **  Reset_RF
 ************************************************************************/
-void A7190_Reset(void) {
-    A7190_WriteReg(MODE_REG, 0x00); //reset RF chip
+void A7190::Reset(void) {
+    WriteReg(MODE_REG, 0x00); //reset RF chip
 }
 
 /*********************************************************************
 ** CHGroupCal
 *********************************************************************/
-void CHGroupCal(Uint8 ch) {
+void A7190::CHGroupCal(Uint8 ch) {
 
     Uint8 tmp;
     Uint8 vb, vbcf;
     Uint8 deva, adev;
 
-    A7190_WriteReg(PLL1_REG, ch);
+    WriteReg(PLL1_REG, ch);
 
-    A7190_WriteReg(CALIBRATION_REG, 0x0C);
+    WriteReg(CALIBRATION_REG, 0x0C);
     do {
-        tmp = A7190_ReadReg(CALIBRATION_REG);
+        tmp = ReadReg(CALIBRATION_REG);
         tmp &= 0x0C;
     } while (tmp);
 
     //for check
-    tmp = A7190_ReadReg(VCOCAL1_REG);
+    tmp = ReadReg(VCOCAL1_REG);
     vb = tmp & 0x07;
     vbcf = (tmp >> 3) & 0x01;
 
-    tmp = A7190_ReadReg(VCODEVCAL1_REG);
+    tmp = ReadReg(VCODEVCAL1_REG);
     deva = tmp;
 
-    tmp = A7190_ReadReg(VCODEVCAL2_REG);
+    tmp = ReadReg(VCODEVCAL2_REG);
     adev = tmp;
 
     if (vbcf)
-        Err_State();
+        ErrState();
 }
 
 /*********************************************************************
 ** calibration
 *********************************************************************/
-void A7190_Cal(void) {
+void A7190::Cal(void) {
     uint8_t tmp;
     Uint8 fb, rh, rl, fcd, vcb, vccf, rhc, rlc;
 
     //==================================================
     // calibration FBC, RCC, RSSC
     StrobeCmd(CMD_PLL);
-    A7190_WriteReg(RX_REG, 0x30);
-    A7190_WriteReg(CALIBRATION_REG, 0x23);
+    WriteReg(RX_REG, 0x30);
+    WriteReg(CALIBRATION_REG, 0x23);
     do {
-        tmp = A7190_ReadReg(CALIBRATION_REG);
+        tmp = ReadReg(CALIBRATION_REG);
     } while (tmp & 0x23);
 
     //calibration VBC,VDC procedure
@@ -333,26 +313,26 @@ void A7190_Cal(void) {
     CHGroupCal(150); //calibrate channel group Bank III
     StrobeCmd(CMD_STBY); //return to STBY state
 
-    tmp = A7190_ReadReg(IFCAL1_REG);
-    
+    tmp = ReadReg(IFCAL1_REG);
+
     fb = tmp & 0x0F;
     Uint8 fbcf = (tmp >> 4) & 0x01;
-    rh = A7190_ReadReg(RXGAIN2_REG);
-    rl = A7190_ReadReg(RXGAIN3_REG);
+    rh = ReadReg(RXGAIN2_REG);
+    rl = ReadReg(RXGAIN3_REG);
 
-    tmp = A7190_ReadReg(IFCAL2_REG);
+    tmp = ReadReg(IFCAL2_REG);
     fcd = tmp & 0x1F;
 
-    rhc = A7190_ReadReg(RXGAIN2_REG);
-    rlc = A7190_ReadReg(RXGAIN3_REG);
+    rhc = ReadReg(RXGAIN2_REG);
+    rlc = ReadReg(RXGAIN3_REG);
 
-    A7190_WriteReg(RX_REG, 0x70);
+    WriteReg(RX_REG, 0x70);
 }
 
 /*********************************************************************
-** A7190_Config
+** Config
 *********************************************************************/
-void A7190_Config(void) {
+void A7190::Config(void) {
     Uint8 i;
 
     //0x00 mode register, for reset
@@ -363,36 +343,36 @@ void A7190_Config(void) {
     //0x3D FCB register,4 bytes
 
     for (i = 0x01; i <= 0x02; i++)
-        A7190_WriteReg(i, A7190Config[i]);
+        WriteReg(i, A7190Config[i]);
 
-    A7190_WriteReg(0x04, A7190Config[0x04]);
+    WriteReg(0x04, A7190Config[0x04]);
 
     for (i = 0x07; i <= 0x29; i++)
-        A7190_WriteReg(i, A7190Config[i]);
+        WriteReg(i, A7190Config[i]);
 
     for (i = 0; i <= 10; i++)//0x2A DAS
-        A7190_WriteReg_Page(0x2A, A7190_Addr2A_Config[i], i);
+        WriteRegPage(0x2A, Addr2A_Config[i], i);
 
     for (i = 0x2B; i <= 0x34; i++)
-        A7190_WriteReg(i, A7190Config[i]);
+        WriteReg(i, A7190Config[i]);
 
-    A7190_WriteReg(0x35, 0x00);
-    A7190_WriteReg(0x37, A7190Config[0x37]);
+    WriteReg(0x35, 0x00);
+    WriteReg(0x37, A7190Config[0x37]);
 
     for (i = 0; i <= 4; i++)//0x38 ROM
-        A7190_WriteReg_Page(0x38, A7190_Addr38_Config[i], i);
+        WriteRegPage(0x38, Addr38_Config[i], i);
 
     for (i = 0x39; i <= 0x3C; i++)
-        A7190_WriteReg(i, A7190Config[i]);
+        WriteReg(i, A7190Config[i]);
 
-    A7190_WriteReg(0x3E, A7190Config[0x3E]);
-    A7190_WriteReg(0x3F, A7190Config[0x3F]);
+    WriteReg(0x3E, A7190Config[0x3E]);
+    WriteReg(0x3F, A7190Config[0x3F]);
 }
 
 /*********************************************************************
-** Write A7190_KeyData                                                   
+** Write KeyData
 *********************************************************************/
-void A7190_KeyData(void) {
+void A7190::KeyData(void) {
     Uint8 i;
     Uint8 addr;
 
@@ -405,9 +385,9 @@ void A7190_KeyData(void) {
 }
 
 /*********************************************************************
-** Write A7190_FCB                                                   
+** Write FCB
 *********************************************************************/
-void A7190_FCB(void) {
+void A7190::FCB(void) {
     Uint8 i;
     Uint8 addr;
 
@@ -422,55 +402,47 @@ void A7190_FCB(void) {
 /*********************************************************************
 ** SetCH
 *********************************************************************/
-void SetCH(Uint8 ch) {
-    A7190_WriteReg(PLL1_REG, ch); //RF freq = RFbase + (CH_Step * ch)
+void A7190::SetCH(Uint8 ch) {
+    WriteReg(PLL1_REG, ch); //RF freq = RFbase + (CH_Step * ch)
 }
 
 /*********************************************************************
 ** initRF
 *********************************************************************/
-void initRF(void) {
+void A7190::Init(void) {
+    uint8_t id[8] = {0};
     HAL_Delay(100);
-    A7190_Reset(); //reset A7190 RF chip
-    A7190_WriteID(); //write ID code
-    A7190_Config(); //config A7190 chip
-    A7190_Cal(); //calibration IF,VCO,VCOC
+    Reset(); //reset A7190 RF chip
+    WriteID(); //write ID code
+    Config(); //config A7190 chip
+    ReadID(id);
+    Cal(); //calibration IF,VCO,VCOC
     //Here official code ends
 
 
 
-    StrobeCmd(CMD_STBY);      // wakeup RFIC
-    SetCH(100);
-
-    A7190_WriteReg(TXTEST_REG, 0xCB);     //  TX power = 20dBm
-    A7190_WriteReg(DATARATECLOCK, 0x00);      //  Data rate = 4M
-    A7190_WriteReg(MODECTRL_REG, 0x62);   //  FIFO mode
-    // TODO: 计算PLL获得跳频改变发射频率，需要参考手册14章 2016年7月14日 上午10:00:16
-    // 跳频实现方法：
-    // 1 设置F_lo_base = 2400MHz，这个F_lo_base是有计算公式的，参考cp14.1
-    // 2 设置F_chsp = 500KHz，这个F_chsp直接从PLL2_REG[4:1]设置
-    // 3 设置F_offset = CHN[7:0] x F_chsp, 其中CHN寄存器就是下面的PLL1_REG1寄存器
-    // 4 可以获得F_lo = F_lo_base + F_offset的发射频率
-    //TODO: understand what happens here
-//    A7190_WriteReg(PLL1_REG, LRWPAN_DEFAULT_START_CHANNEL);        // set Local Oscillator(本机振荡) channel
-
-    A7190_WriteReg(CODE1_REG, 0x0F);       //  disable CRC check function
-    // FIFO len 0x01ff=512Bytes
-    Set_FIFO_len(0xff, 0x01);
-    StrobeCmd(CMD_SLEEP);     // let RF to sleep mode
-//    DelayUs(200);
-    // 睡醒后接收数据这里需要仔细斟酌，之前是delayMs(10)
-    StrobeCmd(CMD_STBY);      // wakeup RFIC
-//    DelayUs(200);
-    StrobeCmd(CMD_RX);
-    StrobeCmd(CMD_RFR);
-    A7190_set_state(IDLE_TXRX);
+//    StrobeCmd(CMD_STBY);      // wakeup RFIC
+//    SetCH(100);
+//
+//    WriteReg(TXTEST_REG, 0xCB);     //  TX power = 20dBm
+//    WriteReg(DATARATECLOCK, 0x00);      //  Data rate = 4M
+//    WriteReg(MODECTRL_REG, 0x62);   //  FIFO mode
+//    WriteReg(CODE1_REG, 0x0F);       //  disable CRC check function
+//     FIFO len 0x01ff=512Bytes
+//    SetFifoLen(0xff, 0x01);
+//
+//
+//    StrobeCmd(CMD_SLEEP);     // let RF to sleep mode
+//    StrobeCmd(CMD_STBY);      // wakeup RFIC
+//    StrobeCmd(CMD_RX);
+//    StrobeCmd(CMD_RFR);
+//    SetState(IDLE_TXRX);
 }
 
 //**********************************************************************
 //  WriteFIFO
 //**********************************************************************
-void WriteFIFO(Uint8 *txbuf, Uint16 length) {
+void A7190::WriteFIFO(Uint8 *txbuf, Uint16 length) {
     Uint16 i;
     // set FIFO length
     // Reset TX FIFO point
@@ -487,7 +459,7 @@ void WriteFIFO(Uint8 *txbuf, Uint16 length) {
     CS_DISABLE();
 }
 
-void Set_FIFO_len(Uint8 length_low, Uint8 length_high) {
+void A7190::SetFifoLen(Uint8 length_low, Uint8 length_high) {
     CS_ENABLE();
     __NOP();
     __NOP();
@@ -497,24 +469,28 @@ void Set_FIFO_len(Uint8 length_low, Uint8 length_high) {
     CS_DISABLE();
 }
 
-void WriteFIFO1(Uint8 buf) {
+void A7190::WriteTestFIFO(uint16_t length) {
     Uint16 i;
-//	Uint8 buf;
     CS_ENABLE();
     ByteSend(FIFO_REG);
-    //for(i=0; i <length; i++)
-    //{
-// 			//ByteSend(PN9_Tab[i]);
-// 		 if( i>=256)
-// 			 buf=(Uint8)(i+3)%256;
-// 		 else
-// 			 buf=(Uint8)i;
-    ByteSend(buf);
-//	}
+    for (i = 0; i < length; i++) {
+        ByteSend(i);
+    }
     CS_DISABLE();
 }
 
-void WriteFIFO2(Uint16 length) {
+
+void A7190::WriteFIFO1() {
+    Uint16 i;
+    CS_ENABLE();
+    ByteSend(FIFO_REG);
+    for (i = 0; i < 64; i++) {
+        ByteSend(i);
+    }
+    CS_DISABLE();
+}
+
+void A7190::WriteFIFO2(Uint16 length) {
     Uint16 i;
     Uint8 Num[8];
     Uint8 temp[3];
@@ -532,21 +508,21 @@ void WriteFIFO2(Uint16 length) {
     for (i = 0; i < 3; i++)
         ByteSend(temp[i]);
     for (i = 3; i < length; i++)
-        ByteSend(PN9_Tab[i]);
+        ByteSend(i);
     CS_DISABLE();
 }
 
-void ReadFIFO(Uint8 *RfBuf, Uint16 length) {
+void A7190::ReadFIFO(Uint8 *bf, Uint16 length) {
     Uint16 i;
 
     CS_ENABLE();
     ByteSend(FIFO_REG | 0x40);
     for (i = 0; i < length; i++)
-        RfBuf[i] = ByteSend(0xff);  //0xff is dummy data
+        bf[i] = ByteSend(0xff);  //0xff is dummy data
     CS_DISABLE();
 }
 
-Uint8 ReadFIFO1(Uint8 length) {
+Uint8 A7190::ReadFIFO1(Uint8 length) {
     Uint8 i;
 
     CS_ENABLE();
@@ -557,28 +533,61 @@ Uint8 ReadFIFO1(Uint8 length) {
     return i;
 }
 
-Uint32 RxPacket(Uint8 *tmpbuf, int length) {
-    Uint8 i;
-    Uint8 recv;
-    Uint32 error = 0;
+Uint32 A7190::ReadTestFIFO(Uint8 *tmpbuf, int length) {
+    int i;
+    Uint8 cmd;
+    uint8_t Err_BitCnt = 0;
+    cmd = FIFO_REG | 0x40; //address 0x05, bit cmd=0, r/w=1
+
+    CS_ENABLE();
+
+    ByteSend(cmd);
+
+    HAL_StatusTypeDef result = HAL_SPI_Receive(hspi, tmpbuf, length, HAL_MAX_DELAY);
 
     for (i = 0; i < length; i++) {
-        recv = tmpbuf[i];
-        if ((recv ^ PN9_Tab[i]) != 0) {
-            error++;
+        if ((tmpbuf[i] ^ i) != 0) {
+            Err_BitCnt++;
         }
     }
-    return error;
+    CS_DISABLE();
+    return Err_BitCnt;
 }
 
-void A7190_SetFrequency(Uint8 channel) {
-    A7190_WriteReg(PLL1_REG, channel);
+void A7190::SetFrequency(Uint8 channel) {
+    WriteReg(PLL1_REG, channel);
 }
 
-rtx_state_t A7190_read_state() {
+rtx_state_t A7190::ReadState() {
     return rtx_state;
 }
 
-void A7190_set_state(rtx_state_t state) {
+void A7190::SetState(rtx_state_t state) {
     rtx_state = state;
 }
+
+A7190::A7190(SPI_HandleTypeDef *hspi, GPIO_TypeDef *ssPort, uint16_t ssPin) : hspi(hspi), ssPort(ssPort),
+                                                                              ssPin(ssPin) {}
+
+void A7190::CS_ENABLE() {
+    HAL_GPIO_WritePin(ssPort, ssPin, GPIO_PIN_RESET);
+}
+
+void A7190::CS_DISABLE() {
+    HAL_GPIO_WritePin(ssPort, ssPin, GPIO_PIN_SET);
+}
+
+A7190::A7190() {
+
+}
+
+void A7190::InitPeripherals(SPI_HandleTypeDef *phspi, GPIO_TypeDef *pssPort, uint16_t pssPin) {
+    this->hspi = phspi;
+    this->ssPort = pssPort;
+    this->ssPin = pssPin;
+}
+
+bool A7190::FIFOReady() {
+    return HAL_GPIO_ReadPin(ssPort, ssPin);
+}
+

@@ -63,13 +63,16 @@
 #include <stdbool.h>
 
 
-//NavigationController navigationController;
+NavigationController navigationController;
 //
-//Adafruit_SSD1306 display(&hi2c1, SSD1306_I2C_ADDRESS);
+Adafruit_SSD1306 display(&hi2c1, SSD1306_I2C_ADDRESS);
 //
-//BootScreen bootScreen(&display);
+BootScreen bootScreen(&display);
 //
-//MainMenuScreen menuScreen(&display);
+MainMenuScreen menuScreen(&display);
+
+A7190 rf;
+
 
 /* USER CODE END Includes */
 
@@ -99,6 +102,7 @@
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
+
 static void MX_NVIC_Init(void);
 /* USER CODE BEGIN PFP */
 /* Private function prototypes -----------------------------------------------*/
@@ -121,7 +125,8 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim) {
 
 uint16_t bufferIn[BUFFER_LENGTH];
 uint16_t bufferOut[BUFFER_LENGTH];
-uint16_t bufferTest[TEST_BUFFER_LENGTH] = {8000, 100, 8000, 5000, 5000, 8000, 100, 8000, 8000, 100, 8000, 5000, 5000, 8000, 100, 8000};
+uint16_t bufferTest[TEST_BUFFER_LENGTH] = {8000, 100, 8000, 5000, 5000, 8000, 100, 8000, 8000, 100, 8000, 5000, 5000,
+                                           8000, 100, 8000};
 
 void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s) {
     /* Prevent unused argument(s) compilation warning */
@@ -139,52 +144,52 @@ void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s) {
               the HAL_I2S_RxCpltCallback could be implemented in the user file
      */
 }
-
 /* USER CODE END 0 */
 
 /**
   * @brief  The application entry point.
   * @retval int
   */
-int main(void)
-{
-  /* USER CODE BEGIN 1 */
 
-  /* USER CODE END 1 */
+int packets = 0;
+int main(void) {
+    /* USER CODE BEGIN 1 */
 
-  /* MCU Configuration--------------------------------------------------------*/
+    /* USER CODE END 1 */
 
-  /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
-  HAL_Init();
+    /* MCU Configuration--------------------------------------------------------*/
 
-  /* USER CODE BEGIN Init */
+    /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
+    HAL_Init();
 
-  /* USER CODE END Init */
+    /* USER CODE BEGIN Init */
 
-  /* Configure the system clock */
-  SystemClock_Config();
+    /* USER CODE END Init */
 
-  /* USER CODE BEGIN SysInit */
+    /* Configure the system clock */
+    SystemClock_Config();
 
-  /* USER CODE END SysInit */
+    /* USER CODE BEGIN SysInit */
 
-  /* Initialize all configured peripherals */
-  MX_GPIO_Init();
-  MX_DMA_Init();
-  MX_I2C1_Init();
-  MX_TIM1_Init();
-  MX_TIM2_Init();
-  MX_I2S3_Init();
-  MX_SPI1_Init();
-  MX_SPI2_Init();
+    /* USER CODE END SysInit */
 
-  /* Initialize interrupts */
-  MX_NVIC_Init();
-  /* USER CODE BEGIN 2 */
+    /* Initialize all configured peripherals */
+    MX_GPIO_Init();
+    MX_DMA_Init();
+    MX_I2C1_Init();
+    MX_TIM1_Init();
+    MX_TIM2_Init();
+    MX_I2S3_Init();
+    MX_SPI1_Init();
+    MX_SPI2_Init();
+
+    /* Initialize interrupts */
+    MX_NVIC_Init();
+    /* USER CODE BEGIN 2 */
 
 
-//    display.begin(SSD1306_SWITCHCAPVCC, 0x3D);
-//    display.clearDisplay();
+    display.begin(SSD1306_SWITCHCAPVCC, 0x3D);
+    display.clearDisplay();
 
 //    EncoderInputSource encoderInputSource(TIM1);
 //    KeyboardInputSource keyboardInputSource(GPIOB, GPIO_PIN_14);
@@ -194,104 +199,116 @@ int main(void)
 //
 //    bootScreen.addInputSource(&keyboardInputSource);
 
-//    navigationController.push(&bootScreen);
+    navigationController.push(&bootScreen);
 
 //    menuScreen.setType(bootScreen.getType());
 //    navigationController.push(&menuScreen);
-  /* USER CODE END 2 */
-//0110
+    /* USER CODE END 2 */
 
-
-    A7190_Reset();
-    A7190_Config();
-//    uint8_t wire = 0b00011001;
-    //set 4 wire
-//    uint8_t addr = GPIO1_REG;
-    Uint8 myID[8] = {0};
-
-//    ByteSend(addr);
-//    ByteSend(wire);
-//    A7190_WriteReg(addr, wire); //reset RF chip
-
-//    HAL_SPI_Transmit(&hspi1, &addr, 1, 1000);
-//    HAL_SPI_Transmit(&hspi1, &wire, 1, 1000);
-
-//    uint8_t i = A7190_ReadReg(addr);
-
-    initRF();
-//    A7190_ReadID(myID);
     /* Infinite loop */
-  /* USER CODE BEGIN WHILE */
+    /* USER CODE BEGIN WHILE */
 //    HAL_TIM_Encoder_Start_IT(&htim1, TIM_CHANNEL_ALL);
-//    HAL_TIM_Base_Start_IT(&htim2);
 
+    HAL_TIM_Base_Start_IT(&htim2);
 
+#define TRANSMIT 0
+
+    uint8_t channel = 120;
+    uint8_t fifoLenLow = 0xFF;
+    uint8_t fifoLenHigh = 0x01;
+
+    rf.InitPeripherals(&hspi1, SPI1_SS_GPIO_Port, SPI1_SS_Pin);
+    rf.Init();
+    rf.StrobeCmd(CMD_STBY);
+    rf.SetCH(channel);
+    rf.SetFifoLen(fifoLenLow,fifoLenHigh);
 
     while (1) {
+        uint8_t rxbuf[512] = {0};
+        display.clearDisplay();
+        display.setCursor(0, 0);
+#if TRANSMIT
+        display.println("Transmit mode");
+        display.println("Write FIFO");
+        rf.WriteTestFIFO(512);
+        rf.StrobeCmd(CMD_TX);
+        while(HAL_GPIO_ReadPin(SPI1_GIO2_GPIO_Port, SPI1_GIO2_Pin)){}
+        display.println("Trasmitted");
+#else
+        display.println("Receive mode");
+        rf.StrobeCmd(CMD_RX);
+        while(HAL_GPIO_ReadPin(SPI1_GIO2_GPIO_Port, SPI1_GIO2_Pin)){}
+        display.println("Ready to read FIFO");
+        uint32_t errors = rf.ReadTestFIFO(rxbuf, 512);
+        display.println("Read finished");
+        display.println("errors ");
+        display.println(errors);
+        display.println("total ");
+
+#endif
+        display.println(packets);
+        display.display();
+        packets++;
+        HAL_Delay(1);
     }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
 
-  /* USER CODE END 3 */
+    /* USER CODE END 3 */
 }
 
 /**
   * @brief System Clock Configuration
   * @retval None
   */
-void SystemClock_Config(void)
-{
-  RCC_OscInitTypeDef RCC_OscInitStruct = {0};
-  RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
-  RCC_PeriphCLKInitTypeDef PeriphClkInit = {0};
+void SystemClock_Config(void) {
+    RCC_OscInitTypeDef RCC_OscInitStruct = {0};
+    RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+    RCC_PeriphCLKInitTypeDef PeriphClkInit = {0};
 
-  /**Initializes the CPU, AHB and APB busses clocks 
-  */
-  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSE;
-  RCC_OscInitStruct.HSEState = RCC_HSE_ON;
-  RCC_OscInitStruct.HSEPredivValue = RCC_HSE_PREDIV_DIV1;
-  RCC_OscInitStruct.HSIState = RCC_HSI_ON;
-  RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
-  RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
-  RCC_OscInitStruct.PLL.PLLMUL = RCC_PLL_MUL9;
-  if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  /**Initializes the CPU, AHB and APB busses clocks 
-  */
-  RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK|RCC_CLOCKTYPE_SYSCLK
-                              |RCC_CLOCKTYPE_PCLK1|RCC_CLOCKTYPE_PCLK2;
-  RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
-  RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
-  RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV2;
-  RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;
+    /**Initializes the CPU, AHB and APB busses clocks
+    */
+    RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSE;
+    RCC_OscInitStruct.HSEState = RCC_HSE_ON;
+    RCC_OscInitStruct.HSEPredivValue = RCC_HSE_PREDIV_DIV1;
+    RCC_OscInitStruct.HSIState = RCC_HSI_ON;
+    RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
+    RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
+    RCC_OscInitStruct.PLL.PLLMUL = RCC_PLL_MUL9;
+    if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK) {
+        Error_Handler();
+    }
+    /**Initializes the CPU, AHB and APB busses clocks
+    */
+    RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK | RCC_CLOCKTYPE_SYSCLK
+                                  | RCC_CLOCKTYPE_PCLK1 | RCC_CLOCKTYPE_PCLK2;
+    RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
+    RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
+    RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV2;
+    RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;
 
-  if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_2) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_I2S3;
-  PeriphClkInit.I2s3ClockSelection = RCC_I2S3CLKSOURCE_SYSCLK;
-  if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
-  {
-    Error_Handler();
-  }
+    if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_2) != HAL_OK) {
+        Error_Handler();
+    }
+    PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_I2S3;
+    PeriphClkInit.I2s3ClockSelection = RCC_I2S3CLKSOURCE_SYSCLK;
+    if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK) {
+        Error_Handler();
+    }
 }
 
 /**
   * @brief NVIC Configuration.
   * @retval None
   */
-static void MX_NVIC_Init(void)
-{
-  /* TIM1_CC_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(TIM1_CC_IRQn, 0, 0);
-  HAL_NVIC_EnableIRQ(TIM1_CC_IRQn);
-  /* TIM2_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(TIM2_IRQn, 0, 0);
-  HAL_NVIC_EnableIRQ(TIM2_IRQn);
+static void MX_NVIC_Init(void) {
+    /* TIM1_CC_IRQn interrupt configuration */
+    HAL_NVIC_SetPriority(TIM1_CC_IRQn, 0, 0);
+    HAL_NVIC_EnableIRQ(TIM1_CC_IRQn);
+    /* TIM2_IRQn interrupt configuration */
+    HAL_NVIC_SetPriority(TIM2_IRQn, 0, 0);
+    HAL_NVIC_EnableIRQ(TIM2_IRQn);
 }
 
 /* USER CODE BEGIN 4 */
@@ -302,16 +319,16 @@ static void MX_NVIC_Init(void)
   * @brief  This function is executed in case of error occurrence.
   * @retval None
   */
-void Error_Handler(void)
-{
-  /* USER CODE BEGIN Error_Handler_Debug */
+void Error_Handler(void) {
+    /* USER CODE BEGIN Error_Handler_Debug */
     /* User can add his own implementation to report the HAL error return state */
     while (1) {
     }
-  /* USER CODE END Error_Handler_Debug */
+    /* USER CODE END Error_Handler_Debug */
 }
 
 #ifdef  USE_FULL_ASSERT
+
 /**
   * @brief  Reports the name of the source file and the source line number
   *         where the assert_param error has occurred.
@@ -319,13 +336,13 @@ void Error_Handler(void)
   * @param  line: assert_param error line source number
   * @retval None
   */
-void assert_failed(uint8_t *file, uint32_t line)
-{ 
-  /* USER CODE BEGIN 6 */
+void assert_failed(uint8_t *file, uint32_t line) {
+    /* USER CODE BEGIN 6 */
     /* User can add his own implementation to report the file name and line number,
        tex: printf("Wrong parameters value: file %s on line %d\r\n", file, line) */
-  /* USER CODE END 6 */
+    /* USER CODE END 6 */
 }
+
 #endif /* USE_FULL_ASSERT */
 
 /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/
