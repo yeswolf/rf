@@ -12,13 +12,6 @@
 #include <spi.h>
 #include <a7190/A7190.h>
 
-static rtx_state_t rtx_state;
-Uint8 RfBuf[64];
-Uint8 TmpUint8;
-Uint32 j2 = 0;
-Uint8 tmp;
-
-const Uint8 BitCount_Tab[16] = {0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4};
 const Uint8 KeyData_Tab[16] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                                0x00}; //keyData code
 const Uint8 FCB_Tab[20] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -28,18 +21,9 @@ const Uint8 PageTab[11] = {0x00, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80,
 //-----------------------------------------------------------------------------
 // 64 bytes PN9 pseudo random code
 //-----------------------------------------------------------------------------
-Uint8 PN9_Tab[] =
-        {0xFF, 0x83, 0xDF, 0x17, 0x32, 0x09, 0x4E, 0xD1,
-         0xE7, 0xCD, 0x8A, 0x91, 0xC6, 0xD5, 0xC4, 0xC4,
-         0x40, 0x21, 0x18, 0x4E, 0x55, 0x86, 0xF4, 0xDC,
-         0x8A, 0x15, 0xA7, 0xEC, 0x92, 0xDF, 0x93, 0x53,
-         0x30, 0x18, 0xCA, 0x34, 0xBF, 0xA2, 0xC7, 0x59,
-         0x67, 0x8F, 0xBA, 0x0D, 0x6D, 0xD8, 0x2D, 0x7D,
-         0x54, 0x0A, 0x57, 0x97, 0x70, 0x39, 0xD2, 0x7A,
-         0xEA, 0x24, 0x33, 0x85, 0xED, 0x9A, 0x1D, 0xE0
-        };
 //-----------------------------------------------------------------------------
 // RF ID code
+//TODO: move to project-wide constants
 const Uint8 ID_Tab[8] = {0x34, 0x75, 0xC5, 0x2A, 0xC7, 0x33, 0x45, 0xF0}; //ID code
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 //                                   NOTE                                    !!
@@ -175,6 +159,7 @@ void A7190::WriteReg(uint8_t addr, Uint8 dataByte) {
 **  ReadReg
 ************************************************************************/
 Uint8 A7190::ReadReg(Uint8 addr) {
+    Uint8 tmp;
     CS_ENABLE();
     __NOP();
     __NOP();
@@ -418,25 +403,6 @@ void A7190::Init(void) {
     ReadID(id);
     Cal(); //calibration IF,VCO,VCOC
     //Here official code ends
-
-
-
-//    StrobeCmd(CMD_STBY);      // wakeup RFIC
-//    SetCH(100);
-//
-//    WriteReg(TXTEST_REG, 0xCB);     //  TX power = 20dBm
-//    WriteReg(DATARATECLOCK, 0x00);      //  Data rate = 4M
-//    WriteReg(MODECTRL_REG, 0x62);   //  FIFO mode
-//    WriteReg(CODE1_REG, 0x0F);       //  disable CRC check function
-//     FIFO len 0x01ff=512Bytes
-//    SetFifoLen(0xff, 0x01);
-//
-//
-//    StrobeCmd(CMD_SLEEP);     // let RF to sleep mode
-//    StrobeCmd(CMD_STBY);      // wakeup RFIC
-//    StrobeCmd(CMD_RX);
-//    StrobeCmd(CMD_RFR);
-//    SetState(IDLE_TXRX);
 }
 
 //**********************************************************************
@@ -446,12 +412,8 @@ void A7190::WriteFIFO(Uint8 *txbuf, Uint16 length) {
     Uint16 i;
     // set FIFO length
     // Reset TX FIFO point
-
     CS_ENABLE();
-    __NOP();
-    __NOP();
     ByteSend(FIFO_REG);
-
     for (i = 0; i < length; i++) {
         ByteSend(*txbuf);
         txbuf++;
@@ -470,82 +432,26 @@ void A7190::SetFifoLen(Uint8 length_low, Uint8 length_high) {
 }
 
 void A7190::WriteTestFIFO(uint16_t length) {
-    Uint16 i;
     CS_ENABLE();
     ByteSend(FIFO_REG);
-    for (i = 0; i < length; i++) {
+    for (Uint16 i = 0; i < length; i++) {
         ByteSend(i);
     }
     CS_DISABLE();
 }
 
-
-void A7190::WriteFIFO1() {
-    Uint16 i;
+void A7190::ReadFIFO(Uint8 *buf, Uint16 length) {
     CS_ENABLE();
-    ByteSend(FIFO_REG);
-    for (i = 0; i < 64; i++) {
-        ByteSend(i);
-    }
+    int cmd = FIFO_REG | 0x40;
+    ByteSend(cmd);
+    HAL_StatusTypeDef result = HAL_SPI_Receive(hspi, buf, length, HAL_MAX_DELAY);
     CS_DISABLE();
-}
-
-void A7190::WriteFIFO2(Uint16 length) {
-    Uint16 i;
-    Uint8 Num[8];
-    Uint8 temp[3];
-    CS_ENABLE();
-    // DelayUs(10);
-    __NOP();
-    __NOP();
-    ByteSend(FIFO_REG);
-    if (j2 > 5000000)
-        j2 = 0;
-    j2++;
-    temp[0] = j2 & 0xFF;
-    temp[1] = (j2 >> 8) & 0xFF;
-    temp[2] = (j2 >> 16) & 0xFF;
-    for (i = 0; i < 3; i++)
-        ByteSend(temp[i]);
-    for (i = 3; i < length; i++)
-        ByteSend(i);
-    CS_DISABLE();
-}
-
-void A7190::ReadFIFO(Uint8 *bf, Uint16 length) {
-    Uint16 i;
-
-    CS_ENABLE();
-    ByteSend(FIFO_REG | 0x40);
-    for (i = 0; i < length; i++)
-        bf[i] = ByteSend(0xff);  //0xff is dummy data
-    CS_DISABLE();
-}
-
-Uint8 A7190::ReadFIFO1(Uint8 length) {
-    Uint8 i;
-
-    CS_ENABLE();
-    ByteSend(FIFO_REG | 0x40);
-    //  for(i = 0; i <length; i++)
-    i = ByteSend(0xff);  //0xff is dummy data
-    CS_DISABLE();
-    return i;
 }
 
 Uint32 A7190::ReadTestFIFO(Uint8 *tmpbuf, int length) {
-    int i;
-    Uint8 cmd;
+    ReadFIFO(tmpbuf, length);
     uint8_t Err_BitCnt = 0;
-    cmd = FIFO_REG | 0x40; //address 0x05, bit cmd=0, r/w=1
-
-    CS_ENABLE();
-
-    ByteSend(cmd);
-
-    HAL_StatusTypeDef result = HAL_SPI_Receive(hspi, tmpbuf, length, HAL_MAX_DELAY);
-
-    for (i = 0; i < length; i++) {
+    for (Uint16 i = 0; i < length; i++) {
         if ((tmpbuf[i] ^ i) != 0) {
             Err_BitCnt++;
         }
@@ -566,8 +472,6 @@ void A7190::SetState(rtx_state_t state) {
     rtx_state = state;
 }
 
-A7190::A7190(SPI_HandleTypeDef *hspi, GPIO_TypeDef *ssPort, uint16_t ssPin) : hspi(hspi), ssPort(ssPort),
-                                                                              ssPin(ssPin) {}
 
 void A7190::CS_ENABLE() {
     HAL_GPIO_WritePin(ssPort, ssPin, GPIO_PIN_RESET);
@@ -581,13 +485,20 @@ A7190::A7190() {
 
 }
 
-void A7190::InitPeripherals(SPI_HandleTypeDef *phspi, GPIO_TypeDef *pssPort, uint16_t pssPin) {
+void A7190::InitPeripherals(SPI_HandleTypeDef *phspi, GPIO_TypeDef *pssPort, uint16_t pssPin, GPIO_TypeDef *psignalPort, uint16_t psignapPin) {
     this->hspi = phspi;
     this->ssPort = pssPort;
     this->ssPin = pssPin;
+    this->signalPort = psignalPort;
+    this->signalPin = psignapPin;
 }
 
-bool A7190::FIFOReady() {
-    return HAL_GPIO_ReadPin(ssPort, ssPin);
+void A7190::WaitUntilReady() {
+    while (!isReady()) {
+
+    }
 }
 
+bool A7190::isReady() const {
+    return HAL_GPIO_ReadPin(signalPort, signalPin) != GPIO_PIN_SET;
+}

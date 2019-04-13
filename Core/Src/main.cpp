@@ -211,13 +211,13 @@ int main(void) {
 
     HAL_TIM_Base_Start_IT(&htim2);
 
-#define TRANSMIT 0
+#define TRANSMIT 1
 
     uint8_t channel = 120;
     uint8_t fifoLenLow = 0xFF;
     uint8_t fifoLenHigh = 0x01;
 
-    rf.InitPeripherals(&hspi1, SPI1_SS_GPIO_Port, SPI1_SS_Pin);
+    rf.InitPeripherals(&hspi1, SPI1_SS_GPIO_Port, SPI1_SS_Pin, SPI1_GIO2_GPIO_Port, SPI1_GIO2_Pin);
     rf.Init();
     rf.StrobeCmd(CMD_STBY);
     rf.SetCH(channel);
@@ -230,14 +230,16 @@ int main(void) {
 #if TRANSMIT
         display.println("Transmit mode");
         display.println("Write FIFO");
+        rf.StrobeCmd(CMD_TFR);
         rf.WriteTestFIFO(512);
         rf.StrobeCmd(CMD_TX);
-        while(HAL_GPIO_ReadPin(SPI1_GIO2_GPIO_Port, SPI1_GIO2_Pin)){}
+        rf.WaitUntilReady();
         display.println("Trasmitted");
 #else
         display.println("Receive mode");
+        rf.StrobeCmd(CMD_RFR);
         rf.StrobeCmd(CMD_RX);
-        while(HAL_GPIO_ReadPin(SPI1_GIO2_GPIO_Port, SPI1_GIO2_Pin)){}
+        rf.WaitUntilReady();
         display.println("Ready to read FIFO");
         uint32_t errors = rf.ReadTestFIFO(rxbuf, 512);
         display.println("Read finished");

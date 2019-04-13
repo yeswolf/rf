@@ -18,16 +18,23 @@ typedef enum {
 class A7190 {
 public:
     SPI_HandleTypeDef *hspi;
-    GPIO_TypeDef* ssPort;
+
+    GPIO_TypeDef *ssPort;
     uint16_t ssPin;
 
-    A7190(SPI_HandleTypeDef *hspi, GPIO_TypeDef *ssPort, uint16_t ssPin);
+    GPIO_TypeDef *signalPort;
+    uint16_t signalPin;
+
+    rtx_state_t rtx_state;
+
     A7190();
 
-    void InitPeripherals(SPI_HandleTypeDef *hspi, GPIO_TypeDef *ssPort, uint16_t ssPin);
+    void InitPeripherals(SPI_HandleTypeDef *hspi, GPIO_TypeDef *ssPort, uint16_t ssPin, GPIO_TypeDef *sigPort,
+                         uint16_t sigPin);
 
 
     void CS_ENABLE();
+
     void CS_DISABLE();
 
     rtx_state_t ReadState(void);
@@ -61,13 +68,10 @@ public:
     void Cal(void);
 
     void WriteFIFO(Uint8 *txbuf, Uint16 length);
+
     void WriteTestFIFO(uint16_t length);
 
-    void WriteFIFO1();
-
-    void ReadFIFO(Uint8 *RfBuf, Uint16 length);
-
-    Uint8 ReadFIFO1(Uint8 length);
+    void ReadFIFO(Uint8 *buf, Uint16 length);
 
     void SetFifoLen(Uint8 length_low, Uint8 length_high);
 
@@ -77,15 +81,15 @@ public:
 
     Uint32 ReadTestFIFO(Uint8 *tmpbuf, int length);
 
-    bool FIFOReady();
-
-    void WriteFIFO2(uint16_t length);
+    void WaitUntilReady();
 
     void ErrState(void);
 
     void CHGroupCal(uint8_t ch);
 
     void SetCH(uint8_t ch);
+
+    bool isReady() const;
 };
 
 #endif
