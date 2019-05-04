@@ -82,10 +82,6 @@ void Error_Handler(void);
 #define SPI1_SS_GPIO_Port GPIOC
 #define SPI1_GIO2_Pin GPIO_PIN_5
 #define SPI1_GIO2_GPIO_Port GPIOC
-#define SPI2_SS_Pin GPIO_PIN_6
-#define SPI2_SS_GPIO_Port GPIOC
-#define SPI2_GIO2_Pin GPIO_PIN_8
-#define SPI2_GIO2_GPIO_Port GPIOC
 /* USER CODE BEGIN Private defines */
 
 /* USER CODE END Private defines */

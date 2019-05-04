@@ -188,6 +188,7 @@ void A7190::StrobeCmd(Uint8 src) {
 Uint8 A7190::ByteSend(Uint8 src) {
     uint8_t res = 0;
     HAL_StatusTypeDef result = HAL_SPI_TransmitReceive(hspi, &src, &res, 1, HAL_MAX_DELAY);
+    while(HAL_SPI_GetState(&hspi1) != HAL_SPI_STATE_READY){}
     return res;
 }
 
@@ -400,7 +401,6 @@ void A7190::Init(void) {
     Reset(); //reset A7190 RF chip
     WriteID(); //write ID code
     Config(); //config A7190 chip
-    ReadID(id);
     Cal(); //calibration IF,VCO,VCOC
     //Here official code ends
 }
@@ -414,10 +414,13 @@ void A7190::WriteFIFO(Uint8 *txbuf, Uint16 length) {
     // Reset TX FIFO point
     CS_ENABLE();
     ByteSend(FIFO_REG);
+    HAL_StatusTypeDef result = HAL_SPI_Transmit(&hspi1, txbuf, length, HAL_MAX_DELAY);
+/*
     for (i = 0; i < length; i++) {
         ByteSend(*txbuf);
         txbuf++;
     }
+*/
     CS_DISABLE();
 }
 
@@ -431,20 +434,23 @@ void A7190::SetFifoLen(Uint8 length_low, Uint8 length_high) {
     CS_DISABLE();
 }
 
+uint8_t testWord[512] = "preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!";
 void A7190::WriteTestFIFO(uint16_t length) {
     CS_ENABLE();
     ByteSend(FIFO_REG);
     for (Uint16 i = 0; i < length; i++) {
-        ByteSend(i);
+        ByteSend(testWord[i]);
     }
     CS_DISABLE();
 }
 
-void A7190::ReadFIFO(Uint8 *buf, Uint16 length) {
+void A7190::ReadFIFO(Uint8 *bf, Uint16 length) {
+    Uint16 i;
+
     CS_ENABLE();
-    int cmd = FIFO_REG | 0x40;
-    ByteSend(cmd);
-    HAL_StatusTypeDef result = HAL_SPI_Receive(hspi, buf, length, HAL_MAX_DELAY);
+    ByteSend(FIFO_REG | 0x40);
+    for (i = 0; i < length; i++)
+        bf[i] = ByteSend(0xff);  //0xff is dummy data
     CS_DISABLE();
 }
 
@@ -501,4 +507,15 @@ void A7190::WaitUntilReady() {
 
 bool A7190::isReady() const {
     return HAL_GPIO_ReadPin(signalPort, signalPin) != GPIO_PIN_SET;
+}
+
+bool A7190::SelfCheck() {
+    uint8_t id[8] = {0};
+    ReadID(id);
+    for (int i = 0; i < 8; i++) {
+        if(ID_Tab[i] != id[i]){
+            return false;
+        }
+    }
+    return true;
 }

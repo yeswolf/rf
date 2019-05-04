@@ -33,6 +33,8 @@ public:
                          uint16_t sigPin);
 
 
+    bool SelfCheck();
+
     void CS_ENABLE();
 
     void CS_DISABLE();

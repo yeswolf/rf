@@ -120,13 +120,17 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim) {
 //    navigationController.itr(ENCODER);
 }
 
-#define BUFFER_LENGTH 2000
+#define BUFFER_LENGTH 256
 #define TEST_BUFFER_LENGTH 16
 
 uint16_t bufferIn[BUFFER_LENGTH];
 uint16_t bufferOut[BUFFER_LENGTH];
 uint16_t bufferTest[TEST_BUFFER_LENGTH] = {8000, 100, 8000, 5000, 5000, 8000, 100, 8000, 8000, 100, 8000, 5000, 5000,
                                            8000, 100, 8000};
+uint32_t packets = 0;
+uint32_t dropped = 0;
+uint32_t transferred = 0;
+uint32_t start = 0;
 
 void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s) {
     /* Prevent unused argument(s) compilation warning */
@@ -134,6 +138,22 @@ void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s) {
     /* NOTE : This function Should not be modified, when the callback is needed,
               the HAL_I2S_RxCpltCallback could be implemented in the user file
      */
+    if (rf.rtx_state == IDLE_TXRX) {
+
+        rf.rtx_state = BUSY_TX;
+        rf.WriteFIFO((uint8_t *) bufferIn, BUFFER_LENGTH * 2);
+        rf.StrobeCmd(CMD_TX);
+        rf.WaitUntilReady();
+        rf.rtx_state = IDLE_TXRX;
+    } else {
+        dropped++;
+    }
+    transferred++;
+    uint32_t cur = HAL_GetTick() - start;
+    if (cur >= 1000) {
+        transferred++;
+    }
+//    HAL_Delay(1);
 }
 
 
@@ -143,6 +163,11 @@ void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s) {
     /* NOTE : This function Should not be modified, when the callback is needed,
               the HAL_I2S_RxCpltCallback could be implemented in the user file
      */
+    rf.StrobeCmd(CMD_RFR);
+    rf.StrobeCmd(CMD_RX);
+    rf.WaitUntilReady();
+    uint8_t test[512] = {0};
+    rf.ReadFIFO(reinterpret_cast<uint8_t *>(bufferOut), 512);
 }
 /* USER CODE END 0 */
 
@@ -150,8 +175,6 @@ void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s) {
   * @brief  The application entry point.
   * @retval int
   */
-
-int packets = 0;
 int main(void) {
     /* USER CODE BEGIN 1 */
 
@@ -179,9 +202,9 @@ int main(void) {
     MX_I2C1_Init();
     MX_TIM1_Init();
     MX_TIM2_Init();
-    MX_I2S3_Init();
     MX_SPI1_Init();
-    MX_SPI2_Init();
+    MX_I2S3_Init();
+    MX_I2S2_Init();
 
     /* Initialize interrupts */
     MX_NVIC_Init();
@@ -191,13 +214,13 @@ int main(void) {
     display.begin(SSD1306_SWITCHCAPVCC, 0x3D);
     display.clearDisplay();
 
-//    EncoderInputSource encoderInputSource(TIM1);
-//    KeyboardInputSource keyboardInputSource(GPIOB, GPIO_PIN_14);
+    EncoderInputSource encoderInputSource(TIM1);
+    KeyboardInputSource keyboardInputSource(GPIOB, GPIO_PIN_14);
 
-//    menuScreen.addInputSource(&encoderInputSource);
-//    menuScreen.addInputSource(&keyboardInputSource);
+    menuScreen.addInputSource(&encoderInputSource);
+    menuScreen.addInputSource(&keyboardInputSource);
 //
-//    bootScreen.addInputSource(&keyboardInputSource);
+    bootScreen.addInputSource(&keyboardInputSource);
 
     navigationController.push(&bootScreen);
 
@@ -210,8 +233,13 @@ int main(void) {
 //    HAL_TIM_Encoder_Start_IT(&htim1, TIM_CHANNEL_ALL);
 
     HAL_TIM_Base_Start_IT(&htim2);
+#define TRANSMIT 0
 
-#define TRANSMIT 1
+    display.clearDisplay();
+    display.setCursor(0, 0);
+
+    display.println("Transmit mode");
+    display.display();
 
     uint8_t channel = 120;
     uint8_t fifoLenLow = 0xFF;
@@ -219,11 +247,39 @@ int main(void) {
 
     rf.InitPeripherals(&hspi1, SPI1_SS_GPIO_Port, SPI1_SS_Pin, SPI1_GIO2_GPIO_Port, SPI1_GIO2_Pin);
     rf.Init();
+
+    bool ok = rf.SelfCheck();
+    display.println("Init passed");
+    display.println(ok ? "Oper ok" : "Oper failure");
+    display.display();
+
+
     rf.StrobeCmd(CMD_STBY);
     rf.SetCH(channel);
-    rf.SetFifoLen(fifoLenLow,fifoLenHigh);
+    rf.SetFifoLen(fifoLenLow, fifoLenHigh);
+    rf.rtx_state = IDLE_TXRX;
+#if TRANSMIT
+    display.println("Transmit mode");
+    display.display();
+    HAL_I2S_Receive_DMA(&hi2s2, bufferIn, BUFFER_LENGTH / 2);
+    display.println("ADC started");
+    display.display();
 
+
+    start = HAL_GetTick();
     while (1) {
+    }
+#else
+    display.println("Receive mode");
+    display.display();
+    display.println("DAC started");
+    display.display();
+    HAL_I2S_Transmit_DMA(&hi2s3, bufferOut, BUFFER_LENGTH/2);
+while (1){
+}
+#endif
+    /*
+     while (1) {
         uint8_t rxbuf[512] = {0};
         display.clearDisplay();
         display.setCursor(0, 0);
@@ -253,6 +309,7 @@ int main(void) {
         packets++;
         HAL_Delay(1);
     }
+     */
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -293,7 +350,8 @@ void SystemClock_Config(void) {
     if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_2) != HAL_OK) {
         Error_Handler();
     }
-    PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_I2S3;
+    PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_I2S2 | RCC_PERIPHCLK_I2S3;
+    PeriphClkInit.I2s2ClockSelection = RCC_I2S2CLKSOURCE_SYSCLK;
     PeriphClkInit.I2s3ClockSelection = RCC_I2S3CLKSOURCE_SYSCLK;
     if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK) {
         Error_Handler();
