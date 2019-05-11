@@ -434,37 +434,46 @@ void A7190::SetFifoLen(Uint8 length_low, Uint8 length_high) {
     CS_DISABLE();
 }
 
-uint8_t testWord[512] = "preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!!preved!";
-void A7190::WriteTestFIFO(uint16_t length) {
-    CS_ENABLE();
+void A7190::WriteTestFIFO() {
+    uint16_t buffer[32] = {0};
+
     ByteSend(FIFO_REG);
-    for (Uint16 i = 0; i < length; i++) {
-        ByteSend(testWord[i]);
+    for (Uint16 i = 0; i < 32; i++) {
+        buffer[i] =  i + 32*packets;
     }
-    CS_DISABLE();
+    WriteFIFO(reinterpret_cast<uint8_t *>(buffer), 64);
+    packets++;
 }
+
+Uint32 A7190::ReadTestFIFO() {
+
+    uint32_t errCnt = 0;
+    uint16_t buffer[32] = {0};
+    ReadFIFO(reinterpret_cast<uint8_t *>(buffer), 64);
+    uint32_t packetsPrev = packets;
+    packets = buffer[0] / 32;
+    for (Uint16 i = 0; i < 32; i++) {
+        if(buffer[i] != i+packets*32){
+            errCnt++;
+        }
+    }
+
+    return errCnt;
+}
+
 
 void A7190::ReadFIFO(Uint8 *bf, Uint16 length) {
     Uint16 i;
 
     CS_ENABLE();
     ByteSend(FIFO_REG | 0x40);
-    for (i = 0; i < length; i++)
-        bf[i] = ByteSend(0xff);  //0xff is dummy data
+    HAL_SPI_Receive(&hspi1, bf, length, HAL_MAX_DELAY);
+
+//    for (i = 0; i < length; i++)
+//        bf[i] = ByteSend(0xff);  //0xff is dummy data
     CS_DISABLE();
 }
 
-Uint32 A7190::ReadTestFIFO(Uint8 *tmpbuf, int length) {
-    ReadFIFO(tmpbuf, length);
-    uint8_t Err_BitCnt = 0;
-    for (Uint16 i = 0; i < length; i++) {
-        if ((tmpbuf[i] ^ i) != 0) {
-            Err_BitCnt++;
-        }
-    }
-    CS_DISABLE();
-    return Err_BitCnt;
-}
 
 void A7190::SetFrequency(Uint8 channel) {
     WriteReg(PLL1_REG, channel);

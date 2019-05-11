@@ -21,7 +21,7 @@ public:
 
     GPIO_TypeDef *ssPort;
     uint16_t ssPin;
-
+uint32_t packets;
     GPIO_TypeDef *signalPort;
     uint16_t signalPin;
 
@@ -71,7 +71,7 @@ public:
 
     void WriteFIFO(Uint8 *txbuf, Uint16 length);
 
-    void WriteTestFIFO(uint16_t length);
+    void WriteTestFIFO();
 
     void ReadFIFO(Uint8 *buf, Uint16 length);
 
@@ -81,7 +81,7 @@ public:
 
     void SetFrequency(Uint8 channel);
 
-    Uint32 ReadTestFIFO(Uint8 *tmpbuf, int length);
+    Uint32 ReadTestFIFO();
 
     void WaitUntilReady();
 
