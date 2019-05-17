@@ -435,25 +435,25 @@ void A7190::SetFifoLen(Uint8 length_low, Uint8 length_high) {
 }
 
 void A7190::WriteTestFIFO() {
-    uint16_t buffer[32] = {0};
+    uint16_t buffer[256] = {0};
 
     ByteSend(FIFO_REG);
-    for (Uint16 i = 0; i < 32; i++) {
-        buffer[i] =  i + 32*packets;
+    for (Uint16 i = 0; i < 256; i++) {
+        buffer[i] =  i + 256*packets;
     }
-    WriteFIFO(reinterpret_cast<uint8_t *>(buffer), 64);
+    WriteFIFO(reinterpret_cast<uint8_t *>(buffer), 256*2);
     packets++;
 }
 
 Uint32 A7190::ReadTestFIFO() {
 
     uint32_t errCnt = 0;
-    uint16_t buffer[32] = {0};
-    ReadFIFO(reinterpret_cast<uint8_t *>(buffer), 64);
+    uint16_t buffer[256] = {0};
+    ReadFIFO(reinterpret_cast<uint8_t *>(buffer), 256*2);
     uint32_t packetsPrev = packets;
-    packets = buffer[0] / 32;
-    for (Uint16 i = 0; i < 32; i++) {
-        if(buffer[i] != i+packets*32){
+    packets = buffer[0] / 256;
+    for (Uint16 i = 0; i < 256; i++) {
+        if(buffer[i] != i+packets*256){
             errCnt++;
         }
     }
