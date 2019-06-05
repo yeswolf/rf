@@ -12,6 +12,7 @@
 #include <spi.h>
 #include <a7190/A7190.h>
 
+
 const Uint8 KeyData_Tab[16] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                                0x00}; //keyData code
 const Uint8 FCB_Tab[20] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -185,10 +186,10 @@ void A7190::StrobeCmd(Uint8 src) {
 /************************************************************************
 **  ByteSend
 ************************************************************************/
+uint8_t res = 0;
 Uint8 A7190::ByteSend(Uint8 src) {
-    uint8_t res = 0;
-    HAL_StatusTypeDef result = HAL_SPI_TransmitReceive(hspi, &src, &res, 1, HAL_MAX_DELAY);
-    while(HAL_SPI_GetState(&hspi1) != HAL_SPI_STATE_READY){}
+    this->spiDriver.send_recv(&src, &res, 1);
+//    HAL_StatusTypeDef result = HAL_SPI_TransmitReceive(hspi, &src, &res, 1, HAL_MAX_DELAY);
     return res;
 }
 
@@ -414,7 +415,8 @@ void A7190::WriteFIFO(Uint8 *txbuf, Uint16 length) {
     // Reset TX FIFO point
     CS_ENABLE();
     ByteSend(FIFO_REG);
-    HAL_StatusTypeDef result = HAL_SPI_Transmit(&hspi1, txbuf, length, HAL_MAX_DELAY);
+    this->spiDriver.send(txbuf, length);
+//    HAL_StatusTypeDef result = HAL_SPI_Transmit_DMA(&hspi1, txbuf, length);
 /*
     for (i = 0; i < length; i++) {
         ByteSend(*txbuf);
@@ -467,8 +469,8 @@ void A7190::ReadFIFO(Uint8 *bf, Uint16 length) {
 
     CS_ENABLE();
     ByteSend(FIFO_REG | 0x40);
-    HAL_SPI_Receive(&hspi1, bf, length, HAL_MAX_DELAY);
-
+//    HAL_SPI_Receive_DMA(&hspi1, bf, length);
+    this->spiDriver.receive(bf, length);
 //    for (i = 0; i < length; i++)
 //        bf[i] = ByteSend(0xff);  //0xff is dummy data
     CS_DISABLE();
@@ -497,7 +499,6 @@ void A7190::CS_DISABLE() {
 }
 
 A7190::A7190() {
-
 }
 
 void A7190::InitPeripherals(SPI_HandleTypeDef *phspi, GPIO_TypeDef *pssPort, uint16_t pssPin, GPIO_TypeDef *psignalPort, uint16_t psignapPin) {
@@ -506,7 +507,13 @@ void A7190::InitPeripherals(SPI_HandleTypeDef *phspi, GPIO_TypeDef *pssPort, uin
     this->ssPin = pssPin;
     this->signalPort = psignalPort;
     this->signalPin = psignapPin;
+    this->spiDriver.spi = this->hspi;
 }
+
+void A7190::dmaCallback(){
+	this->spiDriver.dmaComplete();
+}
+
 
 void A7190::WaitUntilReady() {
     while (!isReady()) {

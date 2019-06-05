@@ -57,6 +57,7 @@ extern "C" {
 
 /* Exported types ------------------------------------------------------------*/
 /* USER CODE BEGIN ET */
+void MX_FREERTOS_Init(void);
 
 /* USER CODE END ET */
 

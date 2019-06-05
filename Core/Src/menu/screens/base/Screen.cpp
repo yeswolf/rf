@@ -23,7 +23,7 @@ void Screen::addInputSource(InputSource *source)
 
 void Screen::render()
 {
-  if (this->getGraphics() == nullptr)
+  if (this->getGraphics() == NULL)
   {
     return;
   }

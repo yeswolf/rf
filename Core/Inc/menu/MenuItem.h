@@ -7,7 +7,6 @@
 
 
 #include <cstdint>
-
 class MenuItem {
 public:
     MenuItem(const char *title, uint16_t id);

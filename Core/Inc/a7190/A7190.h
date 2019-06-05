@@ -6,6 +6,7 @@
 #include "A7190reg.h"
 #include "define.h"
 #include "main.h"
+#include "SPIDriver.h"
 
 typedef enum {
     BUSY_TX = 0x01,
@@ -18,7 +19,7 @@ typedef enum {
 class A7190 {
 public:
     SPI_HandleTypeDef *hspi;
-
+    SPIDriver spiDriver;
     GPIO_TypeDef *ssPort;
     uint16_t ssPin;
 uint32_t packets;
@@ -32,6 +33,8 @@ uint32_t packets;
     void InitPeripherals(SPI_HandleTypeDef *hspi, GPIO_TypeDef *ssPort, uint16_t ssPin, GPIO_TypeDef *sigPort,
                          uint16_t sigPin);
 
+
+    void dmaCallback();
 
     bool SelfCheck();
 
