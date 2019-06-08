@@ -178,8 +178,6 @@ Uint8 A7190::ReadReg(Uint8 addr) {
 *********************************************************************/
 void A7190::StrobeCmd(Uint8 src) {
     CS_ENABLE();
-    __NOP();
-    __NOP();
     ByteSend(src);
     CS_DISABLE();
 }

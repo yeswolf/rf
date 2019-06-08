@@ -138,6 +138,12 @@ static uint32_t secondhalf = 0;
 SemaphoreHandle_t xi2sSema;
 uint8_t position = 0;
 
+uint32_t transfer_first = 0;
+uint32_t transfer_second = 0;
+
+uint32_t processed_first = 0;
+uint32_t processed_second = 0;
+
 
 void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi){
     rf.dmaCallback();
@@ -153,13 +159,43 @@ void HAL_SPI_ErrorCallback(SPI_HandleTypeDef *hspi){
 }
 
  void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s) {
-		 			 secondhalf=1;
+	 transfer_second++;
+	 secondhalf=1;
 }
  void HAL_I2S_RxHalfCpltCallback(I2S_HandleTypeDef *hi2s) {
-	 			 secondhalf=0;
+	 transfer_first++;
+	 secondhalf=0;
  }
 
 static void MusicTask( void * pvParameters){
+	display.begin(SSD1306_SWITCHCAPVCC, 0x3D);
+    display.clearDisplay();
+
+    uint8_t channel = 200;
+    uint8_t fifoLenLow = 0xFF;
+    uint8_t fifoLenHigh = 0x01;
+
+    //uint8_t fifoLenLow = 0x3F;
+    //uint8_t fifoLenHigh = 0x00;
+    rf.InitPeripherals(&hspi1, SPI1_SS_GPIO_Port, SPI1_SS_Pin, SPI1_GIO2_GPIO_Port, SPI1_GIO2_Pin);
+    rf.Init();
+
+    bool ok = rf.SelfCheck();
+    display.println("Init passed");
+    display.println(ok ? "Oper ok" : "Oper failure");
+    display.display();
+
+    rf.StrobeCmd(CMD_STBY);
+    rf.SetCH(channel);
+    rf.SetFifoLen(fifoLenLow, fifoLenHigh);
+    rf.rtx_state = IDLE_TXRX;
+
+
+#define TRANSMIT 1
+
+
+
+
 	HAL_I2S_Receive_DMA(&hi2s2, (uint16_t*)bufferIn, BUFFER_LENGTH);
 	HAL_I2S_Transmit_DMA(&hi2s3, (uint16_t*)bufferOut, BUFFER_LENGTH);
 
@@ -169,12 +205,20 @@ static void MusicTask( void * pvParameters){
 			for(int i=0;i<BUFFER_LENGTH;i++){
 							bufferOut[i] =bufferIn[i];
 						}
+			processed_first++;
 			secondhalf= 2;
 		}else if(secondhalf== 1){
 			for(int i=BUFFER_LENGTH;i<BUFFER_LENGTH*2;i++){
 								bufferOut[i] =bufferIn[i];
 							}
+			processed_second++;
 			secondhalf= 2;
+			// Strange here - 2 first lines works ok, cmd_tx make everything slow - why?
+//            rf.StrobeCmd(CMD_TFR);
+//            rf.WriteFIFO((uint8_t*)&bufferOut, BUFFER_LENGTH*8);
+//            rf.StrobeCmd(CMD_TX);
+//            rf.WaitUntilReady();
+
 		}
 		transferred++;
 
@@ -226,7 +270,7 @@ int main(void)
   MX_NVIC_Init();
   /* USER CODE BEGIN 2 */
   xi2sSema = xSemaphoreCreateCounting(100,100);
-
+  rf.spiDriver.xSema = xi2sSema;
 
 
 //    menuScreen.setType(bootScreen.getType());
