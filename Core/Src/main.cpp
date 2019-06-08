@@ -125,7 +125,7 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim) {
 //    navigationController.itr(ENCODER);
 }
 
-#define BUFFER_LENGTH 128
+#define BUFFER_LENGTH 64
 #define TEST_BUFFER_LENGTH 16
 
 static uint32_t bufferIn[BUFFER_LENGTH*2];
@@ -134,7 +134,7 @@ static uint32_t bufferOut[BUFFER_LENGTH*2];
 uint32_t transferred = 0;
 uint32_t start = 0;
 uint32_t firsthalf = 0;
-uint32_t secondhalf = 0;
+static uint32_t secondhalf = 0;
 SemaphoreHandle_t xi2sSema;
 uint8_t position = 0;
 
@@ -153,35 +153,30 @@ void HAL_SPI_ErrorCallback(SPI_HandleTypeDef *hspi){
 }
 
  void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s) {
-	secondhalf = 1;
-	uint32_t i = 0;
-	//Here we can copy
-	//Freertos is the key - multitasking blad!
-	for(int i=BUFFER_LENGTH;i<BUFFER_LENGTH*2;i++){
-								bufferOut[i] =bufferIn[i]*2;
-					}
+		 			 secondhalf=1;
 }
  void HAL_I2S_RxHalfCpltCallback(I2S_HandleTypeDef *hi2s) {
-		//Here we can copy
-		//Freertos is the key - multitasking blad!
-	 secondhalf= 0;
-	 for(int i=0;i<BUFFER_LENGTH;i++){
-	 							bufferOut[i] =bufferIn[i]*2;
-	 						}
+	 			 secondhalf=0;
  }
 
 static void MusicTask( void * pvParameters){
-	  HAL_I2S_Receive_DMA(&hi2s2, (uint16_t*)bufferIn, BUFFER_LENGTH);
-	 		 HAL_I2S_Transmit_DMA(&hi2s3, (uint16_t*)bufferOut, BUFFER_LENGTH);
+	HAL_I2S_Receive_DMA(&hi2s2, (uint16_t*)bufferIn, BUFFER_LENGTH);
+	HAL_I2S_Transmit_DMA(&hi2s3, (uint16_t*)bufferOut, BUFFER_LENGTH);
 
 	for(;;){
-		for(int i=0;i<BUFFER_LENGTH;i++){
-//							bufferOut[i] =bufferIn[i];
-						}
 
+		if(secondhalf == 0){
+			for(int i=0;i<BUFFER_LENGTH;i++){
+							bufferOut[i] =bufferIn[i];
+						}
+			secondhalf= 2;
+		}else if(secondhalf== 1){
 			for(int i=BUFFER_LENGTH;i<BUFFER_LENGTH*2;i++){
-//								bufferOut[i] =bufferIn[i];
+								bufferOut[i] =bufferIn[i];
 							}
+			secondhalf= 2;
+		}
+		transferred++;
 
 	}
 }

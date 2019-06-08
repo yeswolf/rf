@@ -8,7 +8,12 @@
 #ifndef SRC_SPIDRIVER_H_
 #define SRC_SPIDRIVER_H_
 #include "stm32f1xx_hal.h"
+#include <stdio.h>
+#include <FreeRTOS.h>
 #include <string.h>
+#include <semphr.h>
+#include <queue.h>
+
 class SPIDriver {
 public:
 	SPI_HandleTypeDef* spi;
@@ -17,7 +22,7 @@ public:
 	SPIDriver(SPI_HandleTypeDef* spi);
 	SPIDriver();
 
-//	SemaphoreHandle_t xSema;
+	SemaphoreHandle_t xSema;
 
 
 	uint8_t receive(uint8_t* buf, size_t n);
