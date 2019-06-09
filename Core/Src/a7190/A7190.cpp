@@ -520,7 +520,8 @@ void A7190::WaitUntilReady() {
 }
 
 bool A7190::isReady() const {
-    return HAL_GPIO_ReadPin(signalPort, signalPin) != GPIO_PIN_SET;
+    GPIO_PinState pin = HAL_GPIO_ReadPin(signalPort, signalPin);
+    return pin != GPIO_PIN_SET;
 }
 
 bool A7190::SelfCheck() {

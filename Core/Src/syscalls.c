@@ -11,7 +11,7 @@
 **
 **  Environment : System Workbench for MCU
 **
-**  Distribution: The file is distributed “as is,” without any warranty
+**  Distribution: The file is distributed ?as is,? without any warranty
 **                of any kind.
 **
 *****************************************************************************
@@ -52,18 +52,14 @@
 #include <time.h>
 #include <sys/time.h>
 #include <sys/times.h>
-#include "stm32f1xx_it.h"
-#include "stm32f1xx_hal.h"
-#include "usart.h"
+
+
 /* Variables */
 //#undef errno
 extern int errno;
 extern int __io_putchar(int ch) __attribute__((weak));
 extern int __io_getchar(void) __attribute__((weak));
-int __io_putchar(int ch){
-	  HAL_UART_Transmit(&huart2, (uint8_t *)&ch, 1, 0xFFFF);
-	return(ch);
-}
+
 register char * stack_ptr asm("sp");
 
 char *__env[1] = { 0 };

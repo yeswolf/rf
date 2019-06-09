@@ -62,22 +62,24 @@
 #include <menu/sources/KeyboardInputSource.h>
 #include <tim.h>
 #include <nrf24/nrf24.h>
+#include <FreeRTOS.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
 #include <semphr.h>
 #include <queue.h>
+#include <UARTDriver.h>
 
-NavigationController navigationController;
+//NavigationController navigationController;
 //
 Adafruit_SSD1306 display(&hi2c1, SSD1306_I2C_ADDRESS);
 //
-BootScreen bootScreen(&display);
+//BootScreen bootScreen(&display);
 //
-MainMenuScreen menuScreen(&display);
+//MainMenuScreen menuScreen(&display);
 
 A7190 rf;
-
+UARTDriver uart(&huart2);
 
 /* USER CODE END Includes */
 
@@ -125,17 +127,18 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim) {
 //    navigationController.itr(ENCODER);
 }
 
-#define BUFFER_LENGTH 64
+#define BUFFER_LENGTH 16
 #define TEST_BUFFER_LENGTH 16
 
-static uint32_t bufferIn[BUFFER_LENGTH*2];
-static uint32_t bufferOut[BUFFER_LENGTH*2];
+static uint16_t bufferIn[BUFFER_LENGTH * 2];
+static uint16_t bufferOut[BUFFER_LENGTH * 2];
 
 uint32_t transferred = 0;
 uint32_t start = 0;
 uint32_t firsthalf = 0;
 static uint32_t secondhalf = 0;
-SemaphoreHandle_t xi2sSema;
+SemaphoreHandle_t spiSema;
+SemaphoreHandle_t uartSema;
 uint8_t position = 0;
 
 uint32_t transfer_first = 0;
@@ -145,84 +148,167 @@ uint32_t processed_first = 0;
 uint32_t processed_second = 0;
 
 
-void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi){
+void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi) {
     rf.dmaCallback();
 }
-void HAL_SPI_RxCpltCallback(SPI_HandleTypeDef *hspi){
+
+void HAL_SPI_RxCpltCallback(SPI_HandleTypeDef *hspi) {
     rf.dmaCallback();
 }
-void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi){
+
+void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi) {
     rf.dmaCallback();
 }
-void HAL_SPI_ErrorCallback(SPI_HandleTypeDef *hspi){
+
+void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart) {
+//    uart.dmaComplete();
+}
+
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
+//    uart.dmaComplete();
+}
+
+void HAL_SPI_ErrorCallback(SPI_HandleTypeDef *hspi) {
 
 }
 
- void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s) {
-	 transfer_second++;
-	 secondhalf=1;
+void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s) {
+    transfer_second++;
+    secondhalf = 1;
 }
- void HAL_I2S_RxHalfCpltCallback(I2S_HandleTypeDef *hi2s) {
-	 transfer_first++;
-	 secondhalf=0;
- }
 
-static void MusicTask( void * pvParameters){
-	display.begin(SSD1306_SWITCHCAPVCC, 0x3D);
+void HAL_I2S_RxHalfCpltCallback(I2S_HandleTypeDef *hi2s) {
+    transfer_first++;
+    secondhalf = 0;
+}
+
+#define TRANSMIT 0
+#define TEST_STREAM 0
+
+static void DisplayTask(void *pvParameters) {
+
+    display.begin(SSD1306_SWITCHCAPVCC, 0x3D);
+//    display.clearDisplay();
+//
+//    display.setCursor(0, 0);
+//    display.println("Init passed");
+    display.display();
+    osDelay(1000);
+
     display.clearDisplay();
+//
+    display.setCursor(0, 0);
+    display.println("Init passed");
+    display.display();
 
-    uint8_t channel = 200;
-    uint8_t fifoLenLow = 0xFF;
-    uint8_t fifoLenHigh = 0x01;
+//    for (;;) {
+//        display.display();
+//        osDelay(100);
+//    }
+}
 
-    //uint8_t fifoLenLow = 0x3F;
-    //uint8_t fifoLenHigh = 0x00;
+static void TransmitReceiveTask(void *pvParameters) {
+
+    uint8_t channel = 180;
+
+    uint32_t size = 64;
+
+    uint8_t fifoLenLow = (size - 1) & 0xFF;
+    uint8_t fifoLenHigh = (size - 1) >> 8;
+
     rf.InitPeripherals(&hspi1, SPI1_SS_GPIO_Port, SPI1_SS_Pin, SPI1_GIO2_GPIO_Port, SPI1_GIO2_Pin);
     rf.Init();
 
     bool ok = rf.SelfCheck();
-    display.println("Init passed");
-    display.println(ok ? "Oper ok" : "Oper failure");
-    display.display();
+//    display.println("Init passed");
+//    display.println(ok ? "Oper ok" : "Oper failure");
+//    display.display();
 
     rf.StrobeCmd(CMD_STBY);
     rf.SetCH(channel);
     rf.SetFifoLen(fifoLenLow, fifoLenHigh);
     rf.rtx_state = IDLE_TXRX;
+    size_t free = xPortGetFreeHeapSize();
+    for (;;) {
+#if TRANSMIT
+        rf.StrobeCmd(CMD_TFR);
+        rf.WriteFIFO((uint8_t *) &bufferIn, size);
+//        rf.WriteTestFIFO();
+        rf.StrobeCmd(CMD_TX);
+        rf.WaitUntilReady();
+#else
+        rf.StrobeCmd(CMD_RFR);
+        rf.StrobeCmd(CMD_RX);
+        rf.WaitUntilReady();
+        rf.ReadFIFO((uint8_t *) &bufferOut, size);
+//        char buffer[] = "test\n";
+//        HAL_UART_Transmit(&huart2, reinterpret_cast<uint8_t *>(buffer), sizeof(buffer), HAL_MAX_DELAY);
+//        rf.ReadTestFIFO();
+#endif
+//        osDelay(1000);
+        transferred++;
+    }
+}
+
+static void StreamTask(void *pvParameters) {
+    start = HAL_GetTick();
+
+    HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) bufferIn, BUFFER_LENGTH);
+    HAL_I2S_Transmit_DMA(&hi2s3, (uint16_t *) bufferOut, BUFFER_LENGTH);
+    for (;;) {
+        if (secondhalf == 0) {
+            for (int i = 0; i < BUFFER_LENGTH; i++) {
+                bufferOut[i] = bufferIn[i];
+            }
+            processed_first++;
+            secondhalf = 2;
+        } else if (secondhalf == 1) {
+            for (int i = BUFFER_LENGTH; i < BUFFER_LENGTH * 2; i++) {
+                bufferOut[i] = bufferIn[i];
+            }
+            processed_second++;
+            secondhalf = 2;
+            // Strange here - 2 first lines works ok, cmd_tx make everything slow - why?
+
+        }
+        char buffer[] = "test\r\n";
+//        uart.send(reinterpret_cast<uint8_t *>(buffer), 5);
+//        if (HAL_UART_GetState(&huart2) == HAL_UART_STATE_READY) {
+            HAL_UART_Transmit_DMA(&huart2, reinterpret_cast<uint8_t *>(buffer), sizeof(buffer));
+//        }
+
+    }
+}
 
 
-#define TRANSMIT 1
+static void MusicTask(void *pvParameters) {
+    start = HAL_GetTick();
 
-
-
-
-	HAL_I2S_Receive_DMA(&hi2s2, (uint16_t*)bufferIn, BUFFER_LENGTH);
-	HAL_I2S_Transmit_DMA(&hi2s3, (uint16_t*)bufferOut, BUFFER_LENGTH);
-
-	for(;;){
-
-		if(secondhalf == 0){
-			for(int i=0;i<BUFFER_LENGTH;i++){
-							bufferOut[i] =bufferIn[i];
-						}
-			processed_first++;
-			secondhalf= 2;
-		}else if(secondhalf== 1){
-			for(int i=BUFFER_LENGTH;i<BUFFER_LENGTH*2;i++){
-								bufferOut[i] =bufferIn[i];
-							}
-			processed_second++;
-			secondhalf= 2;
-			// Strange here - 2 first lines works ok, cmd_tx make everything slow - why?
-//            rf.StrobeCmd(CMD_TFR);
-//            rf.WriteFIFO((uint8_t*)&bufferOut, BUFFER_LENGTH*8);
-//            rf.StrobeCmd(CMD_TX);
-//            rf.WaitUntilReady();
-
-		}
-		transferred++;
-
-	}
+#if TRANSMIT
+    HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) bufferIn, BUFFER_LENGTH);
+#else
+    HAL_I2S_Transmit_DMA(&hi2s3, (uint16_t *) bufferOut, BUFFER_LENGTH);
+#endif
+    for (;;) {
+//        if (secondhalf == 0) {
+//            for (int i = 0; i < BUFFER_LENGTH; i++) {
+//                bufferOut[i] = bufferIn[i];
+//            }
+//            processed_first++;
+//            secondhalf = 2;
+//        } else if (secondhalf == 1) {
+//            for (int i = BUFFER_LENGTH; i < BUFFER_LENGTH * 2; i++) {
+//                bufferOut[i] = bufferIn[i];
+//            }
+//            processed_second++;
+//            secondhalf = 2;
+//            // Strange here - 2 first lines works ok, cmd_tx make everything slow - why?
+//
+//        }
+//        if (HAL_GetTick() - start >= 1000) {
+//            transferred++;
+//        }
+    }
 }
 
 
@@ -269,24 +355,34 @@ int main(void)
   /* Initialize interrupts */
   MX_NVIC_Init();
   /* USER CODE BEGIN 2 */
-  xi2sSema = xSemaphoreCreateCounting(100,100);
-  rf.spiDriver.xSema = xi2sSema;
+    MX_FREERTOS_Init();
 
+    spiSema = xSemaphoreCreateCounting(100, 100);
+    uartSema = xSemaphoreCreateCounting(100, 100);
+    rf.spiDriver.xSema = spiSema;
+    uart.xSema = uartSema;
 
 //    menuScreen.setType(bootScreen.getType());
 //    navigationController.push(&menuScreen);
-  /* USER CODE END 2 */
-  xTaskCreate(MusicTask, "Music", 128, NULL, tskIDLE_PRIORITY+1000, NULL);
-  /* Call init function for freertos objects (in freertos.c) */
-  MX_FREERTOS_Init();
+    /* USER CODE END 2 */
+    /* Call init function for freertos objects (in freertos.c) */
+#if TEST_STREAM
+    xTaskCreate(StreamTask, "StreamTask", 128, nullptr, tskIDLE_PRIORITY + 900, nullptr);
 
-  /* Start scheduler */
-  osKernelStart();
-  
-  /* We should never get here as control is now taken by the scheduler */
+#else
 
-  /* Infinite loop */
-  /* USER CODE BEGIN WHILE */
+    //    xTaskCreate(DisplayTask, "DisplayTask", 128, nullptr, tskIDLE_PRIORITY + 800, nullptr);
+        xTaskCreate(MusicTask, "Music", 128, nullptr, tskIDLE_PRIORITY + 900, nullptr);
+        xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 128, nullptr, tskIDLE_PRIORITY + 1000, nullptr);
+#endif
+
+    /* Start scheduler */
+    osKernelStart();
+
+    /* We should never get here as control is now taken by the scheduler */
+
+    /* Infinite loop */
+    /* USER CODE BEGIN WHILE */
 //    HAL_TIM_Encoder_Start_IT(&htim1, TIM_CHANNEL_ALL);
 
     /* USER CODE END WHILE */

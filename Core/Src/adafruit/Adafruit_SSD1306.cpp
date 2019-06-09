@@ -208,7 +208,8 @@ void Adafruit_SSD1306::invertDisplay(uint8_t i) {
 
 void Adafruit_SSD1306::ssd1306_command(uint8_t command) {
     uint8_t control = 0x00;   // Co = 0, D/C = 0
-    HAL_I2C_Mem_Write(this->i2c, this->i2caddr << 1, control, I2C_MEMADD_SIZE_8BIT, &command, 1, 10);
+    HAL_StatusTypeDef result = HAL_I2C_Mem_Write(this->i2c, this->i2caddr << 1, control, I2C_MEMADD_SIZE_8BIT, &command,
+                                                 1, 10);
 }
 
 // startscrollright

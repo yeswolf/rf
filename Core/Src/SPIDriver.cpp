@@ -1,7 +1,7 @@
 /*
  * SPIDriver.cpp
  *
- *  Created on: 25 мая 2019 г.
+ *  Created on: 1005 пїЅпїЅпїЅ 100019 пїЅ.
  *      Author: dswol
  */
 
@@ -34,7 +34,7 @@ uint8_t SPIDriver::receive(uint8_t* buf, size_t n){
     	HAL_StatusTypeDef result = HAL_SPI_TransmitReceive_DMA(this->spi, buf, buf, n);
 
     	// Wait until transfer is completed
-    	xSemaphoreTake(xSema, 2);
+    	xSemaphoreTake(xSema, 100);
 
     	return 0; // Ok status
 }
@@ -44,11 +44,11 @@ void SPIDriver::send(const uint8_t* buf, size_t n){
 	HAL_StatusTypeDef result =	HAL_SPI_Transmit_DMA(this->spi, (uint8_t*)buf, n);
 
 	    	// Wait until transfer is completed
-	xSemaphoreTake(xSema, 2);
+	xSemaphoreTake(xSema, 100);
 }
 
 uint8_t SPIDriver:: send_recv(uint8_t* tx, uint8_t* rx, size_t n){
 	HAL_StatusTypeDef result = HAL_SPI_TransmitReceive_DMA(this->spi, (uint8_t*)tx, (uint8_t*)rx, n);
-	xSemaphoreTake(xSema, 2);
+	xSemaphoreTake(xSema, 100);
 
 }
