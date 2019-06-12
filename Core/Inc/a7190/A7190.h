@@ -74,7 +74,7 @@ uint32_t packets;
 
     void WriteTestFIFO();
 
-    void ReadFIFO(Uint8 *buf, Uint16 length);
+    void ReadFIFO(uint8_t *buf, uint16_t length);
 
     void SetFifoLen(Uint8 length_low, Uint8 length_high);
 

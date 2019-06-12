@@ -466,7 +466,7 @@ Uint32 A7190::ReadTestFIFO() {
 }
 
 
-void A7190::ReadFIFO(Uint8 *bf, Uint16 length) {
+void A7190::ReadFIFO(uint8_t *bf, uint16_t length) {
     Uint16 i;
 
     CS_ENABLE();
