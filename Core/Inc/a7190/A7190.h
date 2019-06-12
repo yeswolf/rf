@@ -18,7 +18,7 @@ typedef enum {
 class A7190 {
 public:
     SPI_HandleTypeDef *hspi;
-
+    bool finished = 0;
     GPIO_TypeDef *ssPort;
     uint16_t ssPin;
 uint32_t packets;
@@ -31,6 +31,7 @@ uint32_t packets;
 
     void InitPeripherals(SPI_HandleTypeDef *hspi, GPIO_TypeDef *ssPort, uint16_t ssPin, GPIO_TypeDef *sigPort,
                          uint16_t sigPin);
+    void InitPeripherals(SPI_HandleTypeDef *hspi, GPIO_TypeDef *ssPort, uint16_t ssPin);
 
 
     bool SelfCheck();
@@ -91,7 +92,9 @@ uint32_t packets;
 
     void SetCH(uint8_t ch);
 
-    bool isReady() const;
+    bool isReady();
+
+    bool ready;
 };
 
 #endif

@@ -1,7 +1,3 @@
-//
-// Created by jetbrains on 20/07/2018.
-//
-
 #ifndef RADIO_EVENT_H
 #define RADIO_EVENT_H
 

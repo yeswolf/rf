@@ -11,6 +11,7 @@
 *********************************************************************/
 #include <spi.h>
 #include <a7190/A7190.h>
+#include <cstdlib>
 
 const Uint8 KeyData_Tab[16] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                                0x00}; //keyData code
@@ -29,6 +30,13 @@ const Uint8 ID_Tab[8] = {0x34, 0x75, 0xC5, 0x2A, 0xC7, 0x33, 0x45, 0xF0}; //ID c
 //                                   NOTE                                    !!
 // !!         THIS CONFIG TABLE ONLY USE ON RF CRYSTAL = 16MHz               !!
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+/**
+ * XS(0x0D)
+ *       10011110
+         01 0111 1 1
+ */
+
 const Uint8 A7190Config[] =
         {
                 //      address   name              Descript
@@ -44,10 +52,10 @@ const Uint8 A7190Config[] =
                 0x00,   //0x08  ; RCOSC2_REG
                 0x14,   //0x09  ; RCOSC3_REG
                 0x00,   //0x0A  ; CKO_REG
-                0x19,   //0x0B  ; GIO1 register,    SDO
-                0x01,   //0x0C  ; GIO2 register,    WTR       GPIO1_REG ; GPIO2_REG
-                0x1F,   //0x0D  ; DATARATE_REG
-                0x5A,   //0x0E  ; PLL1_REG
+                0x19,   //0x0B  ; GIO1 register,    SDO ???
+                0x01,   //0x0C  ; GIO2 register,    WTR  ??       GPIO1_REG ; GPIO2_REG
+                0x5F,   //0x0D  ; DATARATE_REG ???
+                0x5A,   //0x0E  ; PLL1_REG ???
                 0x0E,   //0x0F  ; PLL2_REG
                 0x96,   //0x10  ; PLL3_REG
                 0x00,   //0x11  ; PLL4_REG
@@ -66,32 +74,32 @@ const Uint8 A7190Config[] =
                 0x00,   //0x1E  ; RSSI_REG
                 0xF1,   //0x1F  ; ADC_REG
                 0x0C,   //0x20  ; CODE1_REG
-                0x0F,   //0x21  ; CODE2_REG
+                0x0F,   //0x21  ; CODE2_REG ???
                 0x2A,   //0x22  ; CODE3_REG
                 0xE5,   //0x23  ; IFCAL1_REG
-                0x01,   //0x24  ; IFCAL2_REG
-                0x8F,   //0x25  ; VCOCCAL_REG
+                0x01,   //0x24  ; IFCAL2_REG ???
+                0x8F,   //0x25  ; VCOCCAL_REG ??
                 0xD0,   //0x26  ; VCOCAL1_REG
                 0x80,   //0x27  ; VCOCAL2_REG
                 0x70,   //0x28  ; VCODEVCAL1_REG
                 0x36,   //0x29  ; VCODEVCAL2_REG
                 0x00,   //0x2A  ; DASP_REG
-                0xFF,   //0x2B  ; VCOMODDELAY_REG
-                0x50,   //0x2C  ; BATTERY_REG
-                0xD0,   //0x2D  ; TXTEST_REG
+                0xFF,   //0x2B  ; VCOMODDELAY_REG ???
+                0x50,   //0x2C  ; BATTERY_REG ???
+                0xD0,   //0x2D  ; TXTEST_REG ???
                 0x57,   //0x2E  ; RXDEM1_REG
                 0x74,   //0x2F  ; RXDEM2_REG
                 0xF3,   //0x30  ; CPC1_REG
                 0x33,   //0x31  ; CPC2_REG
                 0xCD,   //0x32  ; CRYSTALTEST_REG
                 0x15,   //0x33  ; PLLTEST_REG
-                0x09,   //0x34  ; VCOTEST_REG
+                0x09,   //0x34  ; VCOTEST_REG ???
                 0x00,   //0x35  ; RFANALOG_REG
                 0x00,   //0x36  ; KEYDATA_REG
                 0x77,   //0x37  ; CHSELECT_REG
                 0x00,   //0x38  ; ROMP_REG
                 0x00,   //0x39  ; DATARATECLOCK
-                0x00,   //0x3A  ; FCR_REG
+                0b00000000,   //0x3A  ; FCR_REG
                 0x00,   //0x3B  ; ARD_REG
                 0x00,   //0x3C  ; AFEP_REG
                 0x00,   //0x3D  ; FCB_REG
@@ -177,8 +185,6 @@ Uint8 A7190::ReadReg(Uint8 addr) {
 *********************************************************************/
 void A7190::StrobeCmd(Uint8 src) {
     CS_ENABLE();
-    __NOP();
-    __NOP();
     ByteSend(src);
     CS_DISABLE();
 }
@@ -187,8 +193,10 @@ void A7190::StrobeCmd(Uint8 src) {
 ************************************************************************/
 Uint8 A7190::ByteSend(Uint8 src) {
     uint8_t res = 0;
-    HAL_StatusTypeDef result = HAL_SPI_TransmitReceive(hspi, &src, &res, 1, HAL_MAX_DELAY);
-    while(HAL_SPI_GetState(&hspi1) != HAL_SPI_STATE_READY){}
+    finished = false;
+    HAL_StatusTypeDef result = HAL_SPI_TransmitReceive_DMA(hspi, &src, &res, 1);
+    while (!finished){}
+
     return res;
 }
 
@@ -409,18 +417,11 @@ void A7190::Init(void) {
 //  WriteFIFO
 //**********************************************************************
 void A7190::WriteFIFO(Uint8 *txbuf, Uint16 length) {
-    Uint16 i;
-    // set FIFO length
-    // Reset TX FIFO point
     CS_ENABLE();
     ByteSend(FIFO_REG);
-    HAL_StatusTypeDef result = HAL_SPI_Transmit(&hspi1, txbuf, length, HAL_MAX_DELAY);
-/*
-    for (i = 0; i < length; i++) {
-        ByteSend(*txbuf);
-        txbuf++;
-    }
-*/
+    finished = false;
+    HAL_StatusTypeDef result = HAL_SPI_Transmit_DMA(&hspi1, txbuf, length);
+    while (!finished){}
     CS_DISABLE();
 }
 
@@ -449,15 +450,18 @@ Uint32 A7190::ReadTestFIFO() {
 
     uint32_t errCnt = 0;
     uint16_t buffer[32] = {0};
-    ReadFIFO(reinterpret_cast<uint8_t *>(buffer), 64);
+    ReadFIFO((uint8_t*)(buffer), 64);
     uint32_t packetsPrev = packets;
     packets = buffer[0] / 32;
+    if(packets - packetsPrev > 1){
+        errCnt++;
+        packetsPrev = packets;
+    }
     for (Uint16 i = 0; i < 32; i++) {
         if(buffer[i] != i+packets*32){
             errCnt++;
         }
     }
-
     return errCnt;
 }
 
@@ -467,8 +471,9 @@ void A7190::ReadFIFO(Uint8 *bf, Uint16 length) {
 
     CS_ENABLE();
     ByteSend(FIFO_REG | 0x40);
-    HAL_SPI_Receive(&hspi1, bf, length, HAL_MAX_DELAY);
-
+    finished = false;
+    HAL_StatusTypeDef result = HAL_SPI_Receive_DMA(&hspi1, bf, length);
+    while(!finished){}
 //    for (i = 0; i < length; i++)
 //        bf[i] = ByteSend(0xff);  //0xff is dummy data
     CS_DISABLE();
@@ -508,14 +513,23 @@ void A7190::InitPeripherals(SPI_HandleTypeDef *phspi, GPIO_TypeDef *pssPort, uin
     this->signalPin = psignapPin;
 }
 
-void A7190::WaitUntilReady() {
-    while (!isReady()) {
-
-    }
+void A7190::InitPeripherals(SPI_HandleTypeDef *phspi, GPIO_TypeDef *pssPort, uint16_t pssPin) {
+    this->hspi = phspi;
+    this->ssPort = pssPort;
+    this->ssPin = pssPin;
 }
 
-bool A7190::isReady() const {
-    return HAL_GPIO_ReadPin(signalPort, signalPin) != GPIO_PIN_SET;
+
+void A7190::WaitUntilReady() {
+    uint32_t ticks = 0;
+    while (!isReady()) {
+        ticks++;
+    }
+    ticks++;
+}
+
+bool A7190::isReady() {
+    return this->ready;
 }
 
 bool A7190::SelfCheck() {
@@ -528,3 +542,4 @@ bool A7190::SelfCheck() {
     }
     return true;
 }
+

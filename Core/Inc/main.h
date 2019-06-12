@@ -80,8 +80,6 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 #define SPI1_SS_Pin GPIO_PIN_4
 #define SPI1_SS_GPIO_Port GPIOC
-#define SPI1_GIO2_Pin GPIO_PIN_5
-#define SPI1_GIO2_GPIO_Port GPIOC
 /* USER CODE BEGIN Private defines */
 
 /* USER CODE END Private defines */

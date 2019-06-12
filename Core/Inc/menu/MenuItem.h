@@ -1,7 +1,3 @@
-//
-// Created by jetbrains on 20/07/2018.
-//
-
 #ifndef RADIO_MENUITEM_H
 #define RADIO_MENUITEM_H
 
