@@ -73,7 +73,7 @@ const Uint8 A7190Config[] =
                 0xCA,   //0x1D  ; RXGAIN4_REG
                 0x00,   //0x1E  ; RSSI_REG
                 0xF1,   //0x1F  ; ADC_REG
-                0x0C,   //0x20  ; CODE1_REG
+                0b00001100,   //0x20  ; CODE1_REG
                 0x0F,   //0x21  ; CODE2_REG ???
                 0x2A,   //0x22  ; CODE3_REG
                 0xE5,   //0x23  ; IFCAL1_REG
@@ -436,28 +436,28 @@ void A7190::SetFifoLen(Uint8 length_low, Uint8 length_high) {
 }
 
 void A7190::WriteTestFIFO() {
-    uint16_t buffer[32] = {0};
+    uint16_t buffer[256] = {0};
 
     ByteSend(FIFO_REG);
-    for (Uint16 i = 0; i < 32; i++) {
+    for (Uint16 i = 0; i < 256; i++) {
         buffer[i] =  i + 32*packets;
     }
-    WriteFIFO(reinterpret_cast<uint8_t *>(buffer), 64);
+    WriteFIFO(reinterpret_cast<uint8_t *>(buffer), 512);
     packets++;
 }
 
 Uint32 A7190::ReadTestFIFO() {
 
     uint32_t errCnt = 0;
-    uint16_t buffer[32] = {0};
-    ReadFIFO((uint8_t*)(buffer), 64);
+    uint16_t buffer[256] = {0};
+    ReadFIFO((uint8_t*)(buffer), 512);
     uint32_t packetsPrev = packets;
     packets = buffer[0] / 32;
     if(packets - packetsPrev > 1){
         errCnt++;
         packetsPrev = packets;
     }
-    for (Uint16 i = 0; i < 32; i++) {
+    for (Uint16 i = 0; i < 256; i++) {
         if(buffer[i] != i+packets*32){
             errCnt++;
         }

@@ -180,7 +180,7 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
     }
 }
 
-#define TRANSMIT 1
+#define TRANSMIT 0
 
 void testsendreceive(){
     uint32_t start = HAL_GetTick();
@@ -188,14 +188,14 @@ void testsendreceive(){
     while (true) {
         uint32_t errCnt = 0;
 #if TRANSMIT
-        rf.StrobeCmd(CMD_TFR);
+//        rf.StrobeCmd(CMD_TFR);
         rf.WriteTestFIFO();
         rf.StrobeCmd(CMD_TX);
         rf.ready = false;
         startEXTI = 1;
         rf.WaitUntilReady();
 #else
-        rf.StrobeCmd(CMD_RFR);
+//        rf.StrobeCmd(CMD_RFR);
         rf.StrobeCmd(CMD_RX);
         rf.ready = false;
         startEXTI = 1;
@@ -207,14 +207,14 @@ void testsendreceive(){
         uint32_t ms = HAL_GetTick() - start;
         uint32_t seconds = ms / 1000;
         uint32_t packetsPerSecond = transferred / seconds;
-        uint32_t bytesPerSecond = 64 * packetsPerSecond;
+        uint32_t bytesPerSecond = 512 * packetsPerSecond;
         uint32_t bitsPerSecond = 8 * bytesPerSecond;
         uint32_t mbps = bitsPerSecond / 1024 / 1024;
         if(errCnt > 0) {
             errors++;
         }
-        if(seconds > 2){
-            errors++;
+        if(seconds > 10){
+            uint32_t actuallErrors = errors;
             mbps = bitsPerSecond / 1024 / 1024;
         }
     }
@@ -368,8 +368,8 @@ int main(void)
     display.display();
 
     uint8_t channel = 180;
-    uint8_t fifoLenLow = 0x3F;
-    uint8_t fifoLenHigh = 0x00;
+    uint8_t fifoLenLow = 0xFF;
+    uint8_t fifoLenHigh = 0x01;
 
     rf.InitPeripherals(&hspi1, SPI1_SS_GPIO_Port, SPI1_SS_Pin/*, SPI1_GIO2_GPIO_Port, SPI1_GIO2_Pin*/);
     rf.Init();
@@ -378,7 +378,6 @@ int main(void)
     display.println("Init passed");
     display.println(ok ? "Oper ok" : "Oper failure");
     display.display();
-
 
     rf.StrobeCmd(CMD_STBY);
     rf.SetCH(channel);
