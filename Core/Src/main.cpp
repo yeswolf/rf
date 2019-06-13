@@ -183,13 +183,15 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) {
 
 #define TRANSMIT 0
 
-void testsendreceive() {
+void TestSendReceive() {
     uint32_t start = HAL_GetTick();
     uint32_t errors = 0;
     while (true) {
         uint32_t errCnt = 0;
+        transferred++;
+
 #if TRANSMIT
-//        rf.StrobeCmd(CMD_TFR);
+        rf.StrobeCmd(CMD_TFR);
         for (uint32_t i = 0; i < BUFFER_LENGTH; ++i) {
             packet[i] = bufferIn[i * 2];
         }
@@ -198,29 +200,23 @@ void testsendreceive() {
         rf.ready = false;
         startEXTI = 1;
         rf.WaitUntilReady();
-        for (uint32_t i = 0; i < BUFFER_LENGTH; ++i) {
-            packet[i] = 0;
-        }
-        transferred++;
-//        rf.Init();
-
 #else
-
-        //        rf.StrobeCmd(CMD_RFR);
-
-                        rf.StrobeCmd(CMD_RX);
-                        rf.ready = false;
-                        startEXTI = 1;
-                        rf.WaitUntilReady();
-                        rf.ReadFIFO((uint8_t *)packet, 512);
-                for (uint32_t i = 0; i < BUFFER_LENGTH; ++i) {
-                    bufferOut[i*2] = packet[i];
-                    bufferOut[i*2+1] = packet[i];
-                }
-
-
+        rf.StrobeCmd(CMD_RFR);
+        rf.StrobeCmd(CMD_RX);
+        rf.ready = false;
+        startEXTI = 1;
+        rf.WaitUntilReady();
+        rf.ReadFIFO((uint8_t *) packet, 512);
+        for (uint32_t i = 0; i < BUFFER_LENGTH; ++i) {
+            uint32_t value = packet[i];
+            uint8_t byte0 = (value >> 24) & 0xFF;
+            uint8_t byte1 = (value >> 16) & 0xFF;
+            uint8_t byte2 = (value >> 8) & 0xFF;
+            uint8_t byte3 = (value) & 0xFF;
+            bufferOut[i * 2] = value;
+            bufferOut[i * 2 + 1] = packet[i];
+        }
 #endif
-
         uint32_t ms = HAL_GetTick() - start;
         uint32_t seconds = ms / 1000;
         uint32_t packetsPerSecond = transferred / seconds;
@@ -230,75 +226,25 @@ void testsendreceive() {
         if (errCnt > 0) {
             errors++;
         }
-        if (seconds > 1) {
+        if (seconds > 10) {
             uint32_t actuallErrors = errors;
             mbps = bitsPerSecond / 1024 / 1024;
         }
     }
 }
 
-void truesendrecv() {
-    uint32_t start = HAL_GetTick();
-    uint32_t errors = 0;
-    while (true) {
-        for (int i = 0; i < BUFFER_LENGTH * 2; ++i) {
-            if (i % 2 == 0) {
-            }
-        }
-        uint32_t errCnt = 0;
-        if (completed == 1) {
 
-#if TRANSMIT
-//        rf.StrobeCmd(CMD_TFR);
-            rf.WriteTestFIFO();
-            rf.StrobeCmd(CMD_TX);
-            rf.ready = false;
-            startEXTI = 1;
-            rf.WaitUntilReady();
-#else
-            //        rf.StrobeCmd(CMD_RFR);
-
-                rf.StrobeCmd(CMD_RX);
-                rf.ready = false;
-                startEXTI = 1;
-                rf.WaitUntilReady();
-                errCnt = rf.ReadTestFIFO();
-
-#endif
-        }
-        transferred++;
-        uint32_t ms = HAL_GetTick() - start;
-        uint32_t seconds = ms / 1000;
-        uint32_t packetsPerSecond = transferred / seconds;
-        uint32_t bytesPerSecond = 512 * packetsPerSecond;
-        uint32_t bitsPerSecond = 8 * bytesPerSecond;
-        uint32_t mbps = bitsPerSecond / 1024 / 1024;
-        if (errCnt > 0) {
-            errors++;
-        }
-//        if (seconds > 10) {
-//            uint32_t actuallErrors = errors;
-//            mbps = bitsPerSecond / 1024 / 1024;
-//        }
-    }
-
-}
-
-void teststream() {
-    HAL_I2S_Transmit_DMA(&hi2s3, (uint16_t *) bufferOut, BUFFER_LENGTH*2);
-
-
+void TestStream() {
+    HAL_I2S_Transmit_DMA(&hi2s3, (uint16_t *) bufferOut, BUFFER_LENGTH * 2);
     while (true) {
         for (int i = 0; i < BUFFER_LENGTH; ++i) {
-            bufferOut[i*2] = bufferIn[i*2];
+            bufferOut[i * 2] = bufferIn[i * 2];
         }
         transferred++;
         if (HAL_GetTick() - start > 1000) {
             transferred++;
         }
-
     }
-
 }
 /* USER CODE END 0 */
 
@@ -400,7 +346,7 @@ int main(void) {
     start = HAL_GetTick();
     display.println("ADC started");
     display.display();
-    HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) bufferIn, BUFFER_LENGTH * 2);
+    HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) bufferIn, BUFFER_LENGTH*2);
 //    HAL_I2S_Transmit_DMA(&hi2s3, (uint16_t *) bufferOut, BUFFER_LENGTH*2);
 
 
@@ -411,12 +357,12 @@ int main(void) {
     display.display();
     display.println("DAC started");
     display.display();
-    HAL_I2S_Transmit_DMA(&hi2s3, (uint16_t*)bufferOut, BUFFER_LENGTH*2);
+    HAL_I2S_Transmit_DMA(&hi2s3, (uint16_t *) bufferOut, BUFFER_LENGTH * 2);
 
 #endif
 
-    testsendreceive();
-//teststream();
+    TestSendReceive();
+//TestStream();
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
