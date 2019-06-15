@@ -168,7 +168,7 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
   rf.Finish();
 }
 
-#define TRANSMIT 0
+#define TRANSMIT 1
 
 void TestSendReceive()
 {
@@ -176,7 +176,6 @@ void TestSendReceive()
   uint32_t errors = 0;
   while (true) {
     uint32_t errCnt = 0;
-    transferred++;
 
 #if TRANSMIT
     rf.StrobeCmd(CMD_TFR);
@@ -186,8 +185,8 @@ void TestSendReceive()
     rf.WriteFIFO((uint8_t *) packet, 512);
     rf.StrobeCmd(CMD_TX);
     rf.Start();
-    startEXTI = 1;
     rf.Wait();
+    transferred++;
 #else
     rf.StrobeCmd(CMD_RFR);
     rf.StrobeCmd(CMD_RX);
@@ -196,10 +195,6 @@ void TestSendReceive()
     rf.ReadFIFO((uint8_t *) packet, 512);
     for (uint32_t i = 0; i < BUFFER_LENGTH; ++i) {
       uint32_t value = packet[i];
-      uint8_t byte0 = (value >> 24) & 0xFF;
-      uint8_t byte1 = (value >> 16) & 0xFF;
-      uint8_t byte2 = (value >> 8) & 0xFF;
-      uint8_t byte3 = (value) & 0xFF;
       bufferOut[i * 2] = value;
       bufferOut[i * 2 + 1] = packet[i];
     }
@@ -329,7 +324,7 @@ int main(void)
   start = HAL_GetTick();
   display.println("ADC started");
   display.display();
-  HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) bufferIn, BUFFER_LENGTH*2);
+  HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) bufferIn, BUFFER_LENGTH * 2);
 //    HAL_I2S_Transmit_DMA(&hi2s3, (uint16_t *) bufferOut, BUFFER_LENGTH*2);
 
 
