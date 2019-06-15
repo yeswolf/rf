@@ -135,6 +135,7 @@ void Adafruit_SSD1306::drawPixel(int16_t x, int16_t y, uint16_t color) {
 Adafruit_SSD1306::Adafruit_SSD1306(I2C_HandleTypeDef *i2c, uint16_t addr) : Adafruit_GFX(SSD1306_LCDWIDTH,
                                                                                          SSD1306_LCDHEIGHT) {
     this->i2c = i2c;
+    this->dma= false;
     this->i2caddr = addr;
 }
 
@@ -208,7 +209,17 @@ void Adafruit_SSD1306::invertDisplay(uint8_t i) {
 
 void Adafruit_SSD1306::ssd1306_command(uint8_t command) {
     uint8_t control = 0x00;   // Co = 0, D/C = 0
-    HAL_I2C_Mem_Write(this->i2c, this->i2caddr << 1, control, I2C_MEMADD_SIZE_8BIT, &command, 1, 10);
+  Start();
+  HAL_StatusTypeDef result;
+  if (this->dma) {
+    result = HAL_I2C_Mem_Write_DMA(this->i2c, this->i2caddr << 1, control, I2C_MEMADD_SIZE_8BIT,
+                               &command, 1);
+  } else {
+
+    result = HAL_I2C_Mem_Write(this->i2c, this->i2caddr << 1, control, I2C_MEMADD_SIZE_8BIT,
+                               &command, 1, HAL_MAX_DELAY);
+  }
+  Wait();
 }
 
 // startscrollright
@@ -316,17 +327,16 @@ void Adafruit_SSD1306::display(void) {
 #if SSD1306_LCDHEIGHT == 16
     ssd1306_command(1); // Page end address
 #endif
-
-
-    // I2C
-    for (uint16_t i = 0; i < (SSD1306_LCDWIDTH * SSD1306_LCDHEIGHT / 8); i++) {
-        for (uint8_t x = 0; x < 16; x++) {
-            HAL_I2C_Mem_Write(this->i2c, this->i2caddr << 1, 0x40, I2C_MEMADD_SIZE_8BIT, &buffer[i], 1, 10);
-            i++;
-        }
-        i--;
-    }
-
+  Start();
+  HAL_StatusTypeDef res;
+  if(this->dma){
+    res = HAL_I2C_Mem_Write_DMA(this->i2c, this->i2caddr << 1, 0x40, I2C_MEMADD_SIZE_8BIT, buffer,
+                            (SSD1306_LCDWIDTH * SSD1306_LCDHEIGHT) / 8);
+  }else{
+    res = HAL_I2C_Mem_Write(this->i2c, this->i2caddr << 1, 0x40, I2C_MEMADD_SIZE_8BIT, buffer,
+                            (SSD1306_LCDWIDTH * SSD1306_LCDHEIGHT) / 8, HAL_MAX_DELAY);
+  }
+  // Wait();
 }
 
 // clear everything

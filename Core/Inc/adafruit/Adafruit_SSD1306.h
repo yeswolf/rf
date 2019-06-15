@@ -18,6 +18,7 @@ All text above, and the splash screen must be included in any redistribution
 #ifndef _Adafruit_SSD1306_H_
 #define _Adafruit_SSD1306_H_
 
+#include <drivers/ISignal.h>
 #include "stm32f1xx_hal.h"
 
 #include "Adafruit_GFX.h"
@@ -115,7 +116,7 @@ All text above, and the splash screen must be included in any redistribution
 #define SSD1306_VERTICAL_AND_RIGHT_HORIZONTAL_SCROLL 0x29
 #define SSD1306_VERTICAL_AND_LEFT_HORIZONTAL_SCROLL 0x2A
 
-class Adafruit_SSD1306 : public Adafruit_GFX {
+class Adafruit_SSD1306 : public Adafruit_GFX, public Signal {
 public:
     I2C_HandleTypeDef *i2c;
     uint16_t i2caddr;

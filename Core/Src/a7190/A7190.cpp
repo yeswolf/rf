@@ -128,6 +128,17 @@ const uint8_t Addr38_Config[] =
     0xA4, //page3,
     0x20, //page4,
   };
+
+void * operator new( size_t size )
+{
+  return pvPortMalloc( size );
+}
+
+void operator delete( void * ptr )
+{
+  vPortFree ( ptr );
+}
+
 /*********************************************************************
 **  function Declaration
 *********************************************************************/
