@@ -199,7 +199,7 @@ void A7190::StrobeCmd(uint8_t src)
 uint8_t A7190::ByteSend(uint8_t src)
 {
   uint8_t res = 0;
-  spi->Send(&src, 1);
+  spi->SendReceive(&src, &res, 1);
   return res;
 }
 
