@@ -111,12 +111,13 @@ static void MX_NVIC_Init(void);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 
-#define BUFFER_LENGTH 128
+#define BUFFER_LENGTH 125
+#define PACKET_LENGTH 128
 
 uint32_t bufferIn[BUFFER_LENGTH * 2];
 uint32_t bufferOut[BUFFER_LENGTH * 2];
 
-static uint32_t packet[BUFFER_LENGTH];
+static uint32_t packet[PACKET_LENGTH];
 uint32_t transferred = 0;
 uint32_t transferred_real = 0;
 uint32_t start = 0;
@@ -126,6 +127,7 @@ uint32_t packetsPerSecond = 0;
 uint32_t bytesPerSecond = 0;
 uint32_t bitsPerSecond = 0;
 uint32_t mbps = 0;
+uint32_t errCnt = 0;
 
 /**
   * @brief  Memory Tx Transfer completed callback.
@@ -202,37 +204,41 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
   rf.Finish();
 }
 
-#define TRANSMIT 1
-
+#define TRANSMIT 0
+uint32_t previousTransferred = 0;
 void TestSendReceive()
 {
   uint32_t start = HAL_GetTick();
   uint32_t errors = 0;
   while (true) {
-    uint32_t errCnt = 0;
 
 #if TRANSMIT
     rf.StrobeCmd(CMD_TFR);
     for (uint32_t i = 0; i < BUFFER_LENGTH; ++i) {
         packet[i] = bufferIn[i * 2];
     }
+    packet[125] = transferred;
     rf.WriteFIFO((uint8_t *) packet, 512);
     rf.StrobeCmd(CMD_TX);
     rf.Start();
     rf.Wait();
+    transferred++;
 #else
     rf.StrobeCmd(CMD_RFR);
     rf.StrobeCmd(CMD_RX);
     rf.Start();
     rf.Wait();
     rf.ReadFIFO((uint8_t *) packet, 512);
+    previousTransferred = transferred;
+
     for (uint32_t i = 0; i < BUFFER_LENGTH; ++i) {
       uint32_t value = packet[i];
       bufferOut[i * 2] = value;
       bufferOut[i * 2 + 1] = packet[i];
     }
+    transferred = packet[125];
+    errCnt += (transferred - previousTransferred - 1);
 #endif
-    transferred++;
 
     uint32_t ms = HAL_GetTick() - start;
      seconds = ms / 1000;
@@ -240,9 +246,6 @@ void TestSendReceive()
      bytesPerSecond = 512 * packetsPerSecond;
      bitsPerSecond = 8 * bytesPerSecond;
      mbps = bitsPerSecond / 1024 / 1024;
-    if (errCnt > 0) {
-      errors++;
-    }
     if (seconds > 10) {
       uint32_t actuallErrors = errors;
       mbps = bitsPerSecond / 1024 / 1024;
@@ -279,8 +282,10 @@ void DisplayTask( void *pvParameters ){
     display.println(packetsPerSecond);
     display.print("Bit per sec: ");
     display.println(bitsPerSecond);
+    display.print("Errors: ");
+    display.println(errCnt);
     display.display();
-    osDelay(10000);
+    osDelay(1000);
   }
   vTaskDelete(NULL);
 }
@@ -351,13 +356,14 @@ int main(void)
 
   /* Initialize interrupts */
   MX_NVIC_Init();
+  MX_FREERTOS_Init();
+
   /* USER CODE BEGIN 2 */
   xTaskCreate(DisplayTask, "DisplayTask", 128, NULL, configMAX_PRIORITIES-11, NULL);
   xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 128, NULL, configMAX_PRIORITIES-10, NULL);
   /* USER CODE END 2 */
 
   /* Call init function for freertos objects (in freertos.c) */
-  MX_FREERTOS_Init();
 
   /* Start scheduler */
   osKernelStart();

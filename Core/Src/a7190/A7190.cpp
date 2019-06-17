@@ -460,33 +460,32 @@ void A7190::SetFifoLen(uint8_t length_low, uint8_t length_high)
   CS_DISABLE();
 }
 
-void A7190::WriteTestFIFO()
+void A7190::WriteTestFIFO(uint8_t *buffer)
 {
-  uint16_t buffer[256] = {0};
-
   ByteSend(FIFO_REG);
-  for (uint16_t i = 0; i < 256; i++) {
-    buffer[i] = i + 32 * packets;
+  uint32_t* realBuffer = (uint32_t*)buffer;
+  for (uint32_t i = 0; i < 128; i++) {
+    realBuffer[i] = i + 128 * packets;
   }
   WriteFIFO(reinterpret_cast<uint8_t *>(buffer), 512);
   packets++;
 }
 
-uint32_t A7190::ReadTestFIFO()
+uint32_t A7190::ReadTestFIFO(uint8_t *buffer)
 {
 
   uint32_t errCnt = 0;
-  uint16_t buffer[256] = {0};
   ReadFIFO((uint8_t *) (buffer), 512);
   uint32_t packetsPrev = packets;
-  packets = buffer[0] / 32;
+  uint32_t *realBuffer = (uint32_t*)buffer;
+  packets = realBuffer[0] / 128;
   if (packets - packetsPrev > 1) {
-    errCnt++;
+    errCnt = packets - packetsPrev;
     packetsPrev = packets;
   }
-  for (uint16_t i = 0; i < 256; i++) {
-    if (buffer[i] != i + packets * 32) {
-      errCnt++;
+  for (uint32_t i = 0; i < 128; i++) {
+    if (realBuffer[i] != i + packets * 128) {
+      // errCnt++;
     }
   }
   return errCnt;

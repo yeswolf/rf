@@ -78,7 +78,7 @@ public:
 
     void WriteFIFO(uint8_t *txbuf, uint16_t length);
 
-    void WriteTestFIFO();
+    void WriteTestFIFO(uint8_t *buffer);
 
     void ReadFIFO(uint8_t *buf, uint16_t length);
 
@@ -88,7 +88,7 @@ public:
 
     void SetFrequency(uint8_t channel);
 
-    uint32_t ReadTestFIFO();
+    uint32_t ReadTestFIFO(uint8_t *bf);
 
     void ErrState(void);
 
