@@ -135,7 +135,7 @@ void Adafruit_SSD1306::drawPixel(int16_t x, int16_t y, uint16_t color) {
 Adafruit_SSD1306::Adafruit_SSD1306(I2C_HandleTypeDef *i2c, uint16_t addr) : Adafruit_GFX(SSD1306_LCDWIDTH,
                                                                                          SSD1306_LCDHEIGHT) {
     this->i2c = i2c;
-    this->dma= false;
+    this->dma= true;
     this->i2caddr = addr;
 }
 
@@ -336,7 +336,7 @@ void Adafruit_SSD1306::display(void) {
     res = HAL_I2C_Mem_Write(this->i2c, this->i2caddr << 1, 0x40, I2C_MEMADD_SIZE_8BIT, buffer,
                             (SSD1306_LCDWIDTH * SSD1306_LCDHEIGHT) / 8, HAL_MAX_DELAY);
   }
-  // Wait();
+   Wait();
 }
 
 // clear everything
