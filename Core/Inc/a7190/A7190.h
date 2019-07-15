@@ -83,6 +83,7 @@ public:
     void ReadFIFO(uint8_t *buf, uint16_t length);
 
     void SetFifoLen(uint8_t length_low, uint8_t length_high);
+    void SetFifoLen(uint16_t length);
 
     void SetState(rtx_state_t state);
 

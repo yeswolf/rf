@@ -254,8 +254,6 @@ uint8_t A7190::ReadRSSI(void)
 
   addr = RSSI_REG | 0x40;
   CS_ENABLE();
-  __NOP();
-  __NOP();
   ByteSend(addr);
   for (i = 0; i < 1; i++)
     i = ByteSend(0xff);
@@ -447,6 +445,10 @@ void A7190::WriteFIFO(uint8_t *txbuf, uint16_t length)
   ByteSend(FIFO_REG);
   spi->Send(txbuf, length);
   CS_DISABLE();
+}
+void A7190::SetFifoLen(uint16_t length){
+  uint16_t realWidth = length - 1;
+  SetFifoLen(realWidth & 0xFF, realWidth >> 8);
 }
 
 void A7190::SetFifoLen(uint8_t length_low, uint8_t length_high)

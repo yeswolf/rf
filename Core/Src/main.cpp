@@ -117,7 +117,7 @@ static void MX_NVIC_Init(void);
 uint32_t bufferIn[BUFFER_LENGTH * 2];
 uint32_t bufferOut[BUFFER_LENGTH * 2];
 
-static uint32_t packet[PACKET_LENGTH];
+uint32_t packet[PACKET_LENGTH];
 uint32_t transferred = 0;
 uint32_t transferred_real = 0;
 uint32_t start = 0;
@@ -128,6 +128,8 @@ uint32_t bytesPerSecond = 0;
 uint32_t bitsPerSecond = 0;
 uint32_t mbps = 0;
 uint32_t errCnt = 0;
+uint8_t channel = 200;
+uint8_t rssi = 0;
 
 /**
   * @brief  Memory Tx Transfer completed callback.
@@ -204,7 +206,7 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
   rf.Finish();
 }
 
-#define TRANSMIT 0
+#define TRANSMIT 1
 uint32_t previousTransferred = 0;
 void TestSendReceive()
 {
@@ -218,7 +220,7 @@ void TestSendReceive()
         packet[i] = bufferIn[i * 2];
     }
     packet[125] = transferred;
-    rf.WriteFIFO((uint8_t *) packet, 512);
+    rf.WriteFIFO((uint8_t *) packet, sizeof(packet));
     rf.StrobeCmd(CMD_TX);
     rf.Start();
     rf.Wait();
@@ -228,7 +230,7 @@ void TestSendReceive()
     rf.StrobeCmd(CMD_RX);
     rf.Start();
     rf.Wait();
-    rf.ReadFIFO((uint8_t *) packet, 512);
+    rf.ReadFIFO((uint8_t *) packet, sizeof(packet));
     previousTransferred = transferred;
 
     for (uint32_t i = 0; i < BUFFER_LENGTH; ++i) {
@@ -236,6 +238,7 @@ void TestSendReceive()
       bufferOut[i * 2] = value;
       bufferOut[i * 2 + 1] = packet[i];
     }
+    // rssi = rf.ReadRSSI();
     transferred = packet[125];
     errCnt += (transferred - previousTransferred - 1);
 #endif
@@ -253,12 +256,15 @@ void TestSendReceive()
   }
 }
 
-void TestStream()
+void TestStream( void *pvParameters )
 {
+  HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) bufferIn, BUFFER_LENGTH * 2);
   HAL_I2S_Transmit_DMA(&hi2s3, (uint16_t *) bufferOut, BUFFER_LENGTH * 2);
   while (true) {
     for (int i = 0; i < BUFFER_LENGTH; ++i) {
-      bufferOut[i * 2] = bufferIn[i * 2];
+      uint32_t value = bufferIn[i * 2];
+      bufferOut[i * 2] = value;
+      bufferOut[i * 2+1] = bufferIn[i*2+1];
     }
     transferred++;
     if (HAL_GetTick() - start > 1000) {
@@ -291,9 +297,6 @@ void DisplayTask( void *pvParameters ){
 }
 void TransmitReceiveTask( void *pvParameters ){
 
-  uint8_t channel = 200;
-  uint8_t fifoLenLow = 0xFF;
-  uint8_t fifoLenHigh = 0x01;
 
   rf.InitPeripherals(&hspi1, SPI1_SS_GPIO_Port, SPI1_SS_Pin/*, SPI1_GIO2_GPIO_Port, SPI1_GIO2_Pin*/);
   rf.Init();
@@ -301,7 +304,7 @@ void TransmitReceiveTask( void *pvParameters ){
   bool ok = rf.SelfCheck();
   rf.StrobeCmd(CMD_STBY);
   rf.SetCH(channel);
-  rf.SetFifoLen(fifoLenLow, fifoLenHigh);
+  rf.SetFifoLen(sizeof(packet));
   rf.rtx_state = IDLE_TXRX;
 #if TRANSMIT
   start = HAL_GetTick();
@@ -309,7 +312,6 @@ void TransmitReceiveTask( void *pvParameters ){
   start = HAL_GetTick();
 #else
   HAL_I2S_Transmit_DMA(&hi2s3, (uint16_t *) bufferOut, BUFFER_LENGTH * 2);
-
 #endif
 
   TestSendReceive();
@@ -361,6 +363,7 @@ int main(void)
   /* USER CODE BEGIN 2 */
   xTaskCreate(DisplayTask, "DisplayTask", 128, NULL, configMAX_PRIORITIES-11, NULL);
   xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 128, NULL, configMAX_PRIORITIES-10, NULL);
+  // xTaskCreate(TestStream, "TestStream", 128, NULL, configMAX_PRIORITIES-10, NULL);
   /* USER CODE END 2 */
 
   /* Call init function for freertos objects (in freertos.c) */
