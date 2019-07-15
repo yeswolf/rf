@@ -1,7 +1,3 @@
-//
-// Created by jetbrains on 21/07/2018.
-//
-
 #ifndef RADIO_BOOTSCREEN_H
 #define RADIO_BOOTSCREEN_H
 

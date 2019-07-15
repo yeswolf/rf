@@ -46,7 +46,6 @@
 #include "i2s.h"
 #include "spi.h"
 #include "tim.h"
-#include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
@@ -61,25 +60,18 @@
 #include <menu/sources/EncoderInputSource.h>
 #include <menu/sources/KeyboardInputSource.h>
 #include <tim.h>
-#include <nrf24/nrf24.h>
-#include <FreeRTOS.h>
 #include <stdbool.h>
-#include <stdio.h>
-#include <string.h>
-#include <semphr.h>
-#include <queue.h>
-#include <UARTDriver.h>
 
-//NavigationController navigationController;
-//
+
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+NavigationController navigationController;
 Adafruit_SSD1306 display(&hi2c1, SSD1306_I2C_ADDRESS);
-//
-//BootScreen bootScreen(&display);
-//
-//MainMenuScreen menuScreen(&display);
-
+BootScreen bootScreen(&display);
+MainMenuScreen menuScreen(&display);
 A7190 rf;
-UARTDriver uart(&huart2);
 
 /* USER CODE END Includes */
 
@@ -119,198 +111,211 @@ static void MX_NVIC_Init(void);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 
-/*void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
-//    navigationController.itr(KEYBOARD);
-}*/
+#define BUFFER_LENGTH 125
+#define PACKET_LENGTH 128
 
-void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim) {
-//    navigationController.itr(ENCODER);
-}
+uint32_t bufferIn[BUFFER_LENGTH * 2];
+uint32_t bufferOut[BUFFER_LENGTH * 2];
 
-#define BUFFER_LENGTH 16
-#define TEST_BUFFER_LENGTH 16
-
-static uint16_t bufferIn[BUFFER_LENGTH * 2];
-static uint16_t bufferOut[BUFFER_LENGTH * 2];
-
+uint32_t packet[PACKET_LENGTH];
 uint32_t transferred = 0;
+uint32_t transferred_real = 0;
 uint32_t start = 0;
-uint32_t firsthalf = 0;
-static uint32_t secondhalf = 0;
-SemaphoreHandle_t spiSema;
-SemaphoreHandle_t uartSema;
-uint8_t position = 0;
+uint32_t completed = 0;
+uint32_t seconds = 0;
+uint32_t packetsPerSecond = 0;
+uint32_t bytesPerSecond = 0;
+uint32_t bitsPerSecond = 0;
+uint32_t mbps = 0;
+uint32_t errCnt = 0;
+uint8_t channel = 200;
+uint8_t rssi = 0;
 
-uint32_t transfer_first = 0;
-uint32_t transfer_second = 0;
-
-uint32_t processed_first = 0;
-uint32_t processed_second = 0;
-
-
-void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi) {
-    rf.dmaCallback();
+/**
+  * @brief  Memory Tx Transfer completed callback.
+  * @param  hi2c Pointer to a I2C_HandleTypeDef structure that contains
+  *                the configuration information for the specified I2C.
+  * @retval None
+  */
+__weak void HAL_I2C_MemTxCpltCallback(I2C_HandleTypeDef *hi2c)
+{
+  /* Prevent unused argument(s) compilation warning */
+display.Finish();
+  /* NOTE : This function should not be modified, when the callback is needed,
+            the HAL_I2C_MemTxCpltCallback can be implemented in the user file
+   */
 }
 
-void HAL_SPI_RxCpltCallback(SPI_HandleTypeDef *hspi) {
-    rf.dmaCallback();
+/**
+  * @brief  Memory Rx Transfer completed callback.
+  * @param  hi2c Pointer to a I2C_HandleTypeDef structure that contains
+  *                the configuration information for the specified I2C.
+  * @retval None
+  */
+__weak void HAL_I2C_MemRxCpltCallback(I2C_HandleTypeDef *hi2c)
+{
+  /* Prevent unused argument(s) compilation warning */
+  display.Finish();
+
+  /* NOTE : This function should not be modified, when the callback is needed,
+            the HAL_I2C_MemRxCpltCallback can be implemented in the user file
+   */
 }
 
-void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi) {
-    rf.dmaCallback();
+
+void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s)
+{
+  transferred_real++;
+  completed = 1;
 }
 
-void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart) {
-//    uart.dmaComplete();
+void HAL_I2S_RxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
+{
+  completed = 0;
 }
 
-void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
-//    uart.dmaComplete();
+void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s)
+{
+  transferred_real++;
+  completed = 1;
 }
 
-void HAL_SPI_ErrorCallback(SPI_HandleTypeDef *hspi) {
 
+void HAL_I2S_TxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
+{
+  completed = 0;
 }
 
-void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s) {
-    transfer_second++;
-    secondhalf = 1;
+__weak void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi)
+{
+  rf.getSpi()->Finish();
 }
 
-void HAL_I2S_RxHalfCpltCallback(I2S_HandleTypeDef *hi2s) {
-    transfer_first++;
-    secondhalf = 0;
+__weak void HAL_SPI_RxCpltCallback(SPI_HandleTypeDef *hspi)
+{
+  rf.getSpi()->Finish();
 }
 
-#define TRANSMIT 0
-#define TEST_STREAM 0
+__weak void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)
+{
+  rf.getSpi()->Finish();
+}
 
-static void DisplayTask(void *pvParameters) {
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+{
+  rf.Finish();
+}
 
-    display.begin(SSD1306_SWITCHCAPVCC, 0x3D);
-//    display.clearDisplay();
-//
-//    display.setCursor(0, 0);
-//    display.println("Init passed");
+#define TRANSMIT 1
+uint32_t previousTransferred = 0;
+void TestSendReceive()
+{
+  uint32_t start = HAL_GetTick();
+  uint32_t errors = 0;
+  while (true) {
+
+#if TRANSMIT
+    rf.StrobeCmd(CMD_TFR);
+    for (uint32_t i = 0; i < BUFFER_LENGTH; ++i) {
+        packet[i] = bufferIn[i * 2];
+    }
+    packet[125] = transferred;
+    rf.WriteFIFO((uint8_t *) packet, sizeof(packet));
+    rf.StrobeCmd(CMD_TX);
+    rf.Start();
+    rf.Wait();
+    transferred++;
+#else
+    rf.StrobeCmd(CMD_RFR);
+    rf.StrobeCmd(CMD_RX);
+    rf.Start();
+    rf.Wait();
+    rf.ReadFIFO((uint8_t *) packet, sizeof(packet));
+    previousTransferred = transferred;
+
+    for (uint32_t i = 0; i < BUFFER_LENGTH; ++i) {
+      uint32_t value = packet[i];
+      bufferOut[i * 2] = value;
+      bufferOut[i * 2 + 1] = packet[i];
+    }
+    // rssi = rf.ReadRSSI();
+    transferred = packet[125];
+    errCnt += (transferred - previousTransferred - 1);
+#endif
+
+    uint32_t ms = HAL_GetTick() - start;
+     seconds = ms / 1000;
+     packetsPerSecond = transferred / seconds;
+     bytesPerSecond = 512 * packetsPerSecond;
+     bitsPerSecond = 8 * bytesPerSecond;
+     mbps = bitsPerSecond / 1024 / 1024;
+    if (seconds > 10) {
+      uint32_t actuallErrors = errors;
+      mbps = bitsPerSecond / 1024 / 1024;
+    }
+  }
+}
+
+void TestStream( void *pvParameters )
+{
+  HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) bufferIn, BUFFER_LENGTH * 2);
+  HAL_I2S_Transmit_DMA(&hi2s3, (uint16_t *) bufferOut, BUFFER_LENGTH * 2);
+  while (true) {
+    for (int i = 0; i < BUFFER_LENGTH; ++i) {
+      uint32_t value = bufferIn[i * 2];
+      bufferOut[i * 2] = value;
+      bufferOut[i * 2+1] = bufferIn[i*2+1];
+    }
+    transferred++;
+    if (HAL_GetTick() - start > 1000) {
+      transferred++;
+    }
+  }
+}
+void DisplayTask( void *pvParameters ){
+  display.begin(SSD1306_SWITCHCAPVCC, 0x3D);
+  display.clearDisplay();
+  display.display();
+
+  navigationController.push(&bootScreen);
+
+  for (;;) {
+    display.clearDisplay();
+    display.setCursor(0, 0);
+    display.print("Transferred: ");
+    display.println(transferred);
+    display.print("Per sec: ");
+    display.println(packetsPerSecond);
+    display.print("Bit per sec: ");
+    display.println(bitsPerSecond);
+    display.print("Errors: ");
+    display.println(errCnt);
     display.display();
     osDelay(1000);
-
-    display.clearDisplay();
-//
-    display.setCursor(0, 0);
-    display.println("Init passed");
-    display.display();
-
-//    for (;;) {
-//        display.display();
-//        osDelay(100);
-//    }
+  }
+  vTaskDelete(NULL);
 }
+void TransmitReceiveTask( void *pvParameters ){
 
-static void TransmitReceiveTask(void *pvParameters) {
 
-    uint8_t channel = 180;
+  rf.InitPeripherals(&hspi1, SPI1_SS_GPIO_Port, SPI1_SS_Pin/*, SPI1_GIO2_GPIO_Port, SPI1_GIO2_Pin*/);
+  rf.Init();
 
-    uint32_t size = 64;
-
-    uint8_t fifoLenLow = (size - 1) & 0xFF;
-    uint8_t fifoLenHigh = (size - 1) >> 8;
-
-    rf.InitPeripherals(&hspi1, SPI1_SS_GPIO_Port, SPI1_SS_Pin, SPI1_GIO2_GPIO_Port, SPI1_GIO2_Pin);
-    rf.Init();
-
-    bool ok = rf.SelfCheck();
-//    display.println("Init passed");
-//    display.println(ok ? "Oper ok" : "Oper failure");
-//    display.display();
-
-    rf.StrobeCmd(CMD_STBY);
-    rf.SetCH(channel);
-    rf.SetFifoLen(fifoLenLow, fifoLenHigh);
-    rf.rtx_state = IDLE_TXRX;
-    size_t free = xPortGetFreeHeapSize();
-    for (;;) {
+  bool ok = rf.SelfCheck();
+  rf.StrobeCmd(CMD_STBY);
+  rf.SetCH(channel);
+  rf.SetFifoLen(sizeof(packet));
+  rf.rtx_state = IDLE_TXRX;
 #if TRANSMIT
-        rf.StrobeCmd(CMD_TFR);
-        rf.WriteFIFO((uint8_t *) &bufferIn, size);
-//        rf.WriteTestFIFO();
-        rf.StrobeCmd(CMD_TX);
-        rf.WaitUntilReady();
+  start = HAL_GetTick();
+  HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) bufferIn, BUFFER_LENGTH * 2);
+  start = HAL_GetTick();
 #else
-        rf.StrobeCmd(CMD_RFR);
-        rf.StrobeCmd(CMD_RX);
-        rf.WaitUntilReady();
-        rf.ReadFIFO((uint8_t *) &bufferOut, size);
-//        char buffer[] = "test\n";
-//        HAL_UART_Transmit(&huart2, reinterpret_cast<uint8_t *>(buffer), sizeof(buffer), HAL_MAX_DELAY);
-//        rf.ReadTestFIFO();
+  HAL_I2S_Transmit_DMA(&hi2s3, (uint16_t *) bufferOut, BUFFER_LENGTH * 2);
 #endif
-//        osDelay(1000);
-        transferred++;
-    }
+
+  TestSendReceive();
 }
-
-static void StreamTask(void *pvParameters) {
-    start = HAL_GetTick();
-
-    HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) bufferIn, BUFFER_LENGTH);
-    HAL_I2S_Transmit_DMA(&hi2s3, (uint16_t *) bufferOut, BUFFER_LENGTH);
-    for (;;) {
-        if (secondhalf == 0) {
-            for (int i = 0; i < BUFFER_LENGTH; i++) {
-                bufferOut[i] = bufferIn[i];
-            }
-            processed_first++;
-            secondhalf = 2;
-        } else if (secondhalf == 1) {
-            for (int i = BUFFER_LENGTH; i < BUFFER_LENGTH * 2; i++) {
-                bufferOut[i] = bufferIn[i];
-            }
-            processed_second++;
-            secondhalf = 2;
-            // Strange here - 2 first lines works ok, cmd_tx make everything slow - why?
-
-        }
-        char buffer[] = "test\r\n";
-//        uart.send(reinterpret_cast<uint8_t *>(buffer), 5);
-//        if (HAL_UART_GetState(&huart2) == HAL_UART_STATE_READY) {
-            HAL_UART_Transmit_DMA(&huart2, reinterpret_cast<uint8_t *>(buffer), sizeof(buffer));
-//        }
-
-    }
-}
-
-
-static void MusicTask(void *pvParameters) {
-    start = HAL_GetTick();
-
-#if TRANSMIT
-    HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) bufferIn, BUFFER_LENGTH);
-#else
-    HAL_I2S_Transmit_DMA(&hi2s3, (uint16_t *) bufferOut, BUFFER_LENGTH);
-#endif
-    for (;;) {
-//        if (secondhalf == 0) {
-//            for (int i = 0; i < BUFFER_LENGTH; i++) {
-//                bufferOut[i] = bufferIn[i];
-//            }
-//            processed_first++;
-//            secondhalf = 2;
-//        } else if (secondhalf == 1) {
-//            for (int i = BUFFER_LENGTH; i < BUFFER_LENGTH * 2; i++) {
-//                bufferOut[i] = bufferIn[i];
-//            }
-//            processed_second++;
-//            secondhalf = 2;
-//            // Strange here - 2 first lines works ok, cmd_tx make everything slow - why?
-//
-//        }
-//        if (HAL_GetTick() - start >= 1000) {
-//            transferred++;
-//        }
-    }
-}
-
 
 /* USER CODE END 0 */
 
@@ -348,43 +353,28 @@ int main(void)
   MX_TIM1_Init();
   MX_TIM2_Init();
   MX_SPI1_Init();
-  MX_I2S2_Init();
-  MX_USART2_UART_Init();
   MX_I2S3_Init();
+  MX_I2S2_Init();
 
   /* Initialize interrupts */
   MX_NVIC_Init();
+  MX_FREERTOS_Init();
+
   /* USER CODE BEGIN 2 */
-    MX_FREERTOS_Init();
+  xTaskCreate(DisplayTask, "DisplayTask", 128, NULL, configMAX_PRIORITIES-11, NULL);
+  xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 128, NULL, configMAX_PRIORITIES-10, NULL);
+  // xTaskCreate(TestStream, "TestStream", 128, NULL, configMAX_PRIORITIES-10, NULL);
+  /* USER CODE END 2 */
 
-    spiSema = xSemaphoreCreateCounting(100, 100);
-    uartSema = xSemaphoreCreateCounting(100, 100);
-    rf.spiDriver.xSema = spiSema;
-    uart.xSema = uartSema;
+  /* Call init function for freertos objects (in freertos.c) */
 
-//    menuScreen.setType(bootScreen.getType());
-//    navigationController.push(&menuScreen);
-    /* USER CODE END 2 */
-    /* Call init function for freertos objects (in freertos.c) */
-#if TEST_STREAM
-    xTaskCreate(StreamTask, "StreamTask", 128, nullptr, tskIDLE_PRIORITY + 900, nullptr);
+  /* Start scheduler */
+  osKernelStart();
+  
+  /* We should never get here as control is now taken by the scheduler */
 
-#else
-
-    //    xTaskCreate(DisplayTask, "DisplayTask", 128, nullptr, tskIDLE_PRIORITY + 800, nullptr);
-        xTaskCreate(MusicTask, "Music", 128, nullptr, tskIDLE_PRIORITY + 900, nullptr);
-        xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 128, nullptr, tskIDLE_PRIORITY + 1000, nullptr);
-#endif
-
-    /* Start scheduler */
-    osKernelStart();
-
-    /* We should never get here as control is now taken by the scheduler */
-
-    /* Infinite loop */
-    /* USER CODE BEGIN WHILE */
-//    HAL_TIM_Encoder_Start_IT(&htim1, TIM_CHANNEL_ALL);
-
+  /* Infinite loop */
+  /* USER CODE BEGIN WHILE */
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -483,9 +473,9 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 void Error_Handler(void)
 {
   /* USER CODE BEGIN Error_Handler_Debug */
-    /* User can add his own implementation to report the HAL error return state */
-    while (1) {
-    }
+  /* User can add his own implementation to report the HAL error return state */
+  while (1) {
+  }
   /* USER CODE END Error_Handler_Debug */
 }
 
@@ -500,10 +490,13 @@ void Error_Handler(void)
 void assert_failed(uint8_t *file, uint32_t line)
 { 
   /* USER CODE BEGIN 6 */
-    /* User can add his own implementation to report the file name and line number,
-       tex: printf("Wrong parameters value: file %s on line %d\r\n", file, line) */
+  /* User can add his own implementation to report the file name and line number,
+     tex: printf("Wrong parameters value: file %s on line %d\r\n", file, line) */
   /* USER CODE END 6 */
 }
-#endif /* USE_FULL_ASSERT */
 
+#endif /* USE_FULL_ASSERT */
+#ifdef __cplusplus
+}
+#endif
 /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/

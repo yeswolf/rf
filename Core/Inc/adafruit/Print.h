@@ -1,7 +1,3 @@
-//
-// Created by jetbrains on 18/07/2018.
-//
-
 #ifndef RADIO_PRINT_H
 #define RADIO_PRINT_H
 /*

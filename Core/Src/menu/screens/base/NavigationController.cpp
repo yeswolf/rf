@@ -1,7 +1,3 @@
-//
-// Created by jetbrains on 21/07/2018.
-//
-
 #include "menu/screens/base/NavigationController.h"
 
 void NavigationController::render()
