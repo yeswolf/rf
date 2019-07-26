@@ -26,8 +26,6 @@ public:
     GPIO_TypeDef *ssPort;
     uint16_t ssPin;
     uint32_t packets;
-    GPIO_TypeDef *signalPort;
-    uint16_t signalPin;
     rtx_state_t rtx_state;
     SPIDriver* spi;
     SPIDriver *getSpi();
@@ -35,8 +33,6 @@ public:
 
     A7190();
 
-    void InitPeripherals(SPI_HandleTypeDef *hspi, GPIO_TypeDef *ssPort, uint16_t ssPin, GPIO_TypeDef *sigPort,
-                         uint16_t sigPin);
     void InitPeripherals(SPI_HandleTypeDef *hspi, GPIO_TypeDef *ssPort, uint16_t ssPin);
 
 

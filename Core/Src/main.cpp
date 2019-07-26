@@ -115,8 +115,7 @@ static void MX_NVIC_Init(void);
 #define BUFFER_LENGTH 125
 #define PACKET_LENGTH 128
 
-uint32_t bufferIn[BUFFER_LENGTH * 2 * 2] = {0};
-uint32_t bufferOut[BUFFER_LENGTH * 2 * 2] = {0};
+uint32_t audioBuffer[BUFFER_LENGTH * 2 * 2] = {0};
 
 uint32_t packet[PACKET_LENGTH];
 uint32_t packet1[PACKET_LENGTH];
@@ -147,6 +146,7 @@ enum State {
 };
 
 State state;
+DeviceType mode;
 
 void HAL_I2C_MemTxCpltCallback(I2C_HandleTypeDef *hi2c)
 {
@@ -161,7 +161,7 @@ void HAL_I2C_MemRxCpltCallback(I2C_HandleTypeDef *hi2c)
 void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s)
 {
   for (uint32_t i = BUFFER_LENGTH; i < BUFFER_LENGTH * 2; ++i) {
-    packet_ref_2[i - BUFFER_LENGTH] = bufferIn[i * 2];
+    packet_ref_2[i - BUFFER_LENGTH] = audioBuffer[i * 2];
   }
   packet_ref_2[125] = transferred;
   i2sCaptured++;
@@ -172,7 +172,7 @@ void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s)
 void HAL_I2S_RxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
 {
   for (uint32_t i = 0; i < BUFFER_LENGTH; ++i) {
-    packet_ref_1[i] = bufferIn[i * 2];
+    packet_ref_1[i] = audioBuffer[i * 2];
   }
   packet_ref_1[125] = transferred;
   i2sCaptured++;
@@ -183,8 +183,8 @@ void HAL_I2S_RxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
 void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s)
 {
   for (uint32_t i = BUFFER_LENGTH; i < BUFFER_LENGTH*2; ++i) {
-    bufferOut[i * 2] = packet_ref_2[i - BUFFER_LENGTH];
-    bufferOut[i * 2 + 1] = packet_ref_2[i - BUFFER_LENGTH];
+    audioBuffer[i * 2] = packet_ref_2[i - BUFFER_LENGTH];
+    audioBuffer[i * 2 + 1] = packet_ref_2[i - BUFFER_LENGTH];
   }
   transferred = packet_ref_2[125];
   i2sCaptured++;
@@ -195,8 +195,8 @@ void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s)
 void HAL_I2S_TxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
 {
   for (uint32_t i = 0; i < BUFFER_LENGTH; ++i) {
-    bufferOut[i * 2] = packet_ref_1[i];
-    bufferOut[i * 2 + 1] = packet_ref_1[i];
+    audioBuffer[i * 2] = packet_ref_1[i];
+    audioBuffer[i * 2 + 1] = packet_ref_1[i];
   }
   transferred = packet_ref_1[125];
   i2sCaptured++;
@@ -228,7 +228,6 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
   rf.Finish();
 }
 
-#define TRANSMIT 0
 
 void DisplayTask( void *pvParameters ){
   display.begin(SSD1306_SWITCHCAPVCC, 0x3D);
@@ -255,16 +254,14 @@ void DisplayTask( void *pvParameters ){
     display.print("Errors: ");
     display.println(errCnt);
     display.display();
-
-
     vTaskDelay(100);
   }
   vTaskDelete(NULL);
 }
 
 void TransmitReceiveTask( void *pvParameters ){
-
-  rf.InitPeripherals(&hspi1, SPI1_SS_GPIO_Port, SPI1_SS_Pin/*, SPI1_GIO2_GPIO_Port, SPI1_GIO2_Pin*/);
+  mode = TRANSMITTER;
+  rf.InitPeripherals(&hspi1, SPI1_SS_GPIO_Port, SPI1_SS_Pin);
   rf.Init();
 
   bool ok = rf.SelfCheck();
@@ -272,12 +269,11 @@ void TransmitReceiveTask( void *pvParameters ){
   rf.SetCH(channel);
   rf.SetFifoLen(sizeof(packet));
   rf.rtx_state = IDLE_TXRX;
-#if TRANSMIT
-  HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) bufferIn, BUFFER_LENGTH * 2 * 2);
-#else
-  HAL_I2S_Transmit_DMA(&hi2s3, (uint16_t *) bufferOut, BUFFER_LENGTH * 2 * 2);
-#endif
-
+  if (mode == TRANSMITTER) {
+    HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) audioBuffer, BUFFER_LENGTH * 2 * 2);
+  }else{
+    HAL_I2S_Transmit_DMA(&hi2s3, (uint16_t *) audioBuffer, BUFFER_LENGTH * 2 * 2);
+  }
   uint32_t start1 = HAL_GetTick();
   uint32_t errors = 0;
   i2sCaptured = 0;
@@ -293,52 +289,51 @@ void TransmitReceiveTask( void *pvParameters ){
     uint32_t delta = i2sCaptured - lastI2SRxCount;
     lastI2SRxCount = i2sCaptured;
     lastState = state;
-#if TRANSMIT
-    rf.StrobeCmd(CMD_TFR);
-    switch (state) {
-
-      case ST_FIRST_HALF_IN_PROGRESS:
-        if (lastFhCount == fhcount) {
-          continue;
-        }
-        rf.WriteFIFO((uint8_t *) packet_ref_2, sizeof(packet));
-        lastFhCount = fhcount;
-        break;
-      case ST_SECOND_HALF_IN_PROGRESS:
-        if (lastShCount == shcount) {
-          continue;
-        }
-        rf.WriteFIFO((uint8_t *) packet_ref_1, sizeof(packet));
-        lastShCount = shcount;
-        break;
-      case ST_IDLE:
-        break;
+    if (mode == TRANSMITTER) {
+      rf.StrobeCmd(CMD_TFR);
+      switch (state) {
+        case ST_FIRST_HALF_IN_PROGRESS:
+          if (lastFhCount == fhcount) {
+            continue;
+          }
+          rf.WriteFIFO((uint8_t *) packet_ref_2, sizeof(packet));
+          lastFhCount = fhcount;
+          break;
+        case ST_SECOND_HALF_IN_PROGRESS:
+          if (lastShCount == shcount) {
+            continue;
+          }
+          rf.WriteFIFO((uint8_t *) packet_ref_1, sizeof(packet));
+          lastShCount = shcount;
+          break;
+        case ST_IDLE:
+          break;
+      }
+      transferred++;
+      rf.StrobeCmd(CMD_TX);
+      rf.Start();
+      rf.Wait();
+    } else {
+      rf.StrobeCmd(CMD_RFR);
+      rf.StrobeCmd(CMD_RX);
+      rf.Start();
+      rf.Wait();
+      switch (state) {
+        case ST_FIRST_HALF_IN_PROGRESS:
+          rf.ReadFIFO((uint8_t *) packet_ref_2, sizeof(packet));
+          lastFhCount = fhcount;
+          break;
+        case ST_SECOND_HALF_IN_PROGRESS:
+          rf.ReadFIFO((uint8_t *) packet_ref_1, sizeof(packet));
+          lastShCount = shcount;
+          break;
+        case ST_IDLE:
+          break;
+      }
+      uint32_t previousTransferred = transferred;
+      transferred = packet[125];
+      errCnt += (transferred - previousTransferred - 1);
     }
-    transferred++;
-    rf.StrobeCmd(CMD_TX);
-    rf.Start();
-    rf.Wait();
-#else
-    rf.StrobeCmd(CMD_RFR);
-    rf.StrobeCmd(CMD_RX);
-    rf.Start();
-    rf.Wait();
-    switch (state){
-      case ST_FIRST_HALF_IN_PROGRESS:
-        rf.ReadFIFO((uint8_t *) packet_ref_2, sizeof(packet));
-        lastFhCount = fhcount;
-        break;
-      case ST_SECOND_HALF_IN_PROGRESS:
-        rf.ReadFIFO((uint8_t *) packet_ref_1, sizeof(packet));
-        lastShCount = shcount;
-        break;
-      case ST_IDLE:
-        break;
-    }
-    uint32_t previousTransferred = transferred;
-    transferred = packet[125];
-    errCnt += (transferred - previousTransferred - 1);
-#endif
     uint32_t ms = HAL_GetTick() - start1;
     seconds = ms / 1000;
     packetsPerSecond = transferred / seconds;
@@ -394,7 +389,7 @@ int main(void)
   MX_NVIC_Init();
   MX_FREERTOS_Init();
   /* USER CODE BEGIN 2 */
-  xTaskCreate(DisplayTask, "DisplayTask", 128, NULL, configMAX_PRIORITIES-11, NULL);
+  // xTaskCreate(DisplayTask, "DisplayTask", 128, NULL, configMAX_PRIORITIES-11, NULL);
   xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 128, NULL, configMAX_PRIORITIES-10, NULL);
   // xTaskCreate(TestStream, "TestStream", 128, NULL, configMAX_PRIORITIES-10, NULL);
   /* USER CODE END 2 */

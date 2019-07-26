@@ -535,18 +535,6 @@ A7190::A7190()
 {
 }
 
-void A7190::InitPeripherals(SPI_HandleTypeDef *phspi, GPIO_TypeDef *pssPort, uint16_t pssPin, GPIO_TypeDef *psignalPort,
-                            uint16_t psignapPin)
-{
-  this->Start();
-  this->dma = true;
-  this->spi = new SPIDriver(phspi, this->dma);
-  this->ssPort = pssPort;
-  this->ssPin = pssPin;
-  this->signalPort = psignalPort;
-  this->signalPin = psignapPin;
-}
-
 void A7190::InitPeripherals(SPI_HandleTypeDef *phspi, GPIO_TypeDef *pssPort, uint16_t pssPin)
 {
   this->Start();
