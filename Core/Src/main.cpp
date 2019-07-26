@@ -61,7 +61,7 @@
 #include <menu/sources/KeyboardInputSource.h>
 #include <tim.h>
 #include <stdbool.h>
-
+#include <usart.h>
 
 
 #ifdef __cplusplus
@@ -114,10 +114,16 @@ static void MX_NVIC_Init(void);
 #define BUFFER_LENGTH 125
 #define PACKET_LENGTH 128
 
-uint32_t bufferIn[BUFFER_LENGTH * 2];
-uint32_t bufferOut[BUFFER_LENGTH * 2];
+uint32_t bufferIn[BUFFER_LENGTH * 2 * 2] = {0};
+uint32_t bufferOut[BUFFER_LENGTH * 2 * 2] = {0};
 
 uint32_t packet[PACKET_LENGTH];
+uint32_t packet1[PACKET_LENGTH];
+
+uint32_t *packet_ref_1;
+uint32_t *packet_ref_2;
+
+
 uint32_t transferred = 0;
 uint32_t transferred_real = 0;
 uint32_t start = 0;
@@ -130,6 +136,16 @@ uint32_t mbps = 0;
 uint32_t errCnt = 0;
 uint8_t channel = 200;
 uint8_t rssi = 0;
+uint32_t i2sCaptured = 0;
+uint32_t fhcount = 0;
+uint32_t shcount = 0;
+enum State {
+    ST_FIRST_HALF_IN_PROGRESS,
+    ST_SECOND_HALF_IN_PROGRESS,
+    ST_IDLE
+};
+
+State state;
 
 /**
   * @brief  Memory Tx Transfer completed callback.
@@ -165,25 +181,52 @@ __weak void HAL_I2C_MemRxCpltCallback(I2C_HandleTypeDef *hi2c)
 
 void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s)
 {
-  transferred_real++;
-  completed = 1;
+  for (uint32_t i = BUFFER_LENGTH; i < BUFFER_LENGTH*2; ++i) {
+    packet_ref_2[i-BUFFER_LENGTH] = bufferIn[i * 2];
+  }
+  packet_ref_2[125] = transferred;
+  i2sCaptured++;
+  shcount++;
+  state = ST_FIRST_HALF_IN_PROGRESS;
 }
 
 void HAL_I2S_RxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
 {
-  completed = 0;
+  for (uint32_t i = 0; i < BUFFER_LENGTH; ++i) {
+    packet_ref_1[i] = bufferIn[i * 2];
+  }
+  packet_ref_1[125] = transferred;
+  i2sCaptured++;
+  fhcount++;
+  state = ST_SECOND_HALF_IN_PROGRESS;
 }
 
 void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s)
 {
-  transferred_real++;
-  completed = 1;
+  for (uint32_t i = BUFFER_LENGTH; i < BUFFER_LENGTH*2; ++i) {
+    bufferOut[i * 2] = packet_ref_2[i - BUFFER_LENGTH];
+    bufferOut[i * 2 + 1] = packet_ref_2[i - BUFFER_LENGTH];
+  }
+  transferred = packet_ref_2[125];
+  i2sCaptured++;
+  shcount++;
+  state = ST_FIRST_HALF_IN_PROGRESS;
 }
 
 
 void HAL_I2S_TxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
 {
-  completed = 0;
+  for (uint32_t i = 0; i < BUFFER_LENGTH; ++i) {
+    bufferOut[i * 2] = packet_ref_1[i];
+    bufferOut[i * 2 + 1] = packet_ref_1[i];
+  }
+  transferred = packet_ref_1[125];
+  i2sCaptured++;
+  fhcount++;
+  state = ST_SECOND_HALF_IN_PROGRESS;
+}
+void HAL_I2S_ErrorCallback(I2S_HandleTypeDef *hi2s){
+
 }
 
 __weak void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi)
@@ -212,32 +255,90 @@ void TestSendReceive()
 {
   uint32_t start = HAL_GetTick();
   uint32_t errors = 0;
+  i2sCaptured = 0;
+  packet_ref_1 = packet;
+  packet_ref_2 = packet1;
+  uint32_t lastI2SRxCount = 0;
+  uint32_t lastState = 0;
+  uint32_t lastFhCount = 0;
+  uint32_t lastShCount = 0;
+  uint32_t cnt = 0;
+  errCnt = 0;
   while (true) {
-
+    uint32_t delta = i2sCaptured - lastI2SRxCount;
+    lastI2SRxCount = i2sCaptured;
+    lastState = state;
 #if TRANSMIT
     rf.StrobeCmd(CMD_TFR);
-    for (uint32_t i = 0; i < BUFFER_LENGTH; ++i) {
-        packet[i] = bufferIn[i * 2];
+    switch (state){
+
+      case ST_FIRST_HALF_IN_PROGRESS:
+        if (lastFhCount == fhcount) {
+          continue;
+        }
+        rf.WriteFIFO((uint8_t *) packet_ref_2, sizeof(packet));
+        lastFhCount = fhcount;
+        break;
+      case ST_SECOND_HALF_IN_PROGRESS:
+        if (lastShCount == shcount) {
+          continue;
+        }
+        rf.WriteFIFO((uint8_t *) packet_ref_1, sizeof(packet));
+        lastShCount = shcount;
+        break;
+      case ST_IDLE:
+        break;
     }
-    packet[125] = transferred;
-    rf.WriteFIFO((uint8_t *) packet, sizeof(packet));
+    transferred++;
+
     rf.StrobeCmd(CMD_TX);
     rf.Start();
     rf.Wait();
-    transferred++;
+    // uint32_t delta = i2sCaptured - lastI2SRxCount;
+    // if(delta > 1){
+    //   continue;
+    // }
 #else
     rf.StrobeCmd(CMD_RFR);
     rf.StrobeCmd(CMD_RX);
     rf.Start();
     rf.Wait();
-    rf.ReadFIFO((uint8_t *) packet, sizeof(packet));
+    // if(cnt == 0){
+    //   rf.ReadFIFO((uint8_t *) packet_ref_2, sizeof(packet));
+    //   cnt++;
+    // }else if(cnt == 1){
+    //   rf.ReadFIFO((uint8_t *) packet_ref_1, sizeof(packet));
+    //   cnt++;
+    // }
+    if(cnt == 2){
+      cnt = 0;
+      // HAL_I2S_DMAStop(&hi2s3);
+      // HAL_I2S_Transmit_DMA(&hi2s3, (uint16_t *) bufferOut, BUFFER_LENGTH * 2 * 2);
+    }
+
+    switch (state){
+
+      case ST_FIRST_HALF_IN_PROGRESS:
+        // if (lastFhCount == fhcount) {
+        //   continue;
+        // }
+        rf.ReadFIFO((uint8_t *) packet_ref_2, sizeof(packet));
+        lastFhCount = fhcount;
+        cnt++;
+        break;
+      case ST_SECOND_HALF_IN_PROGRESS:
+        // if (lastShCount == shcount) {
+        //   continue;
+        // }
+        rf.ReadFIFO((uint8_t *) packet_ref_1, sizeof(packet));
+        lastShCount = shcount;
+        cnt++;
+        break;
+      case ST_IDLE:
+        break;
+    }
     previousTransferred = transferred;
 
-    for (uint32_t i = 0; i < BUFFER_LENGTH; ++i) {
-      uint32_t value = packet[i];
-      bufferOut[i * 2] = value;
-      bufferOut[i * 2 + 1] = packet[i];
-    }
     // rssi = rf.ReadRSSI();
     transferred = packet[125];
     errCnt += (transferred - previousTransferred - 1);
@@ -286,12 +387,20 @@ void DisplayTask( void *pvParameters ){
     display.println(transferred);
     display.print("Per sec: ");
     display.println(packetsPerSecond);
+    display.print("I2S per sec: ");
+    display.println(i2sCaptured / seconds);
+    display.print("fh sh");
+    display.print(fhcount / seconds);
+    display.print(" ");
+    display.println(shcount / seconds);
     display.print("Bit per sec: ");
     display.println(bitsPerSecond);
     display.print("Errors: ");
     display.println(errCnt);
     display.display();
-    osDelay(1000);
+
+
+    vTaskDelay(100);
   }
   vTaskDelete(NULL);
 }
@@ -308,10 +417,10 @@ void TransmitReceiveTask( void *pvParameters ){
   rf.rtx_state = IDLE_TXRX;
 #if TRANSMIT
   start = HAL_GetTick();
-  HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) bufferIn, BUFFER_LENGTH * 2);
+  HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) bufferIn, BUFFER_LENGTH * 2 * 2);
   start = HAL_GetTick();
 #else
-  HAL_I2S_Transmit_DMA(&hi2s3, (uint16_t *) bufferOut, BUFFER_LENGTH * 2);
+  HAL_I2S_Transmit_DMA(&hi2s3, (uint16_t *) bufferOut, BUFFER_LENGTH * 2 * 2);
 #endif
 
   TestSendReceive();
@@ -328,7 +437,7 @@ int main(void)
   /* USER CODE BEGIN 1 */
 
   /* USER CODE END 1 */
-  
+
 
   /* MCU Configuration--------------------------------------------------------*/
 
@@ -355,11 +464,9 @@ int main(void)
   MX_SPI1_Init();
   MX_I2S3_Init();
   MX_I2S2_Init();
-
   /* Initialize interrupts */
   MX_NVIC_Init();
   MX_FREERTOS_Init();
-
   /* USER CODE BEGIN 2 */
   xTaskCreate(DisplayTask, "DisplayTask", 128, NULL, configMAX_PRIORITIES-11, NULL);
   xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 128, NULL, configMAX_PRIORITIES-10, NULL);
@@ -370,7 +477,7 @@ int main(void)
 
   /* Start scheduler */
   osKernelStart();
-  
+
   /* We should never get here as control is now taken by the scheduler */
 
   /* Infinite loop */
@@ -488,7 +595,7 @@ void Error_Handler(void)
   * @retval None
   */
 void assert_failed(uint8_t *file, uint32_t line)
-{ 
+{
   /* USER CODE BEGIN 6 */
   /* User can add his own implementation to report the file name and line number,
      tex: printf("Wrong parameters value: file %s on line %d\r\n", file, line) */
