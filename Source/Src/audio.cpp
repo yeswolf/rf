@@ -7,10 +7,10 @@
 #include <i2c.h>
 #include <spi.h>
 #include <i2s.h>
-#include <FreeRTOS.h>
-#include <task.h>
 #include <drivers/adafruit/Adafruit_SSD1306.h>
 #include <drivers/a7190/A7190.h>
+#include <cmath>
+#include <task.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -28,8 +28,6 @@ A7190 rf;
 #define DOUBLE_BUFFER_LENGTH BUFFER_LENGTH * CHANNELS * 2
 uint32_t audioBuffer[DOUBLE_BUFFER_LENGTH] = {0};
 
-uint32_t packetFirst[PACKET_LENGTH];
-uint32_t packetSecond[PACKET_LENGTH];
 
 uint32_t transferred = 0;
 uint32_t transferred_real = 0;
@@ -46,6 +44,18 @@ uint8_t rssi = 0;
 uint32_t i2sCaptured = 0;
 uint32_t fhcount = 0;
 uint32_t shcount = 0;
+uint32_t  totalSent = 0;
+uint32_t  totalCaptured = 0;
+struct AudioItem
+{
+    uint32_t packet[PACKET_LENGTH];
+};
+
+std::vector<AudioItem> queue(5);
+#define MAX_NUM_QUEUE 30
+
+
+
 volatile uint32_t cndtr = 0;
 enum State
 {
@@ -70,65 +80,50 @@ void HAL_I2C_MemRxCpltCallback(I2C_HandleTypeDef *hi2c)
 
 void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s)
 {
-  cndtr = hspi1.hdmatx->Instance->CNDTR;
-  if (cndtr > 5) {
-    cndtr++;
-  }
+  AudioItem newItem{};
   for (uint32_t i = BUFFER_LENGTH; i < BUFFER_LENGTH * 2; ++i) {
-    packetSecond[i - BUFFER_LENGTH] = audioBuffer[i * 2];
+    newItem.packet[i - BUFFER_LENGTH] = audioBuffer[i * 2];
   }
-  // packetSecond[125] = transferred;
-  i2sCaptured++;
-  shcount++;
-  state = ST_FIRST_HALF_IN_PROGRESS;
+  totalCaptured++;//
+  queue.push_back(newItem);
 }
 
 void HAL_I2S_RxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
 {
-  cndtr = hspi1.hdmatx->Instance->CNDTR;
-  if (cndtr > 5) {
-    cndtr++;
-  }
+  AudioItem newItem{};
+
   for (uint32_t i = 0; i < BUFFER_LENGTH; ++i) {
-    packetFirst[i] = audioBuffer[i * 2];
+    newItem.packet[i] = audioBuffer[i * 2];
   }
-  // packetFirst[125] = transferred;
-  i2sCaptured++;
-  fhcount++;
-  state = ST_SECOND_HALF_IN_PROGRESS;
+  totalCaptured++;
+
+  queue.push_back(newItem);
 }
 
 void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s)
 {
-  state = ST_FIRST_HALF_IN_PROGRESS;
-  cndtr = hspi1.hdmarx->Instance->CNDTR;
-  if (cndtr > 2) {
-    cndtr++;
+  if (queue.empty()) {
+    return;
   }
+  const std::vector<AudioItem>::iterator &first = queue.begin();
   for (uint32_t i = BUFFER_LENGTH; i < BUFFER_LENGTH * 2; ++i) {
-    audioBuffer[i * 2] = packetSecond[i - BUFFER_LENGTH];
-    audioBuffer[i * 2 + 1] = packetSecond[i - BUFFER_LENGTH];
+    audioBuffer[i * 2] = first->packet[i - BUFFER_LENGTH];
+    audioBuffer[i * 2 + 1] = first->packet[i - BUFFER_LENGTH];
   }
-  // transferred = packetSecond[125];
-  i2sCaptured++;
-  shcount++;
+  queue.erase(first);
 }
 
 void HAL_I2S_TxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
 {
-  state = ST_SECOND_HALF_IN_PROGRESS;
-  cndtr = hspi1.hdmarx->Instance->CNDTR;
-  if (cndtr > 2) {
-    cndtr++;
+  if (queue.empty()) {
+    return;
   }
+  const std::vector<AudioItem>::iterator &first = queue.begin();
   for (uint32_t i = 0; i < BUFFER_LENGTH; ++i) {
-    audioBuffer[i * 2] = packetFirst[i];
-    audioBuffer[i * 2 + 1] = packetFirst[i];
+    audioBuffer[i * 2] = first->packet[i];
+    audioBuffer[i * 2 + 1] = first->packet[i];
   }
-
-  // transferred = packetFirst[125];
-  i2sCaptured++;
-  fhcount++;
+  queue.erase(first);
 }
 
 void HAL_I2S_ErrorCallback(I2S_HandleTypeDef *hi2s)
@@ -184,10 +179,9 @@ void DisplayTask(void *pvParameters)
     display.print("Errors: ");
     display.println(errCnt);
     display.display();
-    // vTaskDelay(100);
+    vTaskDelay(100);
   }
 }
-
 void TransmitReceiveTask(void *pvParameters)
 {
   mode = RECEIVER;
@@ -197,10 +191,12 @@ void TransmitReceiveTask(void *pvParameters)
   bool ok = rf.SelfCheck();
   rf.StrobeCmd(CMD_STBY);
   rf.SetCH(channel);
-  rf.SetFifoLen(sizeof(packetFirst));
+  rf.SetFifoLen(500);
   rf.rtx_state = IDLE_TXRX;
   if (mode == TRANSMITTER) {
     HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) audioBuffer, DOUBLE_BUFFER_LENGTH);
+
+    // state = ST_SECOND_HALF_IN_PROGRESS;
   } else {
     HAL_I2S_Transmit_DMA(&hi2s3, (uint16_t *) audioBuffer, DOUBLE_BUFFER_LENGTH);
   }
@@ -213,32 +209,30 @@ void TransmitReceiveTask(void *pvParameters)
   uint32_t lastShCount = 0;
   uint32_t cnt = 0;
   errCnt = 0;
+  totalCaptured = 0;
+  totalSent = 0;
+  bool firstTime = true;
+  queue.clear();
   while (true) {
     uint32_t delta = i2sCaptured - lastI2SRxCount;
     lastI2SRxCount = i2sCaptured;
     lastState = state;
+    unsigned int size = queue.capacity();
+    unsigned int anotherSize = queue.size();
+
     if (mode == TRANSMITTER) {
       rf.StrobeCmd(CMD_TFR);
-      switch (state) {
-        case ST_FIRST_HALF_IN_PROGRESS:
-          if (lastFhCount == fhcount) {
-            continue;
-          }
-          rf.WriteFIFO((uint8_t *) packetSecond, sizeof(packetFirst));
-          lastFhCount = fhcount;
-          break;
-        case ST_SECOND_HALF_IN_PROGRESS:
-          if (lastShCount == shcount) {
-            continue;
-          }
-          rf.WriteFIFO((uint8_t *) packetFirst, sizeof(packetFirst));
-          lastShCount = shcount;
-          break;
-        case ST_IDLE:
-          break;
+
+      const std::vector<AudioItem >::iterator &firstElement = queue.begin();
+      if (queue.empty()) {
+        continue;
       }
+      rf.WriteFIFO((uint8_t *) (firstElement->packet), 500);
       transferred++;
       rf.StrobeCmd(CMD_TX);
+      if (!queue.empty()) {
+        queue.erase(firstElement);
+      }
       rf.Start();
       rf.Wait();
     } else {
@@ -246,22 +240,33 @@ void TransmitReceiveTask(void *pvParameters)
       rf.StrobeCmd(CMD_RX);
       rf.Start();
       rf.Wait();
-      switch (state) {
-        case ST_FIRST_HALF_IN_PROGRESS:
-          memset(packetSecond, 0, sizeof(packetSecond));
-          rf.ReadFIFO((uint8_t *) packetSecond, sizeof(packetFirst));
-          lastFhCount = fhcount;
-          // transferred = packetSecond[125];
-          break;
-        case ST_SECOND_HALF_IN_PROGRESS:
-          memset(packetFirst, 0, sizeof(packetSecond));
-          rf.ReadFIFO((uint8_t *) packetFirst, sizeof(packetFirst));
-          lastShCount = shcount;
-          // transferred = packetFirst[125];
-          break;
-        case ST_IDLE:
-          break;
-      }
+      AudioItem newItem{};
+      rf.ReadFIFO((uint8_t*)newItem.packet, 500);
+      transferred++;
+      queue.push_back(newItem);
+      size_t f1 = xPortGetFreeHeapSize();
+
+      // switch (state) {
+      //   case ST_FIRST_HALF_IN_PROGRESS:
+      //
+      //     memset(packetSecond, 0, sizeof(packetSecond));
+      //     rf.ReadFIFO((uint8_t *) packetSecond, sizeof(packetFirst));
+      //     if (packetSecond[1] != 107932938) {
+      //       packetSecond[1]++;
+      //     }
+      //     lastFhCount = fhcount;
+      //     // transferred = packetSecond[125];
+      //     break;
+      //   case ST_SECOND_HALF_IN_PROGRESS:
+      //
+      //     memset(packetFirst, 0, sizeof(packetSecond));
+      //     rf.ReadFIFO((uint8_t *) packetFirst, sizeof(packetFirst));
+      //     lastShCount = shcount;
+      //     // transferred = packetFirst[125];
+      //     break;
+      //   case ST_IDLE:
+      //     break;
+      // }
       uint32_t previousTransferred = transferred;
       errCnt += (transferred - previousTransferred - 1);
     }
@@ -280,8 +285,8 @@ void TransmitReceiveTask(void *pvParameters)
 
 void rtos()
 {
-  // xTaskCreate(DisplayTask, "DisplayTask", 128, NULL, configMAX_PRIORITIES-11, NULL);
-  xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 128, NULL, configMAX_PRIORITIES - 10, NULL);
+  xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 128, NULL, configMAX_PRIORITIES-1, NULL);
+  // xTaskCreate(DisplayTask, "DisplayTask", 128, NULL, configMAX_PRIORITIES-1, NULL);
   // xTaskCreate(TestStream, "TestStream", 128, NULL, configMAX_PRIORITIES-10, NULL);
 }
 void nortos()
