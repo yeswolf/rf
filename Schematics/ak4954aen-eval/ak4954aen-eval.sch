@@ -567,81 +567,16 @@ $EndComp
 $Comp
 L power:GND #PWR0104
 U 1 1 5DC51AB3
-P 6950 5550
-F 0 "#PWR0104" H 6950 5300 50  0001 C CNN
-F 1 "GND" H 6955 5377 50  0000 C CNN
-F 2 "" H 6950 5550 50  0001 C CNN
-F 3 "" H 6950 5550 50  0001 C CNN
-	1    6950 5550
-	1    0    0    -1  
-$EndComp
-Wire Wire Line
-	6900 5500 6950 5500
-Wire Wire Line
-	6950 5500 6950 5550
-Connection ~ 6950 5550
-Wire Wire Line
-	6900 5150 6900 5500
-Connection ~ 6900 5150
-Wire Wire Line
-	6500 5550 6950 5550
-Connection ~ 6500 5550
-Wire Wire Line
-	6300 5550 6500 5550
-Connection ~ 6300 5550
-Wire Wire Line
-	6100 5550 6300 5550
-Connection ~ 6100 5550
-Wire Wire Line
-	5900 5550 6100 5550
-Wire Wire Line
-	5700 5550 5900 5550
-Connection ~ 5900 5550
-Wire Wire Line
-	6900 3750 6900 3950
-Connection ~ 6900 3950
-Wire Wire Line
-	6900 3950 6900 4150
-Connection ~ 6900 4150
-Wire Wire Line
-	6900 4150 6900 4350
-Connection ~ 6900 4350
-Wire Wire Line
-	6900 4350 6900 4550
-Connection ~ 6900 4550
-Wire Wire Line
-	6900 4550 6900 4750
-Connection ~ 6900 4750
-Wire Wire Line
-	6900 4950 6900 5150
-Wire Wire Line
-	6900 4750 6900 4950
-Connection ~ 6900 4950
-$Comp
-L Audio:AK4954AEN U1
-U 1 1 5DB84131
-P 5750 4450
-F 0 "U1" H 6944 4496 50  0000 L CNN
-F 1 "AK4954AEN" H 6944 4405 50  0000 L CNN
-F 2 "Package_DFN_QFN:QFN-32-1EP_4x4mm_P0.4mm_EP2.9x2.9mm" H 5750 4300 50  0001 C CNN
-F 3 "" H 5750 4300 50  0001 C CNN
-	1    5750 4450
+P 6300 5550
+F 0 "#PWR0104" H 6300 5300 50  0001 C CNN
+F 1 "GND" H 6305 5377 50  0000 C CNN
+F 2 "" H 6300 5550 50  0001 C CNN
+F 3 "" H 6300 5550 50  0001 C CNN
+	1    6300 5550
 	1    0    0    -1  
 $EndComp
 Wire Wire Line
 	4650 5150 4650 5550
-Wire Wire Line
-	4650 5550 5100 5550
-Connection ~ 5700 5550
-Connection ~ 5100 5550
-Wire Wire Line
-	5100 5550 5300 5550
-Connection ~ 5300 5550
-Wire Wire Line
-	5300 5550 5500 5550
-Connection ~ 5500 5550
-Wire Wire Line
-	5500 5550 5700 5550
 Wire Wire Line
 	4300 1650 4300 1550
 Wire Wire Line
@@ -655,10 +590,10 @@ Wire Wire Line
 Wire Wire Line
 	5800 900  5800 1100
 $Comp
-L Device:C_Small C?
+L Device:C_Small C8
 U 1 1 5DBA634E
 P 1250 2250
-F 0 "C?" V 1479 2250 50  0000 C CNN
+F 0 "C8" V 1479 2250 50  0000 C CNN
 F 1 "0.1u" V 1388 2250 50  0000 C CNN
 F 2 "Capacitor_SMD:C_0402_1005Metric" H 1250 2250 50  0001 C CNN
 F 3 "~" H 1250 2250 50  0001 C CNN
@@ -666,10 +601,10 @@ F 3 "~" H 1250 2250 50  0001 C CNN
 	0    -1   -1   0   
 $EndComp
 $Comp
-L Device:CP_Small C?
+L Device:CP_Small C7
 U 1 1 5DBA6354
 P 1250 1900
-F 0 "C?" V 1475 1900 50  0000 C CNN
+F 0 "C7" V 1475 1900 50  0000 C CNN
 F 1 "10u" V 1384 1900 50  0000 C CNN
 F 2 "Capacitor_SMD:CP_Elec_3x5.3" H 1250 1900 50  0001 C CNN
 F 3 "~" H 1250 1900 50  0001 C CNN
@@ -689,4 +624,111 @@ Wire Wire Line
 Connection ~ 1350 2600
 Text GLabel 5700 3350 1    50   Input ~ 0
 DVDD
+Text GLabel 6900 3750 2    50   Input ~ 0
+TVDD
+$Comp
+L Connector:Conn_01x08_Male J4
+U 1 1 5DBB81F5
+P 7750 4200
+F 0 "J4" H 7858 4681 50  0000 C CNN
+F 1 "Conn_01x08_Male" H 7858 4590 50  0000 C CNN
+F 2 "Connector_PinHeader_1.00mm:PinHeader_1x08_P1.00mm_Vertical" H 7750 4200 50  0001 C CNN
+F 3 "~" H 7750 4200 50  0001 C CNN
+	1    7750 4200
+	1    0    0    -1  
+$EndComp
+Wire Wire Line
+	6100 5550 6300 5550
+Connection ~ 6100 5550
+Wire Wire Line
+	5900 5550 6100 5550
+Connection ~ 5900 5550
+Wire Wire Line
+	5700 5550 5900 5550
+Connection ~ 5700 5550
+Wire Wire Line
+	5500 5550 5700 5550
+Connection ~ 5500 5550
+Wire Wire Line
+	5300 5550 5500 5550
+Connection ~ 5300 5550
+Wire Wire Line
+	5100 5550 5300 5550
+Wire Wire Line
+	4650 5550 5100 5550
+Connection ~ 5100 5550
+$Comp
+L Audio:AK4954AEN U1
+U 1 1 5DB84131
+P 5750 4450
+F 0 "U1" H 6944 4496 50  0000 L CNN
+F 1 "AK4954AEN" H 6944 4405 50  0000 L CNN
+F 2 "Package_DFN_QFN:QFN-32-1EP_4x4mm_P0.4mm_EP2.9x2.9mm" H 5750 4300 50  0001 C CNN
+F 3 "" H 5750 4300 50  0001 C CNN
+	1    5750 4450
+	1    0    0    -1  
+$EndComp
+Connection ~ 6300 5550
+Text GLabel 7950 3900 2    50   Input ~ 0
+MCKI
+Text GLabel 7950 4000 2    50   Input ~ 0
+BCKI
+Text GLabel 7950 4100 2    50   Input ~ 0
+LRCK
+Text GLabel 7950 4200 2    50   Input ~ 0
+SDTO
+Text GLabel 7950 4300 2    50   Input ~ 0
+SDTI
+Text GLabel 7950 4400 2    50   Input ~ 0
+SDA
+Text GLabel 7950 4500 2    50   Input ~ 0
+SCL
+Text GLabel 7950 4600 2    50   Input ~ 0
+PDN
+Text GLabel 6900 4150 2    50   Input ~ 0
+BCKI
+Text GLabel 6900 3950 2    50   Input ~ 0
+MCKI
+Text GLabel 6900 4350 2    50   Input ~ 0
+LRCK
+Text GLabel 6900 4550 2    50   Input ~ 0
+SDTO
+Text GLabel 6900 4750 2    50   Input ~ 0
+SDTI
+Text GLabel 6900 4950 2    50   Input ~ 0
+SDA
+Text GLabel 6900 5150 2    50   Input ~ 0
+SCL
+Text GLabel 6500 5550 3    50   Input ~ 0
+PDN
+$Comp
+L Device:R_Small R?
+U 1 1 5DBC5765
+P 8000 3250
+F 0 "R?" H 8059 3296 50  0000 L CNN
+F 1 "1k" H 8059 3205 50  0000 L CNN
+F 2 "Resistor_SMD:R_0402_1005Metric" H 8000 3250 50  0001 C CNN
+F 3 "~" H 8000 3250 50  0001 C CNN
+	1    8000 3250
+	1    0    0    -1  
+$EndComp
+$Comp
+L Device:R_Small R?
+U 1 1 5DBC635C
+P 8200 3250
+F 0 "R?" H 8259 3296 50  0000 L CNN
+F 1 "1k" H 8259 3205 50  0000 L CNN
+F 2 "Resistor_SMD:R_0402_1005Metric" H 8200 3250 50  0001 C CNN
+F 3 "~" H 8200 3250 50  0001 C CNN
+	1    8200 3250
+	1    0    0    -1  
+$EndComp
+Text GLabel 8000 3350 3    50   Input ~ 0
+SDA
+Text GLabel 8200 3350 3    50   Input ~ 0
+SCL
+Text GLabel 8000 3150 1    50   Input ~ 0
+TVDD
+Text GLabel 8200 3150 1    50   Input ~ 0
+TVDD
 $EndSCHEMATC
