@@ -162,28 +162,6 @@ F 3 "~" H 4950 3050 50  0001 C CNN
 	1    4950 3050
 	0    1    1    0   
 $EndComp
-$Comp
-L Device:CP_Small C7
-U 1 1 5DB9E531
-P 5050 2800
-F 0 "C7" H 5138 2846 50  0000 L CNN
-F 1 "10u" H 5138 2755 50  0000 L CNN
-F 2 "Capacitor_SMD:CP_Elec_3x5.3" H 5050 2800 50  0001 C CNN
-F 3 "~" H 5050 2800 50  0001 C CNN
-	1    5050 2800
-	1    0    0    -1  
-$EndComp
-$Comp
-L Device:C_Small C8
-U 1 1 5DB9F09B
-P 5600 2800
-F 0 "C8" H 5692 2846 50  0000 L CNN
-F 1 "0.1u" H 5692 2755 50  0000 L CNN
-F 2 "Capacitor_SMD:C_0402_1005Metric" H 5600 2800 50  0001 C CNN
-F 3 "~" H 5600 2800 50  0001 C CNN
-	1    5600 2800
-	1    0    0    -1  
-$EndComp
 Wire Wire Line
 	5100 3350 5100 3250
 Wire Wire Line
@@ -202,26 +180,8 @@ Wire Wire Line
 	4850 3050 4400 3050
 Connection ~ 5100 3250
 Connection ~ 4400 3250
-Wire Wire Line
-	4400 3050 4400 2900
-Wire Wire Line
-	4400 2900 5050 2900
-Connection ~ 4400 3050
-Connection ~ 5050 2900
-Wire Wire Line
-	5050 2900 5600 2900
-Text GLabel 4600 2700 0    50   Input ~ 0
+Text GLabel 1050 1900 0    50   Input ~ 0
 DVDD
-Wire Wire Line
-	4600 2700 5050 2700
-Connection ~ 5050 2700
-Wire Wire Line
-	5050 2700 5600 2700
-Wire Wire Line
-	5600 2700 5700 2700
-Wire Wire Line
-	5700 2700 5700 3350
-Connection ~ 5600 2700
 Text GLabel 1000 1100 2    50   Input ~ 0
 DVDD
 $Comp
@@ -258,10 +218,8 @@ Wire Wire Line
 Connection ~ 1150 2600
 Text GLabel 1000 1000 2    50   Input ~ 0
 SVDD
-Text GLabel 6300 3200 1    50   Input ~ 0
+Text GLabel 6300 3350 1    50   Input ~ 0
 SVDD
-Wire Wire Line
-	6300 3350 6300 3200
 $Comp
 L power:GND #PWR04
 U 1 1 5DBBBA2F
@@ -696,4 +654,39 @@ Wire Wire Line
 	4850 900  5800 900 
 Wire Wire Line
 	5800 900  5800 1100
+$Comp
+L Device:C_Small C?
+U 1 1 5DBA634E
+P 1250 2250
+F 0 "C?" V 1479 2250 50  0000 C CNN
+F 1 "0.1u" V 1388 2250 50  0000 C CNN
+F 2 "Capacitor_SMD:C_0402_1005Metric" H 1250 2250 50  0001 C CNN
+F 3 "~" H 1250 2250 50  0001 C CNN
+	1    1250 2250
+	0    -1   -1   0   
+$EndComp
+$Comp
+L Device:CP_Small C?
+U 1 1 5DBA6354
+P 1250 1900
+F 0 "C?" V 1475 1900 50  0000 C CNN
+F 1 "10u" V 1384 1900 50  0000 C CNN
+F 2 "Capacitor_SMD:CP_Elec_3x5.3" H 1250 1900 50  0001 C CNN
+F 3 "~" H 1250 1900 50  0001 C CNN
+	1    1250 1900
+	0    -1   -1   0   
+$EndComp
+Wire Wire Line
+	1150 1900 1150 2250
+Connection ~ 1350 2250
+Wire Wire Line
+	1350 2250 1350 1900
+Wire Wire Line
+	1050 1900 1150 1900
+Connection ~ 1150 1900
+Wire Wire Line
+	1350 2250 1350 2600
+Connection ~ 1350 2600
+Text GLabel 5700 3350 1    50   Input ~ 0
+DVDD
 $EndSCHEMATC

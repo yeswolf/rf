@@ -386,8 +386,6 @@ Text GLabel 4300 1750 0    50   Input ~ 0
 HPOUT2
 Text GLabel 4300 1850 0    50   Input ~ 0
 HPOUT3
-Text GLabel 5800 1100 0    50   Input ~ 0
-LINEOUT1
 $Comp
 L Device:CP_Small C13
 U 1 1 5DBEDD10
@@ -512,8 +510,6 @@ F 3 "~" H 5050 1200 50  0001 C CNN
 	1    5050 1200
 	-1   0    0    1   
 $EndComp
-Text GLabel 4850 1100 0    50   Input ~ 0
-LINEOUT1
 Text GLabel 4850 1300 0    50   Input ~ 0
 LINEOUT3
 Text GLabel 4850 1200 0    50   Input ~ 0
@@ -694,4 +690,10 @@ Wire Wire Line
 	4300 1550 5150 1550
 Wire Wire Line
 	5150 1550 5150 1650
+Wire Wire Line
+	4850 1100 4850 900 
+Wire Wire Line
+	4850 900  5800 900 
+Wire Wire Line
+	5800 900  5800 1100
 $EndSCHEMATC
