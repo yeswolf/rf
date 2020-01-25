@@ -1,4 +1,0 @@
-(sym_lib_table
-  (lib (name HiFiAudioCodecModule-rescue)(type Legacy)(uri ${KIPRJMOD}/HiFiAudioCodecModule-rescue.lib)(options "")(descr ""))
-  (lib (name HiFiAudioCodecModule)(type Legacy)(uri ${KIPRJMOD}/HiFiAudioCodecModule.lib)(options "")(descr ""))
-)
