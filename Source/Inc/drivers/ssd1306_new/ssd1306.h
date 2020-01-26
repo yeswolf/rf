@@ -10,8 +10,8 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+#include <stm32f1xx.h>
 #include <stddef.h>
-#define STM32F1 1
 #if defined(STM32F1)
 #include "stm32f1xx_hal.h"
 #elif defined(STM32F4)

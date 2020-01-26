@@ -29,7 +29,6 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include <audio.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -105,9 +104,8 @@ int main(void)
   osKernelInitialize();
  
   /* Call init function for freertos objects (in freertos.c) */
-  MX_FREERTOS_Init();
-  rtos();
-
+  MX_FREERTOS_Init(); 
+ 
   /* Start scheduler */
   osKernelStart();
  
