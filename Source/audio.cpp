@@ -11,11 +11,19 @@
 #include <drivers/a7190/A7190.h>
 #include <FreeRTOS.h>
 #include <task.h>
+#include <usart.h>
+#include <string>
+#include <menu/sources/EncoderInputSource.h>
+#include <menu/sources/SerialEncoderInputSource.h>
+#include <menu/sources/SerialKeyboardInputSource.h>
+#include "Logger.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 using namespace std;
+//EncoderInputSource encoder(TIM1);
+
 NavigationController navigationController;
 Adafruit_SSD1306 display(&hspi3);
 BootScreen bootScreen(&display);
@@ -60,7 +68,6 @@ enum State {
 
 State state;
 DeviceType mode;
-
 
 
 void HAL_I2C_MemTxCpltCallback(I2C_HandleTypeDef *hi2c)
@@ -163,7 +170,7 @@ void HAL_SPI_RxCpltCallback(SPI_HandleTypeDef *hspi)
     rf.getSpi()->Finish();
   } else
   {
-     display.Finish();
+    display.Finish();
   }
 }
 
@@ -175,7 +182,7 @@ void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)
     rf.getSpi()->Finish();
   } else
   {
-     display.Finish();
+    display.Finish();
   }
 
 }
@@ -185,6 +192,46 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 
   rf.Finish();
   rf.finished = true;
+}
+
+void SerialTask(void *pvParameters)
+{
+
+  Logger log(&huart2);
+  SerialEncoderInputSource serialEncoder;
+  SerialKeyboardInputSource serialKbd;
+  menuScreen.addInputSource(&serialEncoder);
+  menuScreen.addInputSource(&serialKbd);
+
+  for (;;)
+  {
+    uint8_t buffer[2] = {0};
+    log.log("Enter command:");
+    HAL_UART_Receive(&huart2, buffer, 2, HAL_MAX_DELAY);
+    string reply(buffer, buffer + 2);
+    serialEncoder.setCommand(reply);
+    serialKbd.setCommand(reply);
+    log.log(reply);
+    if (reply == "re")
+    {
+      HAL_NVIC_SystemReset();
+    } else if (reply == "me")
+    {
+      navigationController.push(&menuScreen);
+    } else if (reply == "up")
+    {
+      navigationController.itr(ENCODER);
+    } else if (reply == "do")
+    {
+      navigationController.itr(ENCODER);
+    } else if (reply == "se")
+    {
+      navigationController.itr(KEYBOARD);
+    } else if (reply == "ba")
+    {
+      navigationController.pop();
+    }
+  }
 }
 
 void DisplayTask(void *pvParameters)
@@ -211,7 +258,7 @@ void DisplayTask(void *pvParameters)
   navigationController.push(&bootScreen);
   for (;;)
   {
-    display.clearDisplay();
+    /*display.clearDisplay();
     display.setCursor(0, 0);
     display.print("Transferred: ");
     display.println(transferred);
@@ -228,9 +275,9 @@ void DisplayTask(void *pvParameters)
     display.print("Bit per sec: ");
     display.println(bitsPerSecond);
     display.print("Errors: ");
-    display.println(errCnt);
+    display.println(errCnt);*/
     display.display();
-    vTaskDelay(10000);
+    vTaskDelay(1000);
   }
 }
 void TransmitReceiveTask(void *pvParameters)
@@ -344,6 +391,7 @@ void rtos()
 {
   xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 128, NULL, configMAX_PRIORITIES - 1, NULL);
   xTaskCreate(DisplayTask, "DisplayTask", 128, NULL, configMAX_PRIORITIES - 1, NULL);
+  xTaskCreate(SerialTask, "SerialTask", 128, NULL, configMAX_PRIORITIES - 1, NULL);
   // xTaskCreate(TestStream, "TestStream", 128, NULL, configMAX_PRIORITIES-10, NULL);
 }
 void nortos()

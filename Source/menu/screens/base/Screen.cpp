@@ -49,6 +49,9 @@ void Screen::onEvent(Event *const pEvent)
       auto *event = (KeyBoardEvent *) pEvent;
       switch (event->getKeyEventType())
       {
+        case CLICK:
+          onClick();
+          break;
         case KEYUP:
           onKeyUp();
           if (isDisplayed())

@@ -1,58 +1,58 @@
 #ifndef RADIO_EVENT_H
 #define RADIO_EVENT_H
-
-
 enum EventType {
-    KEYBOARD,
-    ENCODER
+  KEYBOARD,
+  ENCODER,
+  SERIAL
 };
 
 enum KeyEventType {
-    KEYUP,
-    KEYDOWN,
-    NONE = -1
+  CLICK,
+  KEYUP,
+  KEYDOWN,
+  NONE = -1
 };
 
 enum EncoderEventType {
-    FORWARD,
-    BACKWARD,
-    IDLE = -1
+  FORWARD,
+  BACKWARD,
+  IDLE = -1
 };
 
 class Event {
 private:
-    EventType type;
+  EventType type;
 public:
-    EventType getType() const;
+  EventType getType() const;
 
-    void setType(EventType type);
+  void setType(EventType type);
 
 public:
-    Event(EventType type);
+  Event(EventType type);
 };
 
-class KeyBoardEvent: public Event {
+class KeyBoardEvent : public Event {
 private:
-    KeyEventType keyEventType;
+  KeyEventType keyEventType;
 public:
-    KeyEventType getKeyEventType() const;
+  KeyEventType getKeyEventType() const;
 
-    void setKeyEventType(KeyEventType keyEventType);
+  void setKeyEventType(KeyEventType keyEventType);
 
 public:
-    KeyBoardEvent(KeyEventType type);
+  KeyBoardEvent(KeyEventType type);
 };
 
-class EncoderEvent: public Event {
+class EncoderEvent : public Event {
 private:
-    EncoderEventType encoderEventType;
+  EncoderEventType encoderEventType;
 public:
-    EncoderEventType getEncoderEventType() const;
+  EncoderEventType getEncoderEventType() const;
 
-    void setEncoderEventType(EncoderEventType encoderEventType);
+  void setEncoderEventType(EncoderEventType encoderEventType);
 
 public:
-    EncoderEvent(EncoderEventType type);
+  EncoderEvent(EncoderEventType type);
 };
 
 #endif //RADIO_EVENT_H
