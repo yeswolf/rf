@@ -20,28 +20,21 @@ void BootScreen::render() {
     uint8_t y = 0;
 
 
-    for (i = 1; i < 128; i++) {
-        result = HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t) (i << 1), 2, 10);
-        if (result != HAL_OK) // HAL_ERROR or HAL_BUSY or HAL_TIMEOUT
-        {
-        }
-        if (result == HAL_OK) {
-            switch (i) {
-                //TODO: add
-//                case KT0803M_ADDR: {
-//                    this->type = TRANSMITTER;
-//                }
-//                break;
-//                case RDA5807_ADDR: {
-//                    this->type = RECEIVER;
-//                }
-            }
-            char res[11];
-            // sprintf(res, "Found: 0x%X", i); // Received an ACK at that address
-            getGraphics()->println(res);
-            HAL_Delay(1);
-        }
-    }
+//    for (i = 1; i < 128; i++) {
+//        result = HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t) (i << 1), 2, 10);
+//        if (result != HAL_OK) // HAL_ERROR or HAL_BUSY or HAL_TIMEOUT
+//        {
+//        }
+//        if (result == HAL_OK) {
+//            switch (i) {
+//                //TODO: add
+//            }
+//            char res[11];
+//            // sprintf(res, "Found: 0x%X", i); // Received an ACK at that address
+//            getGraphics()->println(res);
+//            HAL_Delay(1);
+//        }
+//    }
     getGraphics()->println("Fihished");
     Screen::render();
 }

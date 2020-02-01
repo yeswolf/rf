@@ -24,7 +24,6 @@ Adafruit_SSD1306 display(&hspi3, SSD1306_I2C_ADDRESS);
 BootScreen bootScreen(&display);
 MainMenuScreen menuScreen(&display);
 A7190 rf;
-
 #define BUFFER_LENGTH 125
 #define PACKET_LENGTH 125
 #define CHANNELS 2
@@ -49,24 +48,22 @@ uint32_t fhcount = 0;
 uint32_t shcount = 0;
 uint32_t totalSent = 0;
 uint32_t totalCaptured = 0;
-struct AudioItem
-{
-    uint32_t packet[PACKET_LENGTH];
+struct AudioItem {
+  uint32_t packet[PACKET_LENGTH];
 };
 
 std::vector<AudioItem> queue(5);
 #define MAX_NUM_QUEUE 30
-
 volatile uint32_t cndtr = 0;
-enum State
-{
-    ST_FIRST_HALF_IN_PROGRESS,
-    ST_SECOND_HALF_IN_PROGRESS,
-    ST_IDLE
+enum State {
+  ST_FIRST_HALF_IN_PROGRESS,
+  ST_SECOND_HALF_IN_PROGRESS,
+  ST_IDLE
 };
 
 State state;
 DeviceType mode;
+
 
 
 void HAL_I2C_MemTxCpltCallback(I2C_HandleTypeDef *hi2c)
@@ -82,12 +79,15 @@ void HAL_I2C_MemRxCpltCallback(I2C_HandleTypeDef *hi2c)
 
 void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s)
 {
+
   AudioItem newItem{};
-  for (uint32_t i = BUFFER_LENGTH; i < BUFFER_LENGTH * 2; ++i) {
+  for (uint32_t i = BUFFER_LENGTH; i < BUFFER_LENGTH * 2; ++i)
+  {
     newItem.packet[i - BUFFER_LENGTH] = audioBuffer[i * 2];
   }
   totalCaptured++;//
-  if(queue.size() > 4){
+  if (queue.size() > 4)
+  {
     queue.clear();
   }
   queue.push_back(newItem);
@@ -95,26 +95,30 @@ void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s)
 
 void HAL_I2S_RxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
 {
-  AudioItem newItem{};
 
-  for (uint32_t i = 0; i < BUFFER_LENGTH; ++i) {
+  AudioItem newItem{};
+  for (uint32_t i = 0; i < BUFFER_LENGTH; ++i)
+  {
     newItem.packet[i] = audioBuffer[i * 2];
   }
   totalCaptured++;
-  if(queue.size() > 4){
+  if (queue.size() > 4)
+  {
     queue.clear();
   }
-
   queue.push_back(newItem);
 }
 
 void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s)
 {
-  if (queue.empty()) {
+
+  if (queue.empty())
+  {
     return;
   }
   const std::vector<AudioItem>::iterator &first = queue.begin();
-  for (uint32_t i = BUFFER_LENGTH; i < BUFFER_LENGTH * 2; ++i) {
+  for (uint32_t i = BUFFER_LENGTH; i < BUFFER_LENGTH * 2; ++i)
+  {
     audioBuffer[i * 2] = first->packet[i - BUFFER_LENGTH];
     audioBuffer[i * 2 + 1] = first->packet[i - BUFFER_LENGTH];
   }
@@ -123,11 +127,14 @@ void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s)
 
 void HAL_I2S_TxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
 {
-  if (queue.empty()) {
+
+  if (queue.empty())
+  {
     return;
   }
   const std::vector<AudioItem>::iterator &first = queue.begin();
-  for (uint32_t i = 0; i < BUFFER_LENGTH; ++i) {
+  for (uint32_t i = 0; i < BUFFER_LENGTH; ++i)
+  {
     audioBuffer[i * 2] = first->packet[i];
     audioBuffer[i * 2 + 1] = first->packet[i];
   }
@@ -141,102 +148,116 @@ void HAL_I2S_ErrorCallback(I2S_HandleTypeDef *hi2s)
 
 void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi)
 {
-  if (hspi->Instance == SPI1) {
+
+  if (hspi->Instance == SPI1)
+  {
     rf.getSpi().Finish();
     rf.spi.finished = true;
-  }else{
+  } else
+  {
     display.spiDriver->Finish();
   }
 }
 
 void HAL_SPI_RxCpltCallback(SPI_HandleTypeDef *hspi)
 {
-  if (hspi->Instance == SPI1) {
+
+  if (hspi->Instance == SPI1)
+  {
     rf.getSpi().Finish();
-      rf.spi.finished = true;
-  }else{
-    // display.spiDriver->Finish();
+    rf.spi.finished = true;
+  } else
+  {
+     display.spiDriver->Finish();
   }
 }
 
 void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)
 {
-  if (hspi->Instance == SPI1) {
+
+  if (hspi->Instance == SPI1)
+  {
     rf.getSpi().Finish();
-      rf.spi.finished = true;
-  }else{
-    // display.spiDriver->Finish();
+    rf.spi.finished = true;
+  } else
+  {
+     display.spiDriver->Finish();
   }
 
 }
 
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
+
   rf.Finish();
   rf.finished = true;
 }
 
 void DisplayTask(void *pvParameters)
 {
-//  ssd1306_TestAll();
-  // display.setSpi(&hspi3);
-  // display.begin(SSD1306_SWITCHCAPVCC, 0x3D);
-  // display.clearDisplay();
-  // display.display();
-  // //
-  // navigationController.push(&bootScreen);
-  // // ssd1306_TestAll();
-  //
-    ssd1306_Init();
+/*
+  ssd1306_Init();
+  for (;;)
+  {
+    ssd1306_Fill(Black);
+    ssd1306_SetCursor(2, 0);
+    char buffer[100] = {0};
+    int number_base = 10;
+    string output = itoa(packetsPerSecond, buffer, number_base);
+    ssd1306_WriteString(output.c_str(), Font_16x26, White);
+    ssd1306_UpdateScreen();
+  }
+*/
 
-    for (;;) {
-      ssd1306_Fill(Black);
-      ssd1306_SetCursor(2, 0);
-      char buffer[100] = {0};
-      int number_base = 10;
-      string output = itoa(packetsPerSecond, buffer, number_base);
-      ssd1306_WriteString(output.c_str(), Font_16x26, White);
-        ssd1306_UpdateScreen();
 
-//       display.clearDisplay();
-    // display.setCursor(0, 0);
-    // display.print("Transferred: ");
-  //   display.println(transferred);
-  //   display.print("Per sec: ");
-  //   display.println(packetsPerSecond);
-  //   display.print("I2S per sec: ");
-  //   display.println(i2sCaptured / seconds);
-  //   display.print("cndtr: ");
-  //   display.println(cndtr);
-  //   display.print("fh sh");
-  //   display.print(fhcount / seconds);
-  //   display.print(" ");
-  //   display.println(shcount / seconds);
-  //   display.print("Bit per sec: ");
-  //   display.println(bitsPerSecond);
-  //   display.print("Errors: ");
-  //   display.println(errCnt);
-  //   display.display();
-  //
-    vTaskDelay(2000);
+  display.setSpi(&hspi3);
+  display.begin(SSD1306_SWITCHCAPVCC, 0x3D);
+  display.clearDisplay();
+  display.display();
+  navigationController.push(&bootScreen);
+  for (;;)
+  {
+    display.clearDisplay();
+    display.setCursor(0, 0);
+    display.print("Transferred: ");
+    display.println(transferred);
+    display.print("Per sec: ");
+    display.println(packetsPerSecond);
+    display.print("I2S per sec: ");
+    display.println(i2sCaptured / seconds);
+    display.print("cndtr: ");
+    display.println(cndtr);
+    display.print("fh sh");
+    display.print(fhcount / seconds);
+    display.print(" ");
+    display.println(shcount / seconds);
+    display.print("Bit per sec: ");
+    display.println(bitsPerSecond);
+    display.print("Errors: ");
+    display.println(errCnt);
+    display.display();
+    vTaskDelay(1000);
   }
 }
 void TransmitReceiveTask(void *pvParameters)
 {
+
   mode = TRANSMITTER;
   rf.InitPeripherals(&hspi1, SPI1_SS_GPIO_Port, SPI1_SS_Pin);
   rf.Init();
-
   bool ok = rf.SelfCheck();
   rf.StrobeCmd(CMD_STBY);
   rf.SetCH(channel);
   rf.SetFifoLen(500);
   rf.rtx_state = IDLE_TXRX;
-  if (mode == TRANSMITTER) {
+  if (mode == TRANSMITTER)
+  {
     HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) audioBuffer, DOUBLE_BUFFER_LENGTH);
 
     // state = ST_SECOND_HALF_IN_PROGRESS;
-  } else {
+  } else
+  {
+    //TODO:WTF?!
     // HAL_I2S_Transmit_DMA(&hi2s3, (uint16_t *) audioBuffer, DOUBLE_BUFFER_LENGTH);
   }
   uint32_t start1 = HAL_GetTick();
@@ -252,29 +273,32 @@ void TransmitReceiveTask(void *pvParameters)
   totalSent = 0;
   bool firstTime = true;
   queue.clear();
-  while (true) {
+  while (true)
+  {
     uint32_t delta = i2sCaptured - lastI2SRxCount;
     lastI2SRxCount = i2sCaptured;
     lastState = state;
     unsigned int size = queue.capacity();
     unsigned int anotherSize = queue.size();
-
-    if (mode == TRANSMITTER) {
+    if (mode == TRANSMITTER)
+    {
       rf.StrobeCmd(CMD_TFR);
-
       const std::vector<AudioItem>::iterator &firstElement = queue.begin();
-      if (queue.empty()) {
+      if (queue.empty())
+      {
         continue;
       }
       rf.WriteFIFO((uint8_t *) (firstElement->packet), 500);
       transferred++;
       rf.StrobeCmd(CMD_TX);
-      if (!queue.empty()) {
+      if (!queue.empty())
+      {
         queue.erase(firstElement);
       }
       rf.Start();
       rf.Wait();
-    } else {
+    } else
+    {
       rf.StrobeCmd(CMD_RFR);
       rf.StrobeCmd(CMD_RX);
       rf.Start();
@@ -315,7 +339,8 @@ void TransmitReceiveTask(void *pvParameters)
     bytesPerSecond = 512 * packetsPerSecond;
     bitsPerSecond = 8 * bytesPerSecond;
     mbps = bitsPerSecond / 1024 / 1024;
-    if (seconds > 10) {
+    if (seconds > 10)
+    {
       uint32_t actuallErrors = errors;
       mbps = bitsPerSecond / 1024 / 1024;
     }
