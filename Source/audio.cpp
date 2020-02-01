@@ -12,7 +12,6 @@
 #include <cmath>
 #include <FreeRTOS.h>
 #include <task.h>
-#include <drivers/ssd1306_new/ssd1306.h>
 #include <string>
 
 #ifdef __cplusplus
