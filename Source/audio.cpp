@@ -9,10 +9,8 @@
 #include <i2s.h>
 #include <drivers/adafruit/Adafruit_SSD1306.h>
 #include <drivers/a7190/A7190.h>
-#include <cmath>
 #include <FreeRTOS.h>
 #include <task.h>
-#include <string>
 
 #ifdef __cplusplus
 extern "C" {

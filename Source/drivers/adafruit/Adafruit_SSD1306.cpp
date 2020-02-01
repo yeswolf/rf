@@ -17,11 +17,8 @@ All text above, and the splash screen below must be included in any redistributi
 *********************************************************************/
 
 
-#include <stdlib.h>
 #include <cstring>
 #include <drivers/adafruit/Adafruit_SSD1306.h>
-#include <main.h>
-#include <i2c.h>
 #include <drivers/hal_config.h>
 #include "stm32f1xx_hal.h"
 
