@@ -15,7 +15,7 @@ class Signal
 public:
     void Start();
     void Wait();
-    virtual uint32_t Finish();
+    virtual void Finish();
     bool dma;
     bool finished;
 };

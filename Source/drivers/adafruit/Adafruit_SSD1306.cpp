@@ -22,7 +22,7 @@ All text above, and the splash screen below must be included in any redistributi
 #include <drivers/adafruit/Adafruit_SSD1306.h>
 #include <main.h>
 #include <i2c.h>
-#include <drivers/ssd1306_new/ssd1306.h>
+#include <drivers/hal_config.h>
 #include "stm32f1xx_hal.h"
 
 // the memory buffer for the LCD
@@ -144,16 +144,19 @@ Adafruit_SSD1306::Adafruit_SSD1306(SPI_HandleTypeDef *spi) : Adafruit_GFX(SSD130
 {
 
   this->spiDriver = new SPIDriver(spi, true);
+  this->cs = new Gpio(DISPLAY_CS_PORT, DISPLAY_CS_PIN);
+  this->dc = new Gpio(DISPLAY_DC_PORT, DISPLAY_DC_PIN);
+  this->reset = new Gpio(DISPLAY_RESET_PORT, DISPLAY_RESET_PIN);
   this->dma = true;
 }
 
 void Adafruit_SSD1306::begin(uint8_t vccstate, uint8_t i2caddr, bool reset)
 {
 
-  HAL_GPIO_WritePin(SSD1306_CS_Port, SSD1306_CS_Pin, GPIO_PIN_SET);
+  this->cs->high();
   // Reset the OLED
-  HAL_GPIO_WritePin(SSD1306_Reset_Port, SSD1306_Reset_Pin, GPIO_PIN_RESET);
-  HAL_GPIO_WritePin(SSD1306_Reset_Port, SSD1306_Reset_Pin, GPIO_PIN_SET);
+  this->reset->low();
+  this->reset->high();
   // Init sequence
   ssd1306_command(SSD1306_DISPLAYOFF);                    // 0xAE
   ssd1306_command(SSD1306_SETDISPLAYCLOCKDIV);            // 0xD5
@@ -242,12 +245,12 @@ void Adafruit_SSD1306::ssd1306_command(uint8_t command)
   // Wait();
 
 
-  HAL_GPIO_WritePin(SSD1306_CS_Port, SSD1306_CS_Pin, GPIO_PIN_RESET); // select OLED
-  HAL_GPIO_WritePin(SSD1306_DC_Port, SSD1306_DC_Pin, GPIO_PIN_RESET); // command
+  this->cs->low(); // select OLED
+  this->dc->low(); // command
   this->spiDriver->Send(&command, 1);
 
   // HAL_SPI_Transmit(&SSD1306_SPI_PORT, (uint8_t *) &command, 1, HAL_MAX_DELAY);
-  HAL_GPIO_WritePin(SSD1306_CS_Port, SSD1306_CS_Pin, GPIO_PIN_SET); // un-select OLED
+  this->cs->high(); // un-select OLED
 
 
 }
@@ -258,10 +261,10 @@ void Adafruit_SSD1306::display(void)
   ssd1306_command(0xB0 + 0);
   ssd1306_command(0x00);
   ssd1306_command(0x10);
-  HAL_GPIO_WritePin(SSD1306_CS_Port, SSD1306_CS_Pin, GPIO_PIN_RESET); // select OLED
-  HAL_GPIO_WritePin(SSD1306_DC_Port, SSD1306_DC_Pin, GPIO_PIN_SET); // data
-  this->spiDriver->Send(buffer, SSD1306_WIDTH * 8);
-  HAL_GPIO_WritePin(SSD1306_CS_Port, SSD1306_CS_Pin, GPIO_PIN_SET); // un-select OLED
+  this->cs->low(); // select OLED
+  this->dc->high(); // data
+  this->spiDriver->Send(buffer, SSD1306_LCDWIDTH * 8);
+  this->cs->high(); // un-select OLED
 }
 
 // startscrollright
@@ -641,4 +644,9 @@ void Adafruit_SSD1306::setSpi(SPI_HandleTypeDef *spiHandleTypeDef)
   this->spiDriver = new SPIDriver(spiHandleTypeDef, true);
 }
 
+void Adafruit_SSD1306::Finish()
+{
+  this->spiDriver->Finish();
+  return Signal::Finish();
+}
 

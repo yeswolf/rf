@@ -18,8 +18,9 @@ All text above, and the splash screen must be included in any redistribution
 #ifndef _Adafruit_SSD1306_H_
 #define _Adafruit_SSD1306_H_
 
-#include "../ISignal.h"
-#include "../SPIDriver.h"
+#include <drivers/SPIDriver.h>
+#include <Gpio.h>
+#include <drivers/Gpio.h>
 #include "stm32f1xx_hal.h"
 
 #include "Adafruit_GFX.h"
@@ -118,9 +119,13 @@ All text above, and the splash screen must be included in any redistribution
 #define SSD1306_VERTICAL_AND_LEFT_HORIZONTAL_SCROLL 0x2A
 
 class Adafruit_SSD1306 : public Adafruit_GFX, public Signal {
+private:
+    Gpio* cs;
+    Gpio* dc;
+    Gpio* reset;
+    SPIDriver* spiDriver;
 public:
 
-    SPIDriver* spiDriver;
     void setSpi(SPI_HandleTypeDef *spiHandleTypeDef);
     Adafruit_SSD1306(SPI_HandleTypeDef *spi);
 
@@ -151,6 +156,8 @@ public:
     virtual void drawFastVLine(int16_t x, int16_t y, int16_t h, uint16_t color);
 
     virtual void drawFastHLine(int16_t x, int16_t y, int16_t w, uint16_t color);
+
+  void Finish() override;
 
 private:
 

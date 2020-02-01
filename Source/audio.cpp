@@ -155,7 +155,7 @@ void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi)
     rf.spi.finished = true;
   } else
   {
-    display.spiDriver->Finish();
+    display.Finish();
   }
 }
 
@@ -168,7 +168,7 @@ void HAL_SPI_RxCpltCallback(SPI_HandleTypeDef *hspi)
     rf.spi.finished = true;
   } else
   {
-     display.spiDriver->Finish();
+     display.Finish();
   }
 }
 
@@ -181,7 +181,7 @@ void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)
     rf.spi.finished = true;
   } else
   {
-     display.spiDriver->Finish();
+     display.Finish();
   }
 
 }

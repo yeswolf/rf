@@ -16,7 +16,7 @@ void Signal::Start()
   finished = false;
 }
 
-uint32_t Signal::Finish()
+void Signal::Finish()
 {
   finished = true;
 }

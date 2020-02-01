@@ -1,0 +1,16 @@
+//
+// Created by jetbrains on 01.02.2020.
+//
+
+#ifndef MARI_HAL_CONFIG_H
+#define MARI_HAL_CONFIG_H
+
+#define DISPLAY_SPI             hspi3
+#define DISPLAY_CS_PORT         GPIOC
+#define DISPLAY_CS_PIN          GPIO_PIN_7
+#define DISPLAY_RESET_PORT      GPIOB
+#define DISPLAY_RESET_PIN       GPIO_PIN_8
+#define DISPLAY_DC_PORT         GPIOB
+#define DISPLAY_DC_PIN          GPIO_PIN_9
+
+#endif //MARI_HAL_CONFIG_H
