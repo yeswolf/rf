@@ -148,8 +148,7 @@ void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi)
 
   if (hspi->Instance == SPI1)
   {
-    rf.getSpi().Finish();
-    rf.spi.finished = true;
+    rf.getSpi()->Finish();
   } else
   {
     display.Finish();
@@ -161,8 +160,7 @@ void HAL_SPI_RxCpltCallback(SPI_HandleTypeDef *hspi)
 
   if (hspi->Instance == SPI1)
   {
-    rf.getSpi().Finish();
-    rf.spi.finished = true;
+    rf.getSpi()->Finish();
   } else
   {
      display.Finish();
@@ -174,8 +172,7 @@ void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)
 
   if (hspi->Instance == SPI1)
   {
-    rf.getSpi().Finish();
-    rf.spi.finished = true;
+    rf.getSpi()->Finish();
   } else
   {
      display.Finish();
@@ -233,7 +230,7 @@ void DisplayTask(void *pvParameters)
     display.print("Errors: ");
     display.println(errCnt);
     display.display();
-    vTaskDelay(1000);
+    vTaskDelay(10000);
   }
 }
 void TransmitReceiveTask(void *pvParameters)
@@ -246,7 +243,6 @@ void TransmitReceiveTask(void *pvParameters)
   rf.StrobeCmd(CMD_STBY);
   rf.SetCH(channel);
   rf.SetFifoLen(500);
-  rf.rtx_state = IDLE_TXRX;
   if (mode == TRANSMITTER)
   {
     HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) audioBuffer, DOUBLE_BUFFER_LENGTH);

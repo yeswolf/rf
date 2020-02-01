@@ -1,97 +1,78 @@
 #ifndef _A7190_H_
 #define _A7190_H_
 
-
-#include "../ISignal.h"
-#include "../SPIDriver.h"
+#include <drivers/ISignal.h>
+#include <drivers/SPIDriver.h>
+#include <drivers/Gpio.h>
+#include "stm32f1xx_hal.h"
+#include "A7190reg.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#include "stm32f1xx_hal.h"
-#include "A7190reg.h"
-typedef enum
-{
-    BUSY_TX = 0x01,
-    IDLE_TXRX = 0x02,
-    BUSY_RX = 0x03,
-    WAIT_TX = 0x04,
-    LOCK_A7190 = 0x05
-} rtx_state_t;
-
-class A7190: public Signal
-{
+class A7190 : public Signal {
+private:
+  Gpio *cs;
+  uint32_t packets;
+  SPIDriver *spi;
 public:
-    GPIO_TypeDef *ssPort;
-    uint16_t ssPin;
-    uint32_t packets;
-    rtx_state_t rtx_state;
-    SPIDriver spi = SPIDriver(&hspi1, true);
-    SPIDriver getSpi();
-    void setSpi(SPIDriver *spi);
+  SPIDriver *getSpi() const;
 
-    A7190();
+  A7190();
 
-    void InitPeripherals(SPI_HandleTypeDef *hspi, GPIO_TypeDef *ssPort, uint16_t ssPin);
+  void InitPeripherals(SPI_HandleTypeDef *hspi, GPIO_TypeDef *ssPort, uint16_t ssPin);
 
 
-    bool SelfCheck();
+  bool SelfCheck();
 
-    void CS_ENABLE();
+  void WriteRegPage(uint8_t, uint8_t, uint8_t);
 
-    void CS_DISABLE();
+  void WriteReg(uint8_t, uint8_t);
 
-    rtx_state_t ReadState(void);
+  uint8_t ReadReg(uint8_t);
 
-    void WriteRegPage(uint8_t, uint8_t, uint8_t);
+  void StrobeCmd(uint8_t src);
 
-    void WriteReg(uint8_t, uint8_t);
+  uint8_t ByteSend(uint8_t src);
 
-    uint8_t ReadReg(uint8_t);
+  void Reset(void);
 
-    void StrobeCmd(uint8_t src);
+  void WriteID(void);
 
-    uint8_t ByteSend(uint8_t src);
+  void ReadID(uint8_t *ID);
 
-    void Reset(void);
+  uint8_t ReadRSSI(void);
 
-    void WriteID(void);
+  void Init(void);
 
-    void ReadID(uint8_t *ID);
+  void KeyData(void);
 
-    uint8_t ReadRSSI(void);
+  void FCB(void);
 
-    void Init(void);
+  void Config(void);
 
-    void KeyData(void);
+  void Cal(void);
 
-    void FCB(void);
+  void WriteFIFO(uint8_t *txbuf, uint16_t length);
 
-    void Config(void);
+  void WriteTestFIFO(uint8_t *buffer);
 
-    void Cal(void);
+  void ReadFIFO(uint8_t *buf, uint16_t length);
 
-    void WriteFIFO(uint8_t *txbuf, uint16_t length);
+  void SetFifoLen(uint8_t length_low, uint8_t length_high);
 
-    void WriteTestFIFO(uint8_t *buffer);
+  void SetFifoLen(uint16_t length);
 
-    void ReadFIFO(uint8_t *buf, uint16_t length);
+  void SetFrequency(uint8_t channel);
 
-    void SetFifoLen(uint8_t length_low, uint8_t length_high);
-    void SetFifoLen(uint16_t length);
+  uint32_t ReadTestFIFO(uint8_t *bf);
 
-    void SetState(rtx_state_t state);
+  void ErrState(void);
 
-    void SetFrequency(uint8_t channel);
+  void CHGroupCal(uint8_t ch);
 
-    uint32_t ReadTestFIFO(uint8_t *bf);
-
-    void ErrState(void);
-
-    void CHGroupCal(uint8_t ch);
-
-    void SetCH(uint8_t ch);
+  void SetCH(uint8_t ch);
 
 };
 #ifdef __cplusplus
