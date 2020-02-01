@@ -29,6 +29,11 @@ Adafruit_SSD1306 display(&hspi3);
 BootScreen bootScreen(&display);
 MainMenuScreen menuScreen(&display);
 A7190 rf;
+Logger log(&huart2);
+SerialEncoderInputSource serialEncoder;
+SerialKeyboardInputSource serialKbd;
+
+
 #define BUFFER_LENGTH 125
 #define PACKET_LENGTH 125
 #define CHANNELS 2
@@ -197,9 +202,6 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 void SerialTask(void *pvParameters)
 {
 
-  Logger log(&huart2);
-  SerialEncoderInputSource serialEncoder;
-  SerialKeyboardInputSource serialKbd;
   menuScreen.addInputSource(&serialEncoder);
   menuScreen.addInputSource(&serialKbd);
 
