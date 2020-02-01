@@ -418,7 +418,6 @@ void A7190::SetCH(uint8_t ch)
 void A7190::Init(void)
 {
   uint8_t id[8] = {0};
-  HAL_Delay(100);
   Reset(); //reset A7190 RF chip
   WriteID(); //write ID code
   Config(); //config A7190 chip

@@ -122,8 +122,7 @@ public:
 
     SPIDriver* spiDriver;
     void setSpi(SPI_HandleTypeDef *spiHandleTypeDef);
-    uint16_t i2caddr;
-    Adafruit_SSD1306(SPI_HandleTypeDef *spi, uint16_t addr);
+    Adafruit_SSD1306(SPI_HandleTypeDef *spi);
 
     void begin(uint8_t switchvcc = SSD1306_SWITCHCAPVCC, uint8_t i2caddr = SSD1306_I2C_ADDRESS, bool reset = true);
 

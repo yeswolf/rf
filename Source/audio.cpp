@@ -20,7 +20,7 @@ extern "C" {
 #endif
 using namespace std;
 NavigationController navigationController;
-Adafruit_SSD1306 display(&hspi3, SSD1306_I2C_ADDRESS);
+Adafruit_SSD1306 display(&hspi3);
 BootScreen bootScreen(&display);
 MainMenuScreen menuScreen(&display);
 A7190 rf;
