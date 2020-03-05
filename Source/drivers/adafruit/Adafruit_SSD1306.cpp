@@ -19,7 +19,7 @@ All text above, and the splash screen below must be included in any redistributi
 
 #include <cstring>
 #include <drivers/adafruit/Adafruit_SSD1306.h>
-#include <drivers/hal_config.h>
+#include <drivers/common/hal_config.h>
 #include "stm32f1xx_hal.h"
 
 // the memory buffer for the LCD

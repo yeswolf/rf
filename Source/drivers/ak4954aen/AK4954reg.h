@@ -1,0 +1,95 @@
+//
+// Created by jetbrains on 03.03.2020.
+//
+
+#ifndef MARI_AK4954REG_H
+#define MARI_AK4954REG_H
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+
+
+#define POWER_MAN_1_REG                   0x00
+
+#define PMPFIL_BIT                        1 << 7
+#define PMVCM_BIT                         1 << 6
+#define PMBP_BIT                          1 << 5
+
+#define LSV_BIT                           1 << 3
+#define PMDAC_BIT                         1 << 2
+#define PMADR_BIT                         1 << 1
+#define PMADL_BIT                         1 << 0
+
+#define POWER_MAN_2_REG                   0x01
+#define PMHPR_BIT                         1 << 5
+#define PMHPL_BIT                         1 << 4
+#define PMPLL_BIT                         1 << 2
+#define PMSL_BIT                          1 << 1
+#define LOSEL_BIT                         1 << 0
+
+#define SIGNAL_SELECT_1_REG               0x02
+#define SLPSN_BIT                         1 << 7
+#define DCASL_BIT                         1 << 5
+#define MPSEL_BIT                         1 << 4
+#define PMMP_BIT                          1 << 3
+#define MGAIN2_BIT                        1 << 2
+#define MGAIN1_BIT                        1 << 1
+#define MGAIN0_BIT                        1 << 0
+
+
+
+#define SIGNAL_SELECT_2_REG               0x03
+#define SLG1_BIT                          1 << 7
+#define SLG0_BIT                          1 << 6
+#define INL1_BIT                          1 << 3
+#define INL0_BIT                          1 << 2
+#define INR1_BIT                          1 << 1
+#define INR0_BIT                          1 << 0
+#define INTERNAL_MIC                      1
+#define EXTERNAL_MIC                      2
+#define LINE_IN                           3
+
+
+#define MODE_CONTROL_1_REG                0x05
+
+#define PPL2_BIT                          1 << 6
+#define PLL1_BIT                          1 << 5
+#define PLL0_BIT                          1 << 4
+#define BCKO_BIT                          1 << 3
+#define DIF2_BIT                          1 << 2
+#define DIF1_BIT                          1 << 1
+#define DIF0_BIT                          1 << 0
+
+
+
+#define MODE_CONTROL_2_REG                0x06
+#define CM1_BIT                           1 << 7
+#define CM0_BIT                           1 << 6
+#define FS3_BIT                           1 << 3
+#define FS2_BIT                           1 << 2
+#define FS1_BIT                           1 << 1
+#define FS0_BIT                           1 << 0
+
+#define BEEP_FREQUENCY_REG                0x15
+#define BPCNT_BIT                         1 << 7
+
+
+#define BEEP_ON_TIME_REG                  0x16
+#define BEEP_OFF_TIME_REG                 0x17
+#define BEEP_REPEAT_COUNT_REG             0x18
+
+#define BEEP_VOLUME_REG                   0x19
+#define BPOUT_BIT                         1 << 7
+
+#define DIGITAL_FILTER_MODE_REG           0x1D
+#define PMDRC_BIT                         1 << 7
+#define PFDAC_BIT                         1 << 2
+#define ADCPF_BIT                         1 << 1
+#define PFSDO_BIT                         1 << 0
+
+
+#ifdef __cplusplus
+}
+#endif
+#endif //MARI_AK4954REG_H

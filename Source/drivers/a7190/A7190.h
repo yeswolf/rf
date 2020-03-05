@@ -1,7 +1,7 @@
 #ifndef _A7190_H_
 #define _A7190_H_
 
-#include <drivers/ISignal.h>
+#include <drivers/common/ISignal.h>
 #include <drivers/SPIDriver.h>
 #include <drivers/Gpio.h>
 #include "stm32f1xx_hal.h"

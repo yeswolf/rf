@@ -190,7 +190,6 @@ uint8_t A7190::ReadReg(uint8_t addr)
 *********************************************************************/
 void A7190::StrobeCmd(uint8_t src)
 {
-
   cs->low();
   ByteSend(src);
   cs->high();

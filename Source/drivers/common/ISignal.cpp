@@ -2,7 +2,7 @@
 // Created by jetbrains on 2019-06-13.
 //
 
-#include "drivers/ISignal.h"
+#include "ISignal.h"
 
 void Signal::Wait()
 {

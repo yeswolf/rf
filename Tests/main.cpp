@@ -1,0 +1,96 @@
+#define CATCH_CONFIG_MAIN  // This tells Catch to provide a main() - only do this in one cpp file
+
+#include "catch.hpp"
+#include <BitUtils.h>
+#include <AK4954.h>
+#include <AK4954reg.h>
+
+I2C_HandleTypeDef hi2c1;
+SPI_HandleTypeDef hspi3;
+using namespace std;
+AK4954 codec;
+
+TEST_CASE("Utils")
+{
+
+  SECTION("Flags")
+  {
+    uint8_t value = 0b10101110;
+    REQUIRE(bitg(value, PMPFIL_BIT) == 1);
+    REQUIRE(bitg(value, PMVCM_BIT) == 0);
+    REQUIRE(bitg(value, PMBP_BIT) == 1);
+    REQUIRE(bitg(value, LSV_BIT) == 1);
+    REQUIRE(bitg(value, PMDAC_BIT) == 1);
+    REQUIRE(bitg(value, PMADR_BIT) == 1);
+    REQUIRE(bitg(value, PMADL_BIT) == 0);
+
+    bits(&value, PMBP_BIT, 0);
+    REQUIRE(bitg(value, PMBP_BIT) == 0);
+
+  }
+}
+
+TEST_CASE("Loopback", "[AK4954]")
+{
+  codec.Init();
+  SECTION("Loopback")
+  {
+    codec.SetClocksUp();
+    codec.SetMic(true);
+    codec.SetMicGain(0b00000010);
+    REQUIRE(codec.getI2C()->registers[SIGNAL_SELECT_1_REG] == 0x0A);
+    codec.SetMicSource(EXTERNAL_MIC);
+    REQUIRE(codec.getI2C()->registers[SIGNAL_SELECT_2_REG] == 0b00000101);
+    codec.SetPath(0, 1,1,1);
+    REQUIRE(codec.getI2C()->registers[DIGITAL_FILTER_MODE_REG] == 0b00000111);
+    codec.SetMicAmp(true,true);
+    REQUIRE(codec.getI2C()->registers[POWER_MAN_1_REG] == 0xc3);
+  }
+}
+
+TEST_CASE("Clocks", "[AK4954]")
+{
+  codec.Init();
+  SECTION("Clocks")
+  {
+    codec.SetClocksUp();
+    REQUIRE(codec.getI2C()->registers[POWER_MAN_1_REG] == 0x40);
+    REQUIRE(codec.getI2C()->registers[MODE_CONTROL_1_REG] == 0x12);
+    REQUIRE(codec.getI2C()->registers[MODE_CONTROL_2_REG] == 0x09);
+    REQUIRE(codec.getI2C()->registers[POWER_MAN_2_REG] == 0x04);
+  }
+}
+
+TEST_CASE("Beep", "[AK4954]")
+{
+  SECTION("Init")
+  {
+    codec.Init();
+    REQUIRE(codec.getI2C() != nullptr);
+  }
+
+  SECTION("Beep Empty")
+  {
+    REQUIRE(codec.getI2C()->registers[BEEP_VOLUME_REG] == 0x00);
+    codec.Beep(true);
+    REQUIRE(codec.getI2C()->registers[BEEP_VOLUME_REG] == 0x80);
+    codec.Beep(false);
+    REQUIRE(codec.getI2C()->registers[BEEP_VOLUME_REG] == 0x00);
+  }
+
+  SECTION("Beep With Volume")
+  {
+    codec.SetBeepVolume(0b00010100);
+    REQUIRE(codec.getI2C()->registers[BEEP_VOLUME_REG] == 0b00010100);
+    codec.Beep(true);
+    REQUIRE(codec.getI2C()->registers[BEEP_VOLUME_REG] == 0b10010100);
+    codec.Beep(false);
+    REQUIRE(codec.getI2C()->registers[BEEP_VOLUME_REG] == 0b00010100);
+  }
+
+  SECTION("Loopback")
+  {
+    codec.Loopback();
+  }
+
+}

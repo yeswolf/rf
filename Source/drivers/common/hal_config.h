@@ -13,4 +13,7 @@
 #define DISPLAY_DC_PORT         GPIOB
 #define DISPLAY_DC_PIN          GPIO_PIN_9
 
+#define AK4954_I2C              hi2c1
+#define AK4954_I2C_ADDR         0x24
+
 #endif //MARI_HAL_CONFIG_H
