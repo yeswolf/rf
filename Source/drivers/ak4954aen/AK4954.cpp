@@ -13,8 +13,7 @@
 #include "AK4954.h"
 #include "AK4954reg.h"
 
-AK4954::AK4954()
-= default;
+AK4954::AK4954() = default;
 
 void AK4954::Init()
 {
@@ -112,15 +111,11 @@ void AK4954::Loopback()
   SetMicSource(LINE_IN);
   SetMicPower(true, 2);
   SetMicGain(0b00000110);
-
   SetPath(0, 1, 1, 1);
-
   SetMicAmp(true, true);
-
   SetDacPower(true);
   SetDacGain(0b00100000, 0b00100000);
   SetFilterPower(true);
-
   SetHeadphonesAmp(true, true);
 }
 
