@@ -71,6 +71,9 @@ extern "C" {
 #define FS1_BIT                           1 << 1
 #define FS0_BIT                           1 << 0
 
+#define VOLUME_LEFT_REG                   0x13
+#define VOLUME_RIGHT_REG                  0x14
+
 #define BEEP_FREQUENCY_REG                0x15
 #define BPCNT_BIT                         1 << 7
 

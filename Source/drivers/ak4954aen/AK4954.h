@@ -35,7 +35,7 @@ public:
 
   void SetBeepContinuous(bool continuous);
 
-  void SetBeepAmp(bool on);
+  void SetBeepPower(bool on);
 
   void SetHeadphonesAmp(bool rightOn, bool leftOn);
 
@@ -43,7 +43,7 @@ public:
 
   void SetClocksUp();
 
-  void SetMic(bool on);
+  void SetMicPower(bool on, uint8_t powerPin);
 
   void SetMicGain(uint8_t gain);
 
@@ -52,6 +52,12 @@ public:
   void SetMicAmp(bool rightOn, bool leftOn);
 
   void SetPath(bool pmdrc, bool pfdac, bool adcpf, bool pfsdo);
+
+  void SetDacPower(bool on);
+
+  void SetFilterPower(bool on);
+
+  void SetDacGain(uint8_t leftVolume, uint8_t rightVolume);
 
   void Loopback();
 };

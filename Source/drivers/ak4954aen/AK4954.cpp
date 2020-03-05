@@ -18,14 +18,12 @@ AK4954::AK4954()
 
 void AK4954::Init()
 {
-
   this->i2c = new I2CDriver(&AK4954_I2C, AK4954_I2C_ADDR, false);
 }
 
 
 void AK4954::SetBeepFrequency(uint8_t freq)
 {
-
   uint8_t result = 0;
   this->i2c->Receive(BEEP_FREQUENCY_REG, &result, 1);
   bool on = bitg(result, BPCNT_BIT);//result & BPCNT_BIT;
@@ -35,19 +33,16 @@ void AK4954::SetBeepFrequency(uint8_t freq)
 
 void AK4954::SetBeepOnTime(uint8_t time)
 {
-
   this->i2c->Send(BEEP_ON_TIME_REG, &time, 1);
 }
 
 void AK4954::SetBeepOffTime(uint8_t time)
 {
-
   this->i2c->Send(BEEP_OFF_TIME_REG, &time, 1);
 }
 
 void AK4954::SetBeepRepeatCount(uint8_t times)
 {
-
   this->i2c->Send(BEEP_REPEAT_COUNT_REG, &times, 1);
 }
 
@@ -76,7 +71,7 @@ void AK4954::SetBeepContinuous(bool continuous)
   this->i2c->Send(BEEP_FREQUENCY_REG, &result, 1);
 }
 
-void AK4954::SetBeepAmp(bool on)
+void AK4954::SetBeepPower(bool on)
 {
   uint8_t result = 0;
   this->i2c->Receive(POWER_MAN_1_REG, &result, 1);
@@ -114,12 +109,19 @@ void AK4954::SetClocksUp()
 
 void AK4954::Loopback()
 {
+  SetMicSource(LINE_IN);
+  SetMicPower(true, 2);
+  SetMicGain(0b00000110);
+
+  SetPath(0, 1, 1, 1);
+
+  SetMicAmp(true, true);
+
+  SetDacPower(true);
+  SetDacGain(0b00100000, 0b00100000);
+  SetFilterPower(true);
+
   SetHeadphonesAmp(true, true);
-  SetMic(true);
-  SetMicGain(0b00000011);
-  SetMicSource(EXTERNAL_MIC);
-  SetPath(0, 1,1,1);
-  SetMicAmp(true,true);
 }
 
 I2CDriver *AK4954::getI2C() const
@@ -127,11 +129,12 @@ I2CDriver *AK4954::getI2C() const
   return i2c;
 }
 
-void AK4954::SetMic(bool on)
+void AK4954::SetMicPower(bool on, uint8_t powerPin)
 {
   uint8_t result = 0;
   this->i2c->Receive(SIGNAL_SELECT_1_REG, &result, 1);
   bits(&result, PMMP_BIT, on);
+  bits(&result, MPSEL_BIT, powerPin);
   this->i2c->Send(SIGNAL_SELECT_1_REG, &result, 1);
 }
 
@@ -149,7 +152,8 @@ void AK4954::SetMicSource(uint8_t mask)
 {
   uint8_t result = 0;
   this->i2c->Receive(SIGNAL_SELECT_2_REG, &result, 1);
-  switch(mask){
+  switch (mask)
+  {
     case INTERNAL_MIC:
     {
       bits(&result, INL1_BIT, false);
@@ -165,7 +169,7 @@ void AK4954::SetMicSource(uint8_t mask)
       bits(&result, INR1_BIT, false);
       bits(&result, INR0_BIT, true);
     }
-    break;
+      break;
     case LINE_IN:
     {
       bits(&result, INL1_BIT, true);
@@ -184,7 +188,6 @@ void AK4954::SetMicAmp(bool rightOn, bool leftOn)
   this->i2c->Receive(POWER_MAN_1_REG, &result, 1);
   bits(&result, PMADL_BIT, leftOn);
   bits(&result, PMADR_BIT, rightOn);
-  bits(&result, PMPFIL_BIT, true);
   this->i2c->Send(POWER_MAN_1_REG, &result, 1);
 }
 
@@ -197,4 +200,26 @@ void AK4954::SetPath(bool pmdrc, bool pfdac, bool adcpf, bool pfsdo)
   bits(&result, ADCPF_BIT, adcpf);
   bits(&result, PFSDO_BIT, pfsdo);
   this->i2c->Send(DIGITAL_FILTER_MODE_REG, &result, 1);
+}
+
+void AK4954::SetDacPower(bool on)
+{
+  uint8_t result = 0;
+  this->i2c->Receive(POWER_MAN_1_REG, &result, 1);
+  bits(&result, PMDAC_BIT, on);
+  this->i2c->Send(POWER_MAN_1_REG, &result, 1);
+}
+
+void AK4954::SetFilterPower(bool on)
+{
+  uint8_t result = 0;
+  this->i2c->Receive(POWER_MAN_1_REG, &result, 1);
+  bits(&result, PMPFIL_BIT, on);
+  this->i2c->Send(POWER_MAN_1_REG, &result, 1);
+}
+
+void AK4954::SetDacGain(uint8_t leftVolume, uint8_t rightVolume)
+{
+  this->i2c->Send(VOLUME_LEFT_REG, &leftVolume, 1);
+  this->i2c->Send(VOLUME_RIGHT_REG, &rightVolume, 1);
 }

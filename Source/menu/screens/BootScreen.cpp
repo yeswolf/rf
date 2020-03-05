@@ -47,32 +47,6 @@ void BootScreen::render()
   codec.SetClocksUp();
   codec.Loopback();
 
-//beep
-//  codec.Beep(false);
-//  codec.SetBeepContinuous(false);
-//  codec.SetBeepFrequency(0x10);
-//  codec.SetBeepOnTime(0b11111111);
-//  codec.SetBeepOffTime(0b11111111);
-//  codec.SetBeepRepeatCount(0b00000011);
-//  codec.SetBeepVolume(0b00010101);
-//
-//  codec.SetBeepAmp(true);
-//  codec.SetHeadphonesAmp(true, true);
-//
-//
-//  codec.Beep(true);
-//  codec.SetBeepVolume(0b00010100);
-//  codec.SetBeepFrequency(0);
-//  codec.SetBeepFrequency(1);
-//  codec.SetBeepFrequency(2);
-//  codec.SetBeepFrequency(3);
-//  codec.SetBeepFrequency(4);
-//  codec.SetBeepContinuous(false);
-//
-//  codec.Beep(false);
-//  codec.SetBeepAmp(false);
-//  codec.SetHeadphonesAmp(false, false);
-
   getGraphics()->println("Fihished");
   Screen::render();
 }
