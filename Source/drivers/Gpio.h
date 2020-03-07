@@ -17,9 +17,9 @@ private:
 public:
   Gpio(GPIO_TypeDef *port, uint16_t pin);
 
-  void high();
+  void High();
 
-  void low();
+  void Low();
 };
 #ifdef __cplusplus
 }

@@ -160,13 +160,12 @@ void A7190::WriteRegPage(uint8_t addr, uint8_t wbyte, uint8_t page)
 ************************************************************************/
 void A7190::WriteReg(uint8_t addr, uint8_t dataByte)
 {
-
-  cs->low();
+  cs->Low();
   addr |= 0x00; //bit cmd=0,r/w=0
   ByteSend(addr);
   //send data byte
   ByteSend(dataByte);
-  cs->high();
+  cs->High();
 }
 
 /************************************************************************
@@ -176,12 +175,12 @@ uint8_t A7190::ReadReg(uint8_t addr)
 {
 
   uint8_t tmp;
-  cs->low();
+  cs->Low();
   addr |= 0x40; //bit cmd=0,r/w=1
   ByteSend(addr);
   //read data
   tmp = ByteSend(0xff);//0xff is dummy data
-  cs->high();
+  cs->High();
   return tmp;
 }
 
@@ -190,9 +189,9 @@ uint8_t A7190::ReadReg(uint8_t addr)
 *********************************************************************/
 void A7190::StrobeCmd(uint8_t src)
 {
-  cs->low();
+  cs->Low();
   ByteSend(src);
-  cs->high();
+  cs->High();
 }
 
 /************************************************************************
@@ -215,11 +214,11 @@ void A7190::WriteID(void)
   uint8_t i;
   uint8_t addr;
   addr = IDCODE_REG; //send address 0x06, bit cmd=0, r/w=0
-  cs->low();
+  cs->Low();
   ByteSend(addr);
   for (i = 0; i < 8; i++)
     ByteSend(ID_Tab[i]);
-  cs->high();
+  cs->High();
 }
 
 void A7190::ReadID(uint8_t *ID)
@@ -228,11 +227,11 @@ void A7190::ReadID(uint8_t *ID)
   uint8_t i;
   uint8_t addr;
   addr = IDCODE_REG|0x40;
-  cs->low();
+  cs->Low();
   ByteSend(addr);
   for (i = 0; i < 8; i++)
     *(ID++) = ByteSend(0xff);
-  cs->high();
+  cs->High();
 }
 
 uint8_t A7190::ReadRSSI(void)
@@ -241,11 +240,11 @@ uint8_t A7190::ReadRSSI(void)
   uint8_t i;
   uint8_t addr;
   addr = RSSI_REG|0x40;
-  cs->low();
+  cs->Low();
   ByteSend(addr);
   for (i = 0; i < 1; i++)
     i = ByteSend(0xff);
-  cs->high();
+  cs->High();
   return i;
 }
 
@@ -367,11 +366,11 @@ void A7190::KeyData(void)
   uint8_t i;
   uint8_t addr;
   addr = KEYDATA_REG; //send address 0x06, bit cmd=0, r/w=0
-  cs->low();
+  cs->Low();
   ByteSend(addr);
   for (i = 0; i < 16; i++)
     ByteSend(KeyData_Tab[i]);
-  cs->high();
+  cs->High();
 }
 
 /*********************************************************************
@@ -383,11 +382,11 @@ void A7190::FCB(void)
   uint8_t i;
   uint8_t addr;
   addr = FCB_REG; //send address 0x06, bit cmd=0, r/w=0
-  cs->low();
+  cs->Low();
   ByteSend(addr);
   for (i = 0; i < 20; i++)
     ByteSend(FCB_Tab[i]);
-  cs->high();
+  cs->High();
 }
 
 /*********************************************************************
@@ -418,11 +417,10 @@ void A7190::Init(void)
 //**********************************************************************
 void A7190::WriteFIFO(uint8_t *txbuf, uint16_t length)
 {
-
-  cs->low();
+  cs->Low();
   ByteSend(FIFO_REG);
   spi->Send(txbuf, length);
-  cs->high();
+  cs->High();
 }
 
 void A7190::SetFifoLen(uint16_t length)
@@ -434,12 +432,11 @@ void A7190::SetFifoLen(uint16_t length)
 
 void A7190::SetFifoLen(uint8_t length_low, uint8_t length_high)
 {
-
-  cs->low();
+  cs->Low();
   ByteSend(FIFO1_REG);
   ByteSend(length_low);    //low byte
   ByteSend(length_high);    //high byte
-  cs->high();
+  cs->High();
 }
 
 void A7190::WriteTestFIFO(uint8_t *buffer)
@@ -483,10 +480,10 @@ void A7190::ReadFIFO(uint8_t *bf, uint16_t length)
 {
 
   uint16_t i;
-  cs->low();
+  cs->Low();
   ByteSend(FIFO_REG|0x40);
   spi->Receive(bf, length);
-  cs->high();
+  cs->High();
 }
 
 

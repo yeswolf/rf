@@ -7,12 +7,12 @@
 Gpio::Gpio(GPIO_TypeDef *port, uint16_t pin) : port(port), pin(pin)
 {}
 
-void Gpio::high()
+void Gpio::High()
 {
   HAL_GPIO_WritePin(this->port, this->pin, GPIO_PIN_SET);
 }
 
-void Gpio::low()
+void Gpio::Low()
 {
   HAL_GPIO_WritePin(this->port, this->pin, GPIO_PIN_RESET);
 }
