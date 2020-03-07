@@ -2,7 +2,7 @@
 // Created by jetbrains on 2019-06-13.
 //
 
-#include "ISignal.h"
+#include "Signal.h"
 
 void Signal::Wait()
 {

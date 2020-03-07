@@ -5,7 +5,7 @@
 #ifndef DIGIRADIO_SPIDRIVER_H
 #define DIGIRADIO_SPIDRIVER_H
 
-#include "drivers/common/ISignal.h"
+#include "drivers/common/Signal.h"
 #include "stm32f1xx_hal.h"
 
 #ifdef __cplusplus

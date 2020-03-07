@@ -5,7 +5,7 @@
 #ifndef MARI_I2CDRIVER_H
 #define MARI_I2CDRIVER_H
 
-#include "drivers/common/ISignal.h"
+#include "drivers/common/Signal.h"
 #include "stm32f1xx_hal.h"
 
 #ifdef __cplusplus
