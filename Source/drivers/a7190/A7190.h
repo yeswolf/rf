@@ -23,7 +23,6 @@ public:
 
   void InitPeripherals(SPI_HandleTypeDef *hspi, GPIO_TypeDef *ssPort, uint16_t ssPin);
 
-
   bool SelfCheck();
 
   void WriteRegPage(uint8_t, uint8_t, uint8_t);
@@ -61,7 +60,6 @@ public:
   void SetFifoLen(uint16_t length);
 
   void SetFrequency(uint8_t channel);
-
 
   void ErrState(void);
 
