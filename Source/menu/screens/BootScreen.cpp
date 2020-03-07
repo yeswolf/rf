@@ -43,10 +43,10 @@ void BootScreen::render()
     }
   }
 
-  AK4954 codec;
-  codec.Init();
-  codec.SetClocksUp();
-  codec.Loopback();
+//  AK4954 codec;
+//  codec.Init();
+//  codec.SetClocksUp();
+//  codec.Loopback();
 
   I2CDriver test (&MAIN_I2C, FLASH_ADDR, false);
 //  test.Send(0x00, (uint8_t *) "abcdff", 6);

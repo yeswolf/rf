@@ -16,6 +16,7 @@
 #include <menu/sources/EncoderInputSource.h>
 #include <menu/sources/SerialEncoderInputSource.h>
 #include <menu/sources/SerialKeyboardInputSource.h>
+#include <drivers/ak4954aen/AK4954.h>
 #include "Logger.h"
 
 #ifdef __cplusplus
@@ -32,7 +33,7 @@ A7190 rf;
 Logger log(&huart2);
 SerialEncoderInputSource serialEncoder;
 SerialKeyboardInputSource serialKbd;
-
+AK4954 codec;
 
 #define BUFFER_LENGTH 125
 #define PACKET_LENGTH 125
@@ -77,12 +78,12 @@ DeviceType mode;
 
 void HAL_I2C_MemTxCpltCallback(I2C_HandleTypeDef *hi2c)
 {
-  // display.Finish();
+  codec.getI2C()->Finish();
 }
 
 void HAL_I2C_MemRxCpltCallback(I2C_HandleTypeDef *hi2c)
 {
-  // display.Finish();
+  codec.getI2C()->Finish();
 }
 
 
@@ -291,6 +292,13 @@ void TransmitReceiveTask(void *pvParameters)
   rf.StrobeCmd(CMD_STBY);
   rf.SetCH(channel);
   rf.SetFifoLen(500);
+
+  codec.Init();
+  codec.SetClocksUp();
+  codec.Loopback();
+
+
+
   if (mode == TRANSMITTER)
   {
     HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) audioBuffer, DOUBLE_BUFFER_LENGTH);
