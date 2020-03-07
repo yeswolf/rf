@@ -243,7 +243,7 @@ void Adafruit_SSD1306::ssd1306_command(uint8_t command)
 
   this->cs->Low(); // select OLED
   this->dc->Low(); // command
-  this->spiDriver->Send(&command, 1);
+  this->spiDriver->Strobe(&command, 1);
 
   // HAL_SPI_Transmit(&SSD1306_SPI_PORT, (uint8_t *) &command, 1, HAL_MAX_DELAY);
   this->cs->High(); // un-select OLED
@@ -259,7 +259,7 @@ void Adafruit_SSD1306::display(void)
   ssd1306_command(0x10);
   this->cs->Low(); // select OLED
   this->dc->High(); // data
-  this->spiDriver->Send(buffer, SSD1306_LCDWIDTH * 8);
+  this->spiDriver->Strobe(buffer, SSD1306_LCDWIDTH * 8);
   this->cs->High(); // un-select OLED
 }
 

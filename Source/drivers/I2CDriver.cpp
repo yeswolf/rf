@@ -31,16 +31,6 @@ HAL_StatusTypeDef I2CDriver::ReceiveDma(uint8_t addr, uint8_t *data, uint16_t si
   return HAL_I2C_Mem_Read_DMA(this->hi2c, this->address, addr, I2C_MEMADD_SIZE_8BIT, data, size);
 }
 
-HAL_StatusTypeDef I2CDriver::SendReceive(uint8_t addr, uint8_t *txdata, uint8_t *rxdata, uint16_t size)
-{
-  HAL_StatusTypeDef result = Send(addr, txdata, size);
-  result = Receive(addr, rxdata, size);
-  return result;
-}
+HAL_StatusTypeDef I2CDriver::SendReceive(uint8_t addr, uint8_t *txdata, uint8_t *rxdata, uint16_t size){}
 
-HAL_StatusTypeDef I2CDriver::SendReceiveDma(uint8_t addr, uint8_t *txdata, uint8_t *rxdata, uint16_t size)
-{
-  HAL_StatusTypeDef result = SendDma(addr, txdata, size);
-  result = ReceiveDma(addr, rxdata, size);
-  return result;
-}
+HAL_StatusTypeDef I2CDriver::SendReceiveDma(uint8_t addr, uint8_t *txdata, uint8_t *rxdata, uint16_t size){}

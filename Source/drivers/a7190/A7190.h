@@ -34,8 +34,6 @@ public:
 
   void StrobeCmd(uint8_t src);
 
-  uint8_t ByteSend(uint8_t src);
-
   void Reset(void);
 
   void WriteID(void);
@@ -56,8 +54,6 @@ public:
 
   void WriteFIFO(uint8_t *txbuf, uint16_t length);
 
-  void WriteTestFIFO(uint8_t *buffer);
-
   void ReadFIFO(uint8_t *buf, uint16_t length);
 
   void SetFifoLen(uint8_t length_low, uint8_t length_high);
@@ -66,7 +62,6 @@ public:
 
   void SetFrequency(uint8_t channel);
 
-  uint32_t ReadTestFIFO(uint8_t *bf);
 
   void ErrState(void);
 

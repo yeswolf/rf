@@ -32,13 +32,13 @@ protected:
 
 public:
 
-  HAL_StatusTypeDef Write(uint8_t addr, uint8_t *data, uint16_t size);
+  virtual HAL_StatusTypeDef Write(uint8_t addr, uint8_t *data, uint16_t size);
 
-  HAL_StatusTypeDef Read(uint8_t addr, uint8_t *data, uint16_t size);
+  virtual HAL_StatusTypeDef Read(uint8_t addr, uint8_t *data, uint16_t size);
 
-  HAL_StatusTypeDef WriteRead(uint8_t addr, uint8_t *txdata, uint8_t *rxdata, uint16_t size);
+  virtual HAL_StatusTypeDef WriteRead(uint8_t addr, uint8_t *txdata, uint8_t *rxdata, uint16_t size);
 
-  HAL_StatusTypeDef Strobe(uint8_t *data, uint16_t size);
+  virtual HAL_StatusTypeDef Strobe(uint8_t *data, uint16_t size);
 };
 #ifdef __cplusplus
 }

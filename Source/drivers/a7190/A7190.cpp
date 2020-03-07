@@ -12,12 +12,12 @@
 #include <spi.h>
 #include <drivers/a7190/A7190.h>
 
-const uint8_t KeyData_Tab[16] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+ uint8_t KeyData_Tab[16] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                                  0x00,
                                  0x00}; //keyData code
-const uint8_t FCB_Tab[20] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+ uint8_t FCB_Tab[20] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                              0x00, 0x00, 0x00, 0x00, 0x00}; //FCB code
-const uint8_t PageTab[11] = {0x00, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80, 0x90, 0xA0};//page select
+ uint8_t PageTab[11] = {0x00, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80, 0x90, 0xA0};//page select
 
 //-----------------------------------------------------------------------------
 // 64 bytes PN9 pseudo random code
@@ -25,7 +25,7 @@ const uint8_t PageTab[11] = {0x00, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x8
 //-----------------------------------------------------------------------------
 // RF ID code
 //TODO: move to project-wide constants
-const uint8_t ID_Tab[8] = {0x34, 0x75, 0xC5, 0x2A, 0xC7, 0x33, 0x45, 0xF0}; //ID code
+uint8_t ID_Tab[8] = {0x34, 0x75, 0xC5, 0x2A, 0xC7, 0x33, 0x45, 0xF0}; //ID code
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 //                                   NOTE                                    !!
 // !!         THIS CONFIG TABLE ONLY USE ON RF CRYSTAL = 16MHz               !!
@@ -162,9 +162,7 @@ void A7190::WriteReg(uint8_t addr, uint8_t dataByte)
 {
   cs->Low();
   addr |= 0x00; //bit cmd=0,r/w=0
-  ByteSend(addr);
-  //send data byte
-  ByteSend(dataByte);
+  spi->Write(addr, &dataByte, 1);
   cs->High();
 }
 
@@ -174,14 +172,12 @@ void A7190::WriteReg(uint8_t addr, uint8_t dataByte)
 uint8_t A7190::ReadReg(uint8_t addr)
 {
 
-  uint8_t tmp;
+  uint8_t result;
   cs->Low();
   addr |= 0x40; //bit cmd=0,r/w=1
-  ByteSend(addr);
-  //read data
-  tmp = ByteSend(0xff);//0xff is dummy data
+  spi->Read(addr, &result, 1);
   cs->High();
-  return tmp;
+  return result;
 }
 
 /*********************************************************************
@@ -190,19 +186,8 @@ uint8_t A7190::ReadReg(uint8_t addr)
 void A7190::StrobeCmd(uint8_t src)
 {
   cs->Low();
-  ByteSend(src);
+  spi->Strobe(&src, 1);
   cs->High();
-}
-
-/************************************************************************
-**  ByteSend
-************************************************************************/
-uint8_t A7190::ByteSend(uint8_t src)
-{
-
-  uint8_t res = 0;
-  spi->SendReceive(&src, &res, 1);
-  return res;
 }
 
 /************************************************************************
@@ -210,42 +195,21 @@ uint8_t A7190::ByteSend(uint8_t src)
 ************************************************************************/
 void A7190::WriteID(void)
 {
-
-  uint8_t i;
-  uint8_t addr;
-  addr = IDCODE_REG; //send address 0x06, bit cmd=0, r/w=0
   cs->Low();
-  ByteSend(addr);
-  for (i = 0; i < 8; i++)
-    ByteSend(ID_Tab[i]);
+  spi->Write(IDCODE_REG, ID_Tab, 8);
   cs->High();
 }
 
 void A7190::ReadID(uint8_t *ID)
 {
-
-  uint8_t i;
-  uint8_t addr;
-  addr = IDCODE_REG|0x40;
   cs->Low();
-  ByteSend(addr);
-  for (i = 0; i < 8; i++)
-    *(ID++) = ByteSend(0xff);
+  spi->Read(IDCODE_REG | 0x40, ID, 8);
   cs->High();
 }
 
 uint8_t A7190::ReadRSSI(void)
 {
-
-  uint8_t i;
-  uint8_t addr;
-  addr = RSSI_REG|0x40;
-  cs->Low();
-  ByteSend(addr);
-  for (i = 0; i < 1; i++)
-    i = ByteSend(0xff);
-  cs->High();
-  return i;
+  return ReadReg(RSSI_REG);
 }
 
 /************************************************************************
@@ -253,7 +217,6 @@ uint8_t A7190::ReadRSSI(void)
 ************************************************************************/
 void A7190::Reset(void)
 {
-
   WriteReg(MODE_REG, 0x00); //reset RF chip
 }
 
@@ -362,14 +325,9 @@ void A7190::Config(void)
 *********************************************************************/
 void A7190::KeyData(void)
 {
-
-  uint8_t i;
-  uint8_t addr;
-  addr = KEYDATA_REG; //send address 0x06, bit cmd=0, r/w=0
+  //send address 0x06, bit cmd=0, r/w=0
   cs->Low();
-  ByteSend(addr);
-  for (i = 0; i < 16; i++)
-    ByteSend(KeyData_Tab[i]);
+  spi->Write(KEYDATA_REG, KeyData_Tab, 16);
   cs->High();
 }
 
@@ -378,14 +336,9 @@ void A7190::KeyData(void)
 *********************************************************************/
 void A7190::FCB(void)
 {
-
-  uint8_t i;
-  uint8_t addr;
-  addr = FCB_REG; //send address 0x06, bit cmd=0, r/w=0
+  //send address 0x06, bit cmd=0, r/w=0
   cs->Low();
-  ByteSend(addr);
-  for (i = 0; i < 20; i++)
-    ByteSend(FCB_Tab[i]);
+  spi->Write(FCB_REG, FCB_Tab, 20);
   cs->High();
 }
 
@@ -394,7 +347,6 @@ void A7190::FCB(void)
 *********************************************************************/
 void A7190::SetCH(uint8_t ch)
 {
-
   WriteReg(PLL1_REG, ch); //RF freq = RFbase + (CH_Step * ch)
 }
 
@@ -418,14 +370,12 @@ void A7190::Init(void)
 void A7190::WriteFIFO(uint8_t *txbuf, uint16_t length)
 {
   cs->Low();
-  ByteSend(FIFO_REG);
-  spi->Send(txbuf, length);
+  spi->Write(FIFO_REG, txbuf, length);
   cs->High();
 }
 
 void A7190::SetFifoLen(uint16_t length)
 {
-
   uint16_t realWidth = length - 1;
   SetFifoLen(realWidth&0xFF, realWidth >> 8);
 }
@@ -433,63 +383,21 @@ void A7190::SetFifoLen(uint16_t length)
 void A7190::SetFifoLen(uint8_t length_low, uint8_t length_high)
 {
   cs->Low();
-  ByteSend(FIFO1_REG);
-  ByteSend(length_low);    //low byte
-  ByteSend(length_high);    //high byte
+  uint8_t bytes[2] = {length_low, length_high};
+  spi->Write(FIFO1_REG, bytes, 2);
   cs->High();
 }
 
-void A7190::WriteTestFIFO(uint8_t *buffer)
-{
-
-  ByteSend(FIFO_REG);
-  uint32_t *realBuffer = (uint32_t *) buffer;
-  for (uint32_t i = 0; i < 128; i++)
-  {
-    realBuffer[i] = i + 128 * packets;
-  }
-  WriteFIFO(reinterpret_cast<uint8_t *>(buffer), 512);
-  packets++;
-}
-
-uint32_t A7190::ReadTestFIFO(uint8_t *buffer)
-{
-
-  uint32_t errCnt = 0;
-  ReadFIFO((uint8_t *) (buffer), 512);
-  uint32_t packetsPrev = packets;
-  uint32_t *realBuffer = (uint32_t *) buffer;
-  packets = realBuffer[0] / 128;
-  if (packets - packetsPrev > 1)
-  {
-    errCnt = packets - packetsPrev;
-    packetsPrev = packets;
-  }
-  for (uint32_t i = 0; i < 128; i++)
-  {
-    if (realBuffer[i] != i + packets * 128)
-    {
-      // errCnt++;
-    }
-  }
-  return errCnt;
-}
-
-
 void A7190::ReadFIFO(uint8_t *bf, uint16_t length)
 {
-
-  uint16_t i;
   cs->Low();
-  ByteSend(FIFO_REG|0x40);
-  spi->Receive(bf, length);
+  spi->Read(FIFO_REG | 0x40, bf, length);
   cs->High();
 }
 
 
 void A7190::SetFrequency(uint8_t channel)
 {
-
   WriteReg(PLL1_REG, channel);
 }
 
@@ -510,7 +418,6 @@ void A7190::InitPeripherals(SPI_HandleTypeDef *phspi, GPIO_TypeDef *pssPort, uin
 
 bool A7190::SelfCheck()
 {
-
   uint8_t id[8] = {0};
   ReadID(id);
   for (int i = 0; i < 8; i++)
@@ -525,7 +432,6 @@ bool A7190::SelfCheck()
 
 SPIDriver *A7190::getSpi() const
 {
-
   return spi;
 }
 
