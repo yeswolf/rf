@@ -17,7 +17,7 @@ AK4954::AK4954() = default;
 
 void AK4954::Init()
 {
-  this->i2c = new I2CDriver(&AK4954_I2C, AK4954_I2C_ADDR, false);
+  this->i2c = new I2CDriver(&MAIN_I2C, AK4954_I2C_ADDR, false);
 }
 
 
