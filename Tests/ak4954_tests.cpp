@@ -2,7 +2,6 @@
 #include <BitUtils.h>
 #include <AK4954.h>
 #include <AK4954reg.h>
-
 AK4954 codec;
 
 TEST_CASE("Utils")

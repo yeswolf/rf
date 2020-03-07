@@ -1,0 +1,88 @@
+//
+// Created by jetbrains on 2019-06-13.
+//
+
+#include "drivers/SPIDriver.h"
+#include <iostream>
+#include <iomanip>
+
+using namespace std;
+
+SPIDriver::SPIDriver(SPI_HandleTypeDef *hspi, bool dma)
+{
+  this->hspi = hspi;
+  setDma(false);
+}
+
+HAL_StatusTypeDef SPIDriver::Send(uint8_t addr, uint8_t *data, uint16_t size)
+{
+  registers[addr] = data[0];
+  return HAL_OK;
+}
+
+HAL_StatusTypeDef SPIDriver::SendDma(uint8_t addr, uint8_t *data, uint16_t size)
+{
+  return Send(addr, data, size);
+}
+
+HAL_StatusTypeDef SPIDriver::Receive(uint8_t addr, uint8_t *data, uint16_t size)
+{
+  data[0] = registers[addr];
+  return HAL_OK;
+}
+
+HAL_StatusTypeDef SPIDriver::ReceiveDma(uint8_t addr, uint8_t *data, uint16_t size)
+{
+  return Receive(addr, data, size);
+}
+
+HAL_StatusTypeDef SPIDriver::SendReceive(uint8_t addr, uint8_t *txdata, uint8_t *rxdata, uint16_t size)
+{
+  Send(addr, txdata, size);
+  return Receive(addr, rxdata, size);
+}
+
+HAL_StatusTypeDef SPIDriver::SendReceiveDma(uint8_t addr, uint8_t *txdata, uint8_t *rxdata, uint16_t size)
+{
+  return SendReceive(addr, txdata, txdata, size);
+}
+
+HAL_StatusTypeDef SPIDriver::Write(uint8_t addr, uint8_t *data, uint16_t size)
+{
+  Driver::Write(0, &addr, 1);
+  std::cout << "sending 0x"
+            << setfill('0') << setw(2) << right << hex
+            << ((int) data[0]) << " (0b"
+            << std::bitset<8>(data[0])
+            << ") to 0x"
+            << setfill('0') << setw(2) << right << hex
+            << (int) addr
+            << std::endl;
+  return Driver::Write(0, data, size);
+}
+
+HAL_StatusTypeDef SPIDriver::Read(uint8_t addr, uint8_t *data, uint16_t size)
+{
+  Driver::Write(0, &addr, 1);
+  std::cout << "receiving 0x"
+            << setfill('0') << setw(2) << right << hex
+            << ((int) data[0]) << " (0b"
+            << std::bitset<8>(data[0])
+            << ") from 0x"
+            << setfill('0') << setw(2) << right << hex
+            << (int) addr
+            << std::endl;
+  uint8_t *dummy = new uint8_t[size];
+  return Driver::WriteRead(0, dummy, data, size);
+}
+
+HAL_StatusTypeDef SPIDriver::WriteRead(uint8_t addr, uint8_t *txdata, uint8_t *rxdata, uint16_t size)
+{
+  Write(addr, txdata, size);
+  return Read(addr, rxdata, size);
+}
+
+HAL_StatusTypeDef SPIDriver::Strobe(uint8_t *data, uint16_t size)
+{
+  return Driver::Strobe(data, size);
+}

@@ -7,4 +7,5 @@
 
 I2C_HandleTypeDef hi2c1;
 SPI_HandleTypeDef hspi3;
+SPI_HandleTypeDef hspi1;
 

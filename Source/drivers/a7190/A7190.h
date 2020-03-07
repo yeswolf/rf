@@ -1,16 +1,20 @@
 #ifndef _A7190_H_
 #define _A7190_H_
-
+#ifdef TESTS
+  #include <fake_config.h>
+  #include <ISignal.h>
+#else
 #include <drivers/common/ISignal.h>
+#include "stm32f1xx_hal.h"
+#endif
+
 #include <drivers/SPIDriver.h>
 #include <drivers/Gpio.h>
-#include "stm32f1xx_hal.h"
 #include "A7190reg.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-
 class A7190 : public ISignal {
 private:
   Gpio *cs;

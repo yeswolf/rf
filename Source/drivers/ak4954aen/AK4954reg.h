@@ -8,8 +8,6 @@
 extern "C" {
 #endif
 
-
-
 #define POWER_MAN_1_REG                   0x00
 
 #define PMPFIL_BIT                        1 << 7
@@ -37,8 +35,6 @@ extern "C" {
 #define MGAIN1_BIT                        1 << 1
 #define MGAIN0_BIT                        1 << 0
 
-
-
 #define SIGNAL_SELECT_2_REG               0x03
 #define SLG1_BIT                          1 << 7
 #define SLG0_BIT                          1 << 6
@@ -46,10 +42,10 @@ extern "C" {
 #define INL0_BIT                          1 << 2
 #define INR1_BIT                          1 << 1
 #define INR0_BIT                          1 << 0
+
 #define INTERNAL_MIC                      1
 #define EXTERNAL_MIC                      2
 #define LINE_IN                           3
-
 
 #define MODE_CONTROL_1_REG                0x05
 
@@ -60,8 +56,6 @@ extern "C" {
 #define DIF2_BIT                          1 << 2
 #define DIF1_BIT                          1 << 1
 #define DIF0_BIT                          1 << 0
-
-
 
 #define MODE_CONTROL_2_REG                0x06
 #define CM1_BIT                           1 << 7
@@ -76,7 +70,6 @@ extern "C" {
 
 #define BEEP_FREQUENCY_REG                0x15
 #define BPCNT_BIT                         1 << 7
-
 
 #define BEEP_ON_TIME_REG                  0x16
 #define BEEP_OFF_TIME_REG                 0x17

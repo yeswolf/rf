@@ -12,13 +12,11 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-class SPIDriver : public Driver
-{
+class SPIDriver : public Driver {
 private:
-    SPI_HandleTypeDef *hspi;
+  SPI_HandleTypeDef *hspi;
 public:
-    SPIDriver(SPI_HandleTypeDef *hspi, bool dma);
+  SPIDriver(SPI_HandleTypeDef *hspi, bool dma);
 
   HAL_StatusTypeDef Write(uint8_t addr, uint8_t *data, uint16_t size) override;
 
@@ -43,9 +41,7 @@ protected:
 
 
 };
-
 #ifdef __cplusplus
 }
 #endif
-
 #endif //DIGIRADIO_SPIDRIVER_H

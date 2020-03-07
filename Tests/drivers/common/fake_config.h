@@ -41,6 +41,18 @@ typedef struct __SPI_HandleTypeDef
   void (* MspDeInitCallback)(struct __SPI_HandleTypeDef *hspi);          /*!< SPI Msp DeInit callback            */
 } SPI_HandleTypeDef;
 
+#define     __IO    volatile             /*!< Defines 'read / write' permissions */
+
+typedef struct
+{
+  __IO uint32_t CRL;
+  __IO uint32_t CRH;
+  __IO uint32_t IDR;
+  __IO uint32_t ODR;
+  __IO uint32_t BSRR;
+  __IO uint32_t BRR;
+  __IO uint32_t LCKR;
+} GPIO_TypeDef;
 
 
 typedef enum
@@ -53,5 +65,10 @@ typedef enum
 
 extern I2C_HandleTypeDef hi2c1;
 extern SPI_HandleTypeDef hspi3;
+extern SPI_HandleTypeDef hspi1;
+#define SPI1_SS_Pin 0
+#define SPI1_SS_GPIO_Port 0
+
+
 #include <hal_config.h>
 #endif //MARI_FAKE_CONFIG_H

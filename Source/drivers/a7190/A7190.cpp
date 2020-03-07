@@ -9,8 +9,8 @@
 **  Copyright (C) 2011 AMICCOM Corp.                                **
 **                                                                  **
 *********************************************************************/
-#include <spi.h>
-#include <drivers/a7190/A7190.h>
+
+#include "A7190.h"
 
  uint8_t KeyData_Tab[16] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                                  0x00,
