@@ -118,7 +118,7 @@ All text above, and the splash screen must be included in any redistribution
 #define SSD1306_VERTICAL_AND_RIGHT_HORIZONTAL_SCROLL 0x29
 #define SSD1306_VERTICAL_AND_LEFT_HORIZONTAL_SCROLL 0x2A
 
-class Adafruit_SSD1306 : public Adafruit_GFX, public Signal {
+class Adafruit_SSD1306 : public Adafruit_GFX, public ISignal {
 private:
     Gpio* cs;
     Gpio* dc;

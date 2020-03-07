@@ -5,14 +5,14 @@
 #ifndef DIGIRADIO_SPIDRIVER_H
 #define DIGIRADIO_SPIDRIVER_H
 
-#include "drivers/common/Signal.h"
+#include "drivers/common/ISignal.h"
 #include "stm32f1xx_hal.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-class SPIDriver : public Signal
+class SPIDriver : public ISignal
 {
 private:
     SPI_HandleTypeDef *hspi;

@@ -4,18 +4,19 @@
 
 #ifndef MARI_DRIVER_H
 #define MARI_DRIVER_H
+#include "ISignal.h"
+
 #ifdef TESTS
   #include <fake_config.h>
 #else
 #include "stm32f1xx_hal.h"
 #endif
 
-#include "Signal.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-class Driver : public Signal {
+class Driver : public ISignal {
 protected:
   virtual HAL_StatusTypeDef Send(uint8_t addr, uint8_t *data, uint16_t size);
 

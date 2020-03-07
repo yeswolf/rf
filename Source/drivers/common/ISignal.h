@@ -10,7 +10,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-class Signal {
+class ISignal {
 private:
   bool dma;
   bool finished;

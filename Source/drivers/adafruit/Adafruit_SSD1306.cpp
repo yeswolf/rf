@@ -643,6 +643,6 @@ void Adafruit_SSD1306::setSpi(SPI_HandleTypeDef *spiHandleTypeDef)
 void Adafruit_SSD1306::Finish()
 {
   this->spiDriver->Finish();
-  return Signal::Finish();
+  return ISignal::Finish();
 }
 

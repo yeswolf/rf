@@ -1,7 +1,7 @@
 #ifndef _A7190_H_
 #define _A7190_H_
 
-#include <drivers/common/Signal.h>
+#include <drivers/common/ISignal.h>
 #include <drivers/SPIDriver.h>
 #include <drivers/Gpio.h>
 #include "stm32f1xx_hal.h"
@@ -11,7 +11,7 @@
 extern "C" {
 #endif
 
-class A7190 : public Signal {
+class A7190 : public ISignal {
 private:
   Gpio *cs;
   uint32_t packets;
