@@ -24,86 +24,86 @@ void AK4954::Init()
 void AK4954::SetBeepFrequency(uint8_t freq)
 {
   uint8_t result = 0;
-  this->i2c->Receive(BEEP_FREQUENCY_REG, &result, 1);
+  this->i2c->Read(BEEP_FREQUENCY_REG, &result, 1);
   bool on = bitg(result, BPCNT_BIT);//result & BPCNT_BIT;
   bits(&freq, BPCNT_BIT, on);
-  this->i2c->Send(BEEP_FREQUENCY_REG, &freq, 1);
+  this->i2c->Write(BEEP_FREQUENCY_REG, &freq, 1);
 }
 
 void AK4954::SetBeepOnTime(uint8_t time)
 {
-  this->i2c->Send(BEEP_ON_TIME_REG, &time, 1);
+  this->i2c->Write(BEEP_ON_TIME_REG, &time, 1);
 }
 
 void AK4954::SetBeepOffTime(uint8_t time)
 {
-  this->i2c->Send(BEEP_OFF_TIME_REG, &time, 1);
+  this->i2c->Write(BEEP_OFF_TIME_REG, &time, 1);
 }
 
 void AK4954::SetBeepRepeatCount(uint8_t times)
 {
-  this->i2c->Send(BEEP_REPEAT_COUNT_REG, &times, 1);
+  this->i2c->Write(BEEP_REPEAT_COUNT_REG, &times, 1);
 }
 
 void AK4954::SetBeepVolume(uint8_t volume)
 {
   uint8_t result = 0;
-  this->i2c->Receive(BEEP_VOLUME_REG, &result, 1);
+  this->i2c->Read(BEEP_VOLUME_REG, &result, 1);
   bool on = bitg(result, BPOUT_BIT);
   bits(&volume, BPOUT_BIT, on);
-  this->i2c->Send(BEEP_VOLUME_REG, &volume, 1);
+  this->i2c->Write(BEEP_VOLUME_REG, &volume, 1);
 }
 
 void AK4954::Beep(bool on)
 {
   uint8_t result = 0;
-  this->i2c->Receive(BEEP_VOLUME_REG, &result, 1);
+  this->i2c->Read(BEEP_VOLUME_REG, &result, 1);
   bits(&result, BPOUT_BIT, on);
-  this->i2c->Send(BEEP_VOLUME_REG, &result, 1);
+  this->i2c->Write(BEEP_VOLUME_REG, &result, 1);
 }
 
 void AK4954::SetBeepContinuous(bool continuous)
 {
   uint8_t result = 0;
-  this->i2c->Receive(BEEP_FREQUENCY_REG, &result, 1);
+  this->i2c->Read(BEEP_FREQUENCY_REG, &result, 1);
   bits(&result, BPCNT_BIT, continuous);
-  this->i2c->Send(BEEP_FREQUENCY_REG, &result, 1);
+  this->i2c->Write(BEEP_FREQUENCY_REG, &result, 1);
 }
 
 void AK4954::SetBeepPower(bool on)
 {
   uint8_t result = 0;
-  this->i2c->Receive(POWER_MAN_1_REG, &result, 1);
+  this->i2c->Read(POWER_MAN_1_REG, &result, 1);
   bits(&result, PMBP_BIT, on);
-  this->i2c->Send(POWER_MAN_1_REG, &result, 1);
+  this->i2c->Write(POWER_MAN_1_REG, &result, 1);
 }
 
 void AK4954::SetHeadphonesAmp(bool rightOn, bool leftOn)
 {
   uint8_t result = 0;
-  this->i2c->Receive(POWER_MAN_2_REG, &result, 1);
+  this->i2c->Read(POWER_MAN_2_REG, &result, 1);
   bits(&result, PMHPL_BIT, leftOn);
   bits(&result, PMHPR_BIT, rightOn);
-  this->i2c->Send(POWER_MAN_2_REG, &result, 1);
+  this->i2c->Write(POWER_MAN_2_REG, &result, 1);
 }
 
 void AK4954::ResetPower1()
 {
-  this->i2c->Send(POWER_MAN_1_REG, 0x00, 1);
+  this->i2c->Write(POWER_MAN_1_REG, 0x00, 1);
 }
 
 void AK4954::SetClocksUp()
 {
   uint8_t data = 0; //0x00
-  this->i2c->Send(POWER_MAN_1_REG, &data, 1);
+  this->i2c->Write(POWER_MAN_1_REG, &data, 1);
   data = DIF1_BIT | PLL0_BIT; //0x05
-  this->i2c->Send(MODE_CONTROL_1_REG, &data, 1);
+  this->i2c->Write(MODE_CONTROL_1_REG, &data, 1);
   data = FS0_BIT | FS3_BIT; //0x06
-  this->i2c->Send(MODE_CONTROL_2_REG, &data, 1);
+  this->i2c->Write(MODE_CONTROL_2_REG, &data, 1);
   data = PMVCM_BIT; //0x00
-  this->i2c->Send(POWER_MAN_1_REG, &data, 1);
+  this->i2c->Write(POWER_MAN_1_REG, &data, 1);
   data = PMPLL_BIT; //0x01
-  this->i2c->Send(POWER_MAN_2_REG, &data, 1);
+  this->i2c->Write(POWER_MAN_2_REG, &data, 1);
 }
 
 void AK4954::Loopback()
@@ -127,26 +127,26 @@ I2CDriver *AK4954::getI2C() const
 void AK4954::SetMicPower(bool on, uint8_t powerPin)
 {
   uint8_t result = 0;
-  this->i2c->Receive(SIGNAL_SELECT_1_REG, &result, 1);
+  this->i2c->Read(SIGNAL_SELECT_1_REG, &result, 1);
   bits(&result, PMMP_BIT, on);
   bits(&result, MPSEL_BIT, powerPin);
-  this->i2c->Send(SIGNAL_SELECT_1_REG, &result, 1);
+  this->i2c->Write(SIGNAL_SELECT_1_REG, &result, 1);
 }
 
 void AK4954::SetMicGain(uint8_t gain)
 {
   uint8_t result = 0;
-  this->i2c->Receive(SIGNAL_SELECT_1_REG, &result, 1);
+  this->i2c->Read(SIGNAL_SELECT_1_REG, &result, 1);
   bits(&result, MGAIN0_BIT, bitg(gain, MGAIN0_BIT));
   bits(&result, MGAIN1_BIT, bitg(gain, MGAIN1_BIT));
   bits(&result, MGAIN2_BIT, bitg(gain, MGAIN2_BIT));
-  this->i2c->Send(SIGNAL_SELECT_1_REG, &result, 1);
+  this->i2c->Write(SIGNAL_SELECT_1_REG, &result, 1);
 }
 
 void AK4954::SetMicSource(uint8_t mask)
 {
   uint8_t result = 0;
-  this->i2c->Receive(SIGNAL_SELECT_2_REG, &result, 1);
+  this->i2c->Read(SIGNAL_SELECT_2_REG, &result, 1);
   switch (mask)
   {
     case INTERNAL_MIC:
@@ -174,47 +174,47 @@ void AK4954::SetMicSource(uint8_t mask)
     }
       break;
   }
-  this->i2c->Send(SIGNAL_SELECT_2_REG, &result, 1);
+  this->i2c->Write(SIGNAL_SELECT_2_REG, &result, 1);
 }
 
 void AK4954::SetMicAmp(bool rightOn, bool leftOn)
 {
   uint8_t result = 0;
-  this->i2c->Receive(POWER_MAN_1_REG, &result, 1);
+  this->i2c->Read(POWER_MAN_1_REG, &result, 1);
   bits(&result, PMADL_BIT, leftOn);
   bits(&result, PMADR_BIT, rightOn);
-  this->i2c->Send(POWER_MAN_1_REG, &result, 1);
+  this->i2c->Write(POWER_MAN_1_REG, &result, 1);
 }
 
 void AK4954::SetPath(bool pmdrc, bool pfdac, bool adcpf, bool pfsdo)
 {
   uint8_t result = 0;
-  this->i2c->Receive(DIGITAL_FILTER_MODE_REG, &result, 1);
+  this->i2c->Read(DIGITAL_FILTER_MODE_REG, &result, 1);
   bits(&result, PMDRC_BIT, pmdrc);
   bits(&result, PFDAC_BIT, pfdac);
   bits(&result, ADCPF_BIT, adcpf);
   bits(&result, PFSDO_BIT, pfsdo);
-  this->i2c->Send(DIGITAL_FILTER_MODE_REG, &result, 1);
+  this->i2c->Write(DIGITAL_FILTER_MODE_REG, &result, 1);
 }
 
 void AK4954::SetDacPower(bool on)
 {
   uint8_t result = 0;
-  this->i2c->Receive(POWER_MAN_1_REG, &result, 1);
+  this->i2c->Read(POWER_MAN_1_REG, &result, 1);
   bits(&result, PMDAC_BIT, on);
-  this->i2c->Send(POWER_MAN_1_REG, &result, 1);
+  this->i2c->Write(POWER_MAN_1_REG, &result, 1);
 }
 
 void AK4954::SetFilterPower(bool on)
 {
   uint8_t result = 0;
-  this->i2c->Receive(POWER_MAN_1_REG, &result, 1);
+  this->i2c->Read(POWER_MAN_1_REG, &result, 1);
   bits(&result, PMPFIL_BIT, on);
-  this->i2c->Send(POWER_MAN_1_REG, &result, 1);
+  this->i2c->Write(POWER_MAN_1_REG, &result, 1);
 }
 
 void AK4954::SetDacGain(uint8_t leftVolume, uint8_t rightVolume)
 {
-  this->i2c->Send(VOLUME_LEFT_REG, &leftVolume, 1);
-  this->i2c->Send(VOLUME_RIGHT_REG, &rightVolume, 1);
+  this->i2c->Write(VOLUME_LEFT_REG, &leftVolume, 1);
+  this->i2c->Write(VOLUME_RIGHT_REG, &rightVolume, 1);
 }

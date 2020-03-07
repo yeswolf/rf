@@ -51,7 +51,7 @@ void BootScreen::render()
   I2CDriver test (&MAIN_I2C, FLASH_ADDR, false);
 //  test.Send(0x00, (uint8_t *) "abcdff", 6);
   uint8_t buf[6]= {0};
-  test.Receive(0x00, buf, 6);
+  test.Read(0x00, buf, 6);
   getGraphics()->println("Fihished");
   Screen::render();
 }

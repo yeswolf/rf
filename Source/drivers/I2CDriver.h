@@ -5,20 +5,33 @@
 #ifndef MARI_I2CDRIVER_H
 #define MARI_I2CDRIVER_H
 
+#include <drivers/common/Driver.h>
 #include "drivers/common/Signal.h"
 #include "stm32f1xx_hal.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-class I2CDriver : public Signal {
+class I2CDriver : public Driver {
+public:
+  I2CDriver(I2C_HandleTypeDef *hi2c, uint16_t address, bool dma);
+
+protected:
+  HAL_StatusTypeDef Send(uint8_t addr, uint8_t *data, uint16_t size);
+
+  HAL_StatusTypeDef SendDma(uint8_t addr, uint8_t *data, uint16_t size);
+
+  HAL_StatusTypeDef Receive(uint8_t addr, uint8_t *data, uint16_t size);
+
+  HAL_StatusTypeDef ReceiveDma(uint8_t addr, uint8_t *data, uint16_t size);
+
+  HAL_StatusTypeDef SendReceive(uint8_t addr, uint8_t *txdata, uint8_t *rxdata, uint16_t size);
+
+  HAL_StatusTypeDef SendReceiveDma(uint8_t addr, uint8_t *txdata, uint8_t *rxdata, uint16_t size);
+
 private:
   I2C_HandleTypeDef* hi2c;
   uint16_t address;
-public:
-  I2CDriver(I2C_HandleTypeDef *hi2c, uint16_t address, bool dma);
-  HAL_StatusTypeDef Send(uint16_t address, uint8_t *data, uint16_t size);
-  HAL_StatusTypeDef Receive(uint16_t address, uint8_t *data, uint16_t size);
 };
 #ifdef __cplusplus
 }
