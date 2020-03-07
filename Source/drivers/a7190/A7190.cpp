@@ -502,7 +502,7 @@ void A7190::InitPeripherals(SPI_HandleTypeDef *phspi, GPIO_TypeDef *pssPort, uin
 {
 
   this->Start();
-  this->dma = true;
+  setDma(true);
   this->spi = new SPIDriver(phspi, true);
   this->cs = new Gpio(pssPort, pssPin);
 }

@@ -7,14 +7,14 @@
 SPIDriver::SPIDriver(SPI_HandleTypeDef *hspi, bool dma)
 {
   this->hspi = hspi;
-  this->dma = dma;
+  setDma(dma);
 }
 
 HAL_StatusTypeDef SPIDriver::Send(uint8_t *data, uint16_t size)
 {
   Start();
   HAL_StatusTypeDef result;
-  if (this->dma) {
+  if (isDma()) {
     result = HAL_SPI_Transmit_DMA(this->hspi, data, size);
     Wait();
   } else {
@@ -28,7 +28,7 @@ HAL_StatusTypeDef SPIDriver::SendReceive(uint8_t *txdata, uint8_t *rxdata, uint1
 {
   Start();
   HAL_StatusTypeDef result;
-  if (this->dma) {
+  if (isDma()) {
     result = HAL_SPI_TransmitReceive_DMA(this->hspi, txdata, rxdata, size);
     Wait();
   } else {
@@ -42,7 +42,7 @@ HAL_StatusTypeDef SPIDriver::Receive(uint8_t *data, uint16_t size)
 {
   Start();
   HAL_StatusTypeDef result;
-  if (this->dma) {
+  if (isDma()) {
     result = HAL_SPI_Receive_DMA(this->hspi, data, size);
     Wait();
   } else {

@@ -196,7 +196,7 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
 
   rf.Finish();
-  rf.finished = true;
+  rf.setFinished(true);
 }
 
 void SerialTask(void *pvParameters)

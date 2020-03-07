@@ -10,14 +10,24 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-class Signal
-{
+class Signal {
+private:
+  bool dma;
+  bool finished;
 public:
-    void Start();
-    void Wait();
-    virtual void Finish();
-    bool dma;
-    bool finished;
+  bool isDma() const;
+
+  void setDma(bool dma);
+
+  bool isFinished() const;
+
+  void setFinished(bool finished);
+
+  void Start();
+
+  void Wait();
+
+  void Finish();
 };
 #ifdef __cplusplus
 }

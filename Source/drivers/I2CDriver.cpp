@@ -6,14 +6,14 @@
 
 I2CDriver::I2CDriver(I2C_HandleTypeDef *hi2c, uint16_t address, bool dma):hi2c(hi2c), address(address)
 {
-  this->dma = dma;
+  setDma(dma);
 }
 
 HAL_StatusTypeDef I2CDriver::Send(uint16_t addr, uint8_t *data, uint16_t size)
 {
   Start();
   HAL_StatusTypeDef result;
-  if (this->dma)
+  if (isDma())
   {
     result = HAL_I2C_Mem_Write_DMA(this->hi2c, this->address, addr, I2C_MEMADD_SIZE_8BIT, data, size);
     Wait();
@@ -29,7 +29,7 @@ HAL_StatusTypeDef I2CDriver::Receive(uint16_t addr, uint8_t *data, uint16_t size
 {
   Start();
   HAL_StatusTypeDef result;
-  if (this->dma)
+  if (isDma())
   {
     result = HAL_I2C_Mem_Read_DMA(this->hi2c, this->address, addr, I2C_MEMADD_SIZE_8BIT, data, size);
     Wait();

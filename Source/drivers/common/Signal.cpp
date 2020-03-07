@@ -20,3 +20,23 @@ void Signal::Finish()
 {
   finished = true;
 }
+
+bool Signal::isDma() const
+{
+  return dma;
+}
+
+void Signal::setDma(bool dma)
+{
+  Signal::dma = dma;
+}
+
+bool Signal::isFinished() const
+{
+  return finished;
+}
+
+void Signal::setFinished(bool finished)
+{
+  Signal::finished = finished;
+}

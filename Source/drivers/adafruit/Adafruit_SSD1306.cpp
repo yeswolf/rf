@@ -144,7 +144,7 @@ Adafruit_SSD1306::Adafruit_SSD1306(SPI_HandleTypeDef *spi) : Adafruit_GFX(SSD130
   this->cs = new Gpio(DISPLAY_CS_PORT, DISPLAY_CS_PIN);
   this->dc = new Gpio(DISPLAY_DC_PORT, DISPLAY_DC_PIN);
   this->reset = new Gpio(DISPLAY_RESET_PORT, DISPLAY_RESET_PIN);
-  this->dma = true;
+  setDma(true);
 }
 
 void Adafruit_SSD1306::begin(uint8_t vccstate, uint8_t i2caddr, bool reset)
