@@ -7,8 +7,9 @@
 #ifndef _GFXFONT_H_
 #define _GFXFONT_H_
 
+#ifndef TESTS
 #include "stm32f1xx_hal.h"
-
+#endif
 /// Font data stored PER GLYPH
 typedef struct {
     uint16_t bitmapOffset;     ///< Pointer into GFXfont->bitmap

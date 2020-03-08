@@ -5,8 +5,7 @@
 #ifndef MARI_I2CDRIVER_H
 #define MARI_I2CDRIVER_H
 
-#include <fake_config.h>
-#include <Driver.h>
+#include <drivers/common/Driver.h>
 
 class I2CDriver: public Driver {
 public:

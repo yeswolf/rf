@@ -36,7 +36,7 @@ public:
     void addInputSource(InputSource *source);
 
 
-    void setNavigationController(IScreen *pController);
+    void setNavigationController(IScreen *pController) override;
 
     IScreen *getNavigationController() override;
 

@@ -1,6 +1,5 @@
-#include <A7190.h>
 #include "catch.hpp"
-#include <BitUtils.h>
+#include <drivers/a7190/A7190.h>
 
 A7190 rf;
 

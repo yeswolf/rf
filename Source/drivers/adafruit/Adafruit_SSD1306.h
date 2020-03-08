@@ -21,7 +21,6 @@ All text above, and the splash screen must be included in any redistribution
 #include <drivers/SPIDriver.h>
 #include <Gpio.h>
 #include <drivers/Gpio.h>
-#include "stm32f1xx_hal.h"
 
 #include "Adafruit_GFX.h"
 

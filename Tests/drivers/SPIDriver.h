@@ -5,8 +5,7 @@
 #ifndef MARI_SPIDRIVER_H
 #define MARI_SPIDRIVER_H
 
-#include <fake_config.h>
-#include <Driver.h>
+#include <drivers/common/Driver.h>
 
 #ifdef __cplusplus
 extern "C" {

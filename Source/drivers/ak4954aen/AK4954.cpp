@@ -1,7 +1,7 @@
 #ifdef TESTS
 
 #include <drivers/common/fake_config.h>
-#include <BitUtils.h>
+#include <drivers/common/BitUtils.h>
 
 #else
 #include <i2c.h>

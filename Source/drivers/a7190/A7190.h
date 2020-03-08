@@ -2,7 +2,6 @@
 #define _A7190_H_
 #ifdef TESTS
   #include <fake_config.h>
-  #include <ISignal.h>
 #else
 #include <drivers/common/ISignal.h>
 #include "stm32f1xx_hal.h"

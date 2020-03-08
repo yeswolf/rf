@@ -70,5 +70,5 @@ extern SPI_HandleTypeDef hspi1;
 #define SPI1_SS_GPIO_Port 0
 
 
-#include <hal_config.h>
+#include <drivers/common/hal_config.h>
 #endif //MARI_FAKE_CONFIG_H

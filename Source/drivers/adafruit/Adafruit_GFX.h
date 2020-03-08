@@ -1,7 +1,6 @@
 #ifndef _ADAFRUIT_GFX_H
 #define _ADAFRUIT_GFX_H
 
-#include "stm32f1xx_hal.h"
 #include "gfxfont.h"
 #include "Print.h"
 
