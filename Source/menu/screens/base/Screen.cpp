@@ -3,6 +3,7 @@
 //
 
 #include <Global.h>
+#include <iostream>
 #include "menu/screens/base/Screen.h"
 
 void Screen::itr(EventType type)
@@ -38,6 +39,7 @@ Screen::Screen(Adafruit_SSD1306 *graphics)
     return;
   }
   this->graphics = graphics;
+  this->lastTime = 0;
 //  graphics->display();
 }
 
@@ -95,11 +97,6 @@ void Screen::onEvent(Event *const pEvent)
           }
           break;
       }
-//      if (isDisplayed())
-//      {
-//        clear();
-//        render();
-//      }
       break;
     }
   }
@@ -151,8 +148,13 @@ void Screen::onKeyDown()
 void Screen::onKeyUp()
 {
   period = sys.GetTick() - lastTime;
-  lastTime = 0;
-  if (period > 8000)
+#ifndef TESTS
+  int delay = 8000;
+#else
+  int delay = 30000;
+#endif
+  std::cout << "period " << (int)period << std::endl;
+  if (period > delay && lastTime !=0)
   {
     onLongClick();
   } else

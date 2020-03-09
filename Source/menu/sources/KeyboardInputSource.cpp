@@ -25,3 +25,13 @@ KeyboardInputSource::KeyboardInputSource(GPIO_TypeDef *port, uint16_t pin)
 EventType KeyboardInputSource::acceptableType() {
     return KEYBOARD;
 }
+
+Gpio *KeyboardInputSource::getPin() const
+{
+  return pin;
+}
+
+void KeyboardInputSource::setPin(Gpio *pin)
+{
+  KeyboardInputSource::pin = pin;
+}

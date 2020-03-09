@@ -5,7 +5,7 @@
 #include "menu/screens/VolumeScreen.h"
 
 VolumeScreen::VolumeScreen(Adafruit_SSD1306 *graphics) : Screen(graphics) {
-
+  this->volume = 0;
 }
 
 void VolumeScreen::render() {
@@ -41,6 +41,7 @@ void VolumeScreen::onLongClick() {
 }
 
 void VolumeScreen::onForward() {
+  this->volume++;
     switch (getType()) {
         case TRANSMITTER:
 //            volume = kt0803m_get_pga();
@@ -58,6 +59,7 @@ void VolumeScreen::onForward() {
 }
 
 void VolumeScreen::onBackward() {
+  this->volume--;
     switch (getType()) {
         case TRANSMITTER:
 //            volume = kt0803m_get_pga();

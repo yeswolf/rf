@@ -123,6 +123,13 @@ private:
     Gpio* dc;
     Gpio* reset;
     SPIDriver* spiDriver;
+    uint8_t* buffer;
+public:
+  void setBuffer(uint8_t *buffer);
+
+public:
+  const uint8_t *getBuffer() const;
+
 public:
 
     void setSpi(SPI_HandleTypeDef *spiHandleTypeDef);

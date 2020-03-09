@@ -12,6 +12,11 @@ class KeyboardInputSource : public InputSource {
 private:
     Gpio* pin;
 public:
+  Gpio *getPin() const;
+
+  void setPin(Gpio *pin);
+
+public:
     KeyboardInputSource(GPIO_TypeDef *port, uint16_t pin);
 
     Event *getEvent() override;

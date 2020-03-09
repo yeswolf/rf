@@ -7,10 +7,14 @@
 #include <drivers/common/BitUtils.h>
 #include <SDL2/SDL.h>
 #include <menu/screens/BootScreen.h>
+#include <menu/screens/MainMenuScreen.h>
+#include <menu/sources/EncoderInputSource.h>
+#include <drivers/DesktopKeyboardInputSource.h>
+#include <menu/sources/KeyboardInputSource.h>
+#include <Global.h>
 
-#define HOR_RES   1024
-#define VERT_RES  768
-
+#define HOR_RES   128
+#define VERT_RES  64
 typedef struct {
   SDL_Window *window;
   SDL_Renderer *renderer;
@@ -25,12 +29,22 @@ TEST_CASE("Display")
 {
   SECTION("Simulator")
   {
-    Adafruit_SSD1306* graphics = new Adafruit_SSD1306(&hspi1);
-    BootScreen* b = new BootScreen(graphics);
+    Adafruit_SSD1306 *display = new Adafruit_SSD1306(&hspi1);
+    BootScreen *b = new BootScreen(display);
+    NavigationController navigationController;
+    MainMenuScreen menu(display);
+    DesktopKeyboardInputSource kbd;
+    KeyboardInputSource skbd(GPIOA, GPIO_PIN_1);
+    display->clearDisplay();
+
+
+    navigationController.push(&menu);
+    menu.addInputSource(&kbd);
+    menu.addInputSource(&skbd);
 
     SDL_Init(SDL_INIT_VIDEO);              // Initialize SDL2
 
-    m.window = SDL_CreateWindow("TFT Simulator",
+    m.window = SDL_CreateWindow("sim",
                                 SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
                                 HOR_RES, VERT_RES, 0);       /*last param. SDL_WINDOW_BORDERLESS to hide borders*/
 
@@ -39,7 +53,6 @@ TEST_CASE("Display")
                                   SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_STATIC, HOR_RES,
                                   VERT_RES);
     SDL_SetTextureBlendMode(m.texture, SDL_BLENDMODE_BLEND);
-
     memset(m.buffer, 0x44, HOR_RES * VERT_RES * sizeof(uint32_t));
     // Check that the m.window was successfully created
     if (m.window == NULL)
@@ -55,13 +68,66 @@ TEST_CASE("Display")
       while (SDL_PollEvent(&event))
       {
         SDL_PollEvent(&event);
-        if(event.type == SDL_QUIT)
-          break;
+
+        switch (event.type){
+          case SDL_QUIT:{
+            return;
+          }
+          case SDL_KEYUP:
+          {
+            kbd.lastCode = event.key.keysym.scancode;
+            switch (event.key.keysym.scancode)
+            {
+              case SDL_SCANCODE_RETURN:
+                skbd.getPin()->High();
+                navigationController.itr(KEYBOARD);
+                break;
+            }
+          }
+            break;
+          case SDL_KEYDOWN:
+          {
+            kbd.lastCode = event.key.keysym.scancode;
+            switch (event.key.keysym.scancode) {
+              case SDL_SCANCODE_UP:
+                navigationController.itr(ENCODER);
+                break;
+              case SDL_SCANCODE_DOWN:
+                navigationController.itr(ENCODER);
+                break;
+              case SDL_SCANCODE_RETURN:
+                skbd.getPin()->Low();
+                navigationController.itr(KEYBOARD);
+
+                break;
+            }
+          }
+        }
+
+        display->display();
+
+        const uint8_t *buffer = display->getBuffer();
+        for (int y = 0; y < VERT_RES; y++)
+        {
+          for (int x = 0; x < HOR_RES; x++)
+          {
+            uint8_t value = bitg(buffer[x + (y / 8) * HOR_RES], 1 << (y & 7));
+            if (value)
+            {
+              m.buffer[y * HOR_RES + x] = 0xFF0000FF;
+            } else
+            {
+              m.buffer[y * HOR_RES + x] = 0x00000000;
+            }
+          }
+        }
         SDL_UpdateTexture(m.texture, NULL, m.buffer, HOR_RES * sizeof(uint32_t));
         SDL_RenderClear(m.renderer);
         SDL_RenderCopy(m.renderer, m.texture, NULL, NULL);
         SDL_RenderPresent(m.renderer);
       }
+      sys.TickInc();
+
     }
 
     // Clean up

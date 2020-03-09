@@ -84,5 +84,10 @@ HAL_StatusTypeDef SPIDriver::WriteRead(uint8_t addr, uint8_t *txdata, uint8_t *r
 
 HAL_StatusTypeDef SPIDriver::Strobe(uint8_t *data, uint16_t size)
 {
+  std::cout << "send strobe 0x"
+            << setfill('0') << setw(2) << right << hex
+            << ((int) data[0]) << " (0b"
+            << std::bitset<8>(data[0])
+            << ")" << std::endl;;
   return Driver::Strobe(data, size);
 }
