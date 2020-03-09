@@ -31,7 +31,7 @@ public:
 
 
 public:
-    explicit Screen(Adafruit_SSD1306 *graphics);
+    Screen(Adafruit_SSD1306 *graphics);
 
     void addInputSource(InputSource *source);
 
@@ -65,6 +65,9 @@ public:
     bool isDisplayed();
 
     void hide() override;
+
+    virtual ~Screen() = default;
+
 };
 
 

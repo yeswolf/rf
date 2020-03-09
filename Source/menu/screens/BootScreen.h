@@ -4,34 +4,33 @@
 #include "base/Screen.h"
 
 enum DeviceType {
-    TRANSMITTER,
-    RECEIVER,
-    CONTROLLER
+  TRANSMITTER,
+  RECEIVER,
+  CONTROLLER
 };
 
 
-class BootScreen: public Screen
-{
+class BootScreen : public Screen {
 public:
-    BootScreen(Adafruit_SSD1306 *graphics);
+  BootScreen(Adafruit_SSD1306 *graphics);
 
-    void render() override;
+  void render() override;
 
-    void onClick() override;
+  void onClick() override;
 
-    void onLongClick() override;
+  void onLongClick() override;
 
-    void onForward() override;
+  void onForward() override;
 
-    void onBackward() override;
+  void onBackward() override;
 
-    DeviceType type;
+  DeviceType type;
 
-    DeviceType getType() const;
+  DeviceType getType() const;
 
-    void setType(DeviceType type);
+  virtual ~BootScreen() = default;
+
+  void setType(DeviceType type);
 };
-
-
 
 #endif //RADIO_BOOTSCREEN_H

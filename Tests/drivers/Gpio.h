@@ -18,12 +18,16 @@ class Gpio {
 private:
   GPIO_TypeDef *port;
   uint16_t pin;
+  bool value;
+
 public:
   Gpio(GPIO_TypeDef *port, uint16_t pin);
 
   void High();
 
   void Low();
+
+  GPIO_PinState Value();
 };
 #ifdef __cplusplus
 }

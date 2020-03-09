@@ -2,6 +2,7 @@
 // Created by jetbrains on 20/07/2018.
 //
 
+#include <Global.h>
 #include "menu/screens/base/Screen.h"
 
 void Screen::itr(EventType type)
@@ -144,12 +145,12 @@ IScreen *Screen::getNavigationController()
 
 void Screen::onKeyDown()
 {
-  lastTime = HAL_GetTick();
+  lastTime =sys.GetTick();
 }
 
 void Screen::onKeyUp()
 {
-  period = HAL_GetTick() - lastTime;
+  period = sys.GetTick() - lastTime;
   lastTime = 0;
   if (period > 8000)
   {

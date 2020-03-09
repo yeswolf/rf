@@ -2,7 +2,6 @@
 // Created by jetbrains on 21/07/2018.
 //
 
-#include <i2c.h>
 #include "menu/screens/VolumeScreen.h"
 
 VolumeScreen::VolumeScreen(Adafruit_SSD1306 *graphics) : Screen(graphics) {

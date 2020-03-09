@@ -5,16 +5,36 @@ if (NOT CMAKE_CROSSCOMPILING)
     set(CMAKE_CXX_STANDARD 11)
     PROJECT(Mari C CXX)
     add_definitions(-DTESTS)
-
-    file(GLOB_RECURSE SOURCES "Tests/*.*" "Tests/drivers/*.*"  "Source/drivers/a7190/*.*" "Source/drivers/ak4954aen/*.*" "Source/drivers/common/*.*" "Source/menu" "Source/menu/sources")
-    include_directories(Tests Tests/drivers Tests/drivers/common Source)
-    add_executable(Tests ${SOURCES})
+    add_definitions(-DUSE_HAL_DRIVER -DSTM32F103xE)
 
     include(cmake/FindSDL2.cmake)
     find_package(SDL2 REQUIRED SDL2)
-    include_directories(${SDL2_INCLUDE_DIRS} /usr/local/Cellar/sdl2/2.0.10/include)
-    add_executable(Simulator simulator/main.cpp)
-    target_link_libraries(Simulator PRIVATE ${SDL2_LIBRARY})
+
+    file(GLOB_RECURSE SOURCES
+            "Tests/*.*"
+            "Tests/drivers/*.*"
+            "Source/drivers/a7190/*.*"
+            "Source/drivers/ak4954aen/*.*"
+            "Source/drivers/adafruit/*.*"
+            "Source/drivers/common/*.*"
+            "Source/menu/*.*"
+#            "Drivers/STM32F1xx_HAL_Driver/Src/*.*"
+            )
+    include_directories(
+            ${SDL2_INCLUDE_DIRS}
+            /usr/local/Cellar/sdl2/2.0.10/include
+            Tests
+            Tests/drivers
+            Tests/drivers/common
+            Inc
+            Drivers/STM32F1xx_HAL_Driver/Inc
+            Drivers/STM32F1xx_HAL_Driver/Inc/Legacy
+            Drivers/CMSIS/Device/ST/STM32F1xx/Include
+            Drivers/CMSIS/Include
+            Source)
+
+    add_executable(Tests ${SOURCES} )
+    target_link_libraries(Tests PRIVATE ${SDL2_LIBRARY})
 endif ()
 if (CMAKE_CROSSCOMPILING)
     SET(CMAKE_SYSTEM_NAME Generic)

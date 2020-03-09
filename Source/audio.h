@@ -7,13 +7,13 @@
 
 
 #include "stm32f1xx_hal.h"
-#include <FreeRTOS.h>
 #include <drivers/ak4954aen/AK4954.h>
+#include <drivers/SystemDriver.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-
+extern SystemDriver sys;
 void rtos();
 void nortos();
 #ifdef __cplusplus

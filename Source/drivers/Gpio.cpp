@@ -16,3 +16,8 @@ void Gpio::Low()
 {
   HAL_GPIO_WritePin(this->port, this->pin, GPIO_PIN_RESET);
 }
+
+GPIO_PinState Gpio::Value()
+{
+  return HAL_GPIO_ReadPin(this->port, this->pin);
+}

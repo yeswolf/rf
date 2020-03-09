@@ -20,6 +20,8 @@ public:
   void High();
 
   void Low();
+
+  GPIO_PinState Value();
 };
 #ifdef __cplusplus
 }

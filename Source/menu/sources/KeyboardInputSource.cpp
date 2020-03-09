@@ -6,7 +6,7 @@
 #include "menu/sources/KeyboardInputSource.h"
 
 Event *KeyboardInputSource::getEvent() {
-    GPIO_PinState result = HAL_GPIO_ReadPin(this->port, this->pin);
+    GPIO_PinState result = this->pin->Value();
     KeyBoardEvent *const event = new KeyBoardEvent(result == GPIO_PIN_RESET ? KEYDOWN : KEYUP);
     if(this->lastEvent == nullptr || this->lastEvent->getKeyEventType() == event->getKeyEventType()){
         this->lastEvent = event;
@@ -16,10 +16,10 @@ Event *KeyboardInputSource::getEvent() {
     return event;
 }
 
-KeyboardInputSource::KeyboardInputSource(GPIO_TypeDef *port, uint16_t pin) {
-    this->port = port;
-    this->pin = pin;
-    this->lastEvent = nullptr;
+KeyboardInputSource::KeyboardInputSource(GPIO_TypeDef *port, uint16_t pin)
+{
+  this->pin = new Gpio(port, pin);
+  this->lastEvent = nullptr;
 }
 
 EventType KeyboardInputSource::acceptableType() {

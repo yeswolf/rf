@@ -5,13 +5,12 @@
 #ifndef RADIO_KEYBOARDINPUTSOURCE_H
 #define RADIO_KEYBOARDINPUTSOURCE_H
 
-
+#include <drivers/Gpio.h>
 #include "InputSource.h"
 
 class KeyboardInputSource : public InputSource {
 private:
-    GPIO_TypeDef *port;
-    uint16_t pin;
+    Gpio* pin;
 public:
     KeyboardInputSource(GPIO_TypeDef *port, uint16_t pin);
 

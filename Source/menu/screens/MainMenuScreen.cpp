@@ -2,7 +2,6 @@
 // Created by jetbrains on 20/07/2018.
 //
 
-#include <i2c.h>
 #include "menu/screens/MainMenuScreen.h"
 #include "menu/screens/FreqScreen.h"
 #include "menu/screens/VolumeScreen.h"
