@@ -110,11 +110,16 @@ void AK4954::Loopback()
 {
   SetMicSource(LINE_IN);
   SetMicPower(true, 2);
-  SetMicGain(0b00000110);
+  SetMicGain(0b00000001);
   SetPath(0, 1, 1, 1);
   SetMicAmp(true, true);
   SetDacPower(true);
-  SetDacGain(0b00100000, 0b00100000);
+  uint8_t volume = 0b00100000;
+  SetAutoLevelConrol(false);
+  SetAlternateInputVolume(true);
+  SetInputVolume(180, 180);
+  SetAlternateOutputVolume(true);
+  SetOutputVolume(70, 70);
   SetFilterPower(true);
   SetHeadphonesAmp(true, true);
 }
@@ -213,8 +218,38 @@ void AK4954::SetFilterPower(bool on)
   this->i2c->Write(POWER_MAN_1_REG, &result, 1);
 }
 
-void AK4954::SetDacGain(uint8_t leftVolume, uint8_t rightVolume)
+void AK4954::SetOutputVolume(uint8_t leftVolume, uint8_t rightVolume)
 {
-  this->i2c->Write(VOLUME_LEFT_REG, &leftVolume, 1);
-  this->i2c->Write(VOLUME_RIGHT_REG, &rightVolume, 1);
+  this->i2c->Write(OUTPUT_VOLUME_LEFT_REG, &leftVolume, 1);
+  this->i2c->Write(OUTPUT_VOLUME_RIGHT_REG, &rightVolume, 1);
+}
+
+void AK4954::SetAlternateOutputVolume(bool on)
+{
+  uint8_t result = 0;
+  this->i2c->Read(MODE_CONTROL_3_REG, &result, 1);
+  bits(&result, DVOLC_BIT, !on);
+  this->i2c->Write(MODE_CONTROL_3_REG, &result, 1);
+}
+
+void AK4954::SetInputVolume(uint8_t leftVolume, uint8_t rightVolume)
+{
+  this->i2c->Write(INPUT_VOLUME_LEFT_REG, &leftVolume, 1);
+  this->i2c->Write(INPUT_VOLUME_RIGHT_REG, &rightVolume, 1);
+}
+
+void AK4954::SetAlternateInputVolume(bool on)
+{
+  uint8_t result = 0;
+  this->i2c->Read(MODE_CONTROL_3_REG, &result, 1);
+  bits(&result, IVOLC_BIT, !on);
+  this->i2c->Write(MODE_CONTROL_3_REG, &result, 1);
+}
+
+void AK4954::SetAutoLevelConrol(bool on)
+{
+  uint8_t result = 0;
+  this->i2c->Read(ALC_MODE_CONTROL_1, &result, 1);
+  bits(&result, ALC_BIT, on);
+  this->i2c->Write(ALC_MODE_CONTROL_1, &result, 1);
 }

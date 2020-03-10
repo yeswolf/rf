@@ -224,8 +224,6 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 void SerialTask(void *pvParameters)
 {
 
-  menuScreen.addInputSource(&serialEncoder);
-  menuScreen.addInputSource(&serialKbd);
 
   for (;;)
   {
@@ -280,6 +278,10 @@ void DisplayTask(void *pvParameters)
   display.clearDisplay();
   display.display();
   navigationController.push(&bootScreen);
+  navigationController.push(&menuScreen);
+  menuScreen.addInputSource(&serialEncoder);
+  menuScreen.addInputSource(&serialKbd);
+
   for (;;)
   {
     /*display.clearDisplay();
@@ -422,7 +424,7 @@ void rtos()
 {
   xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 128, NULL, configMAX_PRIORITIES - 1, NULL);
   xTaskCreate(DisplayTask, "DisplayTask", 128, NULL, configMAX_PRIORITIES - 1, NULL);
-  xTaskCreate(SerialTask, "SerialTask", 128, NULL, configMAX_PRIORITIES - 1, NULL);
+  xTaskCreate(SerialTask, "SerialTask", 1280, NULL, configMAX_PRIORITIES - 1, NULL);
   // xTaskCreate(TestStream, "TestStream", 128, NULL, configMAX_PRIORITIES-10, NULL);
 }
 void nortos()

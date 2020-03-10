@@ -14,6 +14,7 @@
 extern "C" {
 #endif
 extern SystemDriver sys;
+extern AK4954 codec;
 void rtos();
 void nortos();
 #ifdef __cplusplus

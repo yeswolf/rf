@@ -2,6 +2,7 @@
 // Created by jetbrains on 21/07/2018.
 //
 
+#include <audio.h>
 #include "menu/screens/VolumeScreen.h"
 
 VolumeScreen::VolumeScreen(Adafruit_SSD1306 *graphics) : Screen(graphics) {
@@ -42,6 +43,7 @@ void VolumeScreen::onLongClick() {
 
 void VolumeScreen::onForward() {
   this->volume++;
+  codec.SetMicGain(this->volume);
     switch (getType()) {
         case TRANSMITTER:
 //            volume = kt0803m_get_pga();
@@ -60,7 +62,8 @@ void VolumeScreen::onForward() {
 
 void VolumeScreen::onBackward() {
   this->volume--;
-    switch (getType()) {
+  codec.SetMicGain(this->volume);
+  switch (getType()) {
         case TRANSMITTER:
 //            volume = kt0803m_get_pga();
 //            kt0803m_set_pga(volume - 1);

@@ -57,7 +57,15 @@ public:
 
   void SetFilterPower(bool on);
 
-  void SetDacGain(uint8_t leftVolume, uint8_t rightVolume);
+  void SetOutputVolume(uint8_t leftVolume, uint8_t rightVolume);
+
+  void SetAlternateOutputVolume(bool on);
+
+  void SetInputVolume(uint8_t leftVolume, uint8_t rightVolume);
+
+  void SetAlternateInputVolume(bool on);
+
+  void SetAutoLevelConrol(bool on);
 
   void Loopback();
 };

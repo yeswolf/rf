@@ -114,7 +114,7 @@ TEST_CASE("Display")
             uint8_t value = bitg(buffer[x + (y / 8) * HOR_RES], 1 << (y & 7));
             if (value)
             {
-              m.buffer[y * HOR_RES + x] = 0xFF0000FF;
+              m.buffer[y * HOR_RES + x] = 0xFFFFFFFF;
             } else
             {
               m.buffer[y * HOR_RES + x] = 0x00000000;

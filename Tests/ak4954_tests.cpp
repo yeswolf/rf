@@ -34,9 +34,23 @@ TEST_CASE("Loopback", "[AK4954]")
     REQUIRE(codec.getI2C()->registers[SIGNAL_SELECT_2_REG] == 0x0a);
     codec.SetPath(0, 1, 1, 1);
     REQUIRE(codec.getI2C()->registers[DIGITAL_FILTER_MODE_REG] == 0x07);
-    codec.SetDacGain(0b00100000, 0b00100000);
-    REQUIRE(codec.getI2C()->registers[VOLUME_LEFT_REG] == 0x20);
-    REQUIRE(codec.getI2C()->registers[VOLUME_RIGHT_REG] == 0x20);
+
+    codec.SetAutoLevelConrol(false);
+    REQUIRE(codec.getI2C()->registers[ALC_MODE_CONTROL_1] == 0x00);
+
+    codec.SetAlternateInputVolume(true);
+    REQUIRE(codec.getI2C()->registers[MODE_CONTROL_3_REG] == 0x00);
+
+    codec.SetInputVolume(180, 190);
+    REQUIRE(codec.getI2C()->registers[INPUT_VOLUME_LEFT_REG] == 0b10110100);
+    REQUIRE(codec.getI2C()->registers[INPUT_VOLUME_RIGHT_REG] == 0b10111110);
+
+    codec.SetAlternateOutputVolume(true);
+    REQUIRE(codec.getI2C()->registers[MODE_CONTROL_3_REG] == 0x00);
+
+    codec.SetOutputVolume(0b00100000, 0b00100001);
+    REQUIRE(codec.getI2C()->registers[OUTPUT_VOLUME_LEFT_REG] == 0x20);
+    REQUIRE(codec.getI2C()->registers[OUTPUT_VOLUME_RIGHT_REG] == 0x21);
     codec.SetMicAmp(true, true);
     codec.SetDacPower(true);
     codec.SetFilterPower(true);

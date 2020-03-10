@@ -65,8 +65,30 @@ extern "C" {
 #define FS1_BIT                           1 << 1
 #define FS0_BIT                           1 << 0
 
-#define VOLUME_LEFT_REG                   0x13
-#define VOLUME_RIGHT_REG                  0x14
+#define MODE_CONTROL_3_REG                0x07
+#define OVFL_BIT                          1 << 7
+#define THDET_BIT                         1 << 6
+#define SMUTE_BIT                         1 << 5
+#define DVOLC_BIT                         1 << 4
+#define IVOLC_BIT                         1 << 2
+#define LPMIC_BIT                         1 << 1
+#define LPDA_BIT                          1 << 0
+
+#define ALC_MODE_CONTROL_1                0x0b
+#define ALCEQN_BIT                        1 << 7
+#define ALC_BIT                           1 << 5
+#define RGAIN2_BIT                        1 << 4
+#define RGAIN1_BIT                        1 << 3
+#define RGAIN0_BIT                        1 << 2
+#define LMTH1_BIT                         1 << 1
+#define LMTH0_BIT                         1 << 0
+
+
+#define INPUT_VOLUME_LEFT_REG             0x0d
+#define INPUT_VOLUME_RIGHT_REG            0x0e
+
+#define OUTPUT_VOLUME_LEFT_REG            0x13
+#define OUTPUT_VOLUME_RIGHT_REG           0x14
 
 #define BEEP_FREQUENCY_REG                0x15
 #define BPCNT_BIT                         1 << 7
