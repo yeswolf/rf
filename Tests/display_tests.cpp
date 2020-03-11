@@ -82,6 +82,8 @@ TEST_CASE("Display")
                 skbd.getPin()->High();
                 navigationController.itr(KEYBOARD);
                 break;
+              default:
+                break;
             }
           }
             break;
@@ -98,7 +100,8 @@ TEST_CASE("Display")
               case SDL_SCANCODE_RETURN:
                 skbd.getPin()->Low();
                 navigationController.itr(KEYBOARD);
-
+                break;
+              default:
                 break;
             }
           }

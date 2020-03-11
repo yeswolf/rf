@@ -2,6 +2,7 @@
 // Created by jetbrains on 20/07/2018.
 //
 
+#include <common/Localization.h>
 #include "menu/screens/MainMenuScreen.h"
 #include "menu/screens/FreqScreen.h"
 #include "menu/screens/VolumeScreen.h"
@@ -12,23 +13,26 @@ MainMenuScreen::MainMenuScreen(Adafruit_SSD1306 *graphics) : MenuScreen(graphics
 {
 
   selectedIndex = 4;
-  addMenuItem(new MenuItem("Frequency", FREQUENCY_ID));
-  addMenuItem(new MenuItem("Volume", VOLUME_ID));
-  addMenuItem(new MenuItem("Band", BAND_ID));
-  switch (getType())
-  {
-    case TRANSMITTER:
-      addMenuItem(new MenuItem("Toggle Mono", TOGGLE_MONO));
-      break;
-    case RECEIVER:
-      addMenuItem(new MenuItem("Hiz", HIZ_ID));
-      break;
-    case CONTROLLER:
-      break;
-  }
-  addMenuItem(new MenuItem("Seek up", SEEK_UP_ID));
-  addMenuItem(new MenuItem("Seek down", SEEK_DOWN_ID));
-  addMenuItem(new MenuItem("Mute", MUTE_ID));
+  addMenuItem(new MenuItem(RADIO));
+  addMenuItem(new MenuItem(MODE));
+  addMenuItem(new MenuItem(AUDIO));
+
+//  addMenuItem(new MenuItem("Volume", VOLUME_ID));
+//  addMenuItem(new MenuItem("Band", BAND_ID));
+//  switch (getType())
+//  {
+//    case TRANSMITTER:
+//      addMenuItem(new MenuItem("Toggle Mono", TOGGLE_MONO));
+//      break;
+//    case RECEIVER:
+//      addMenuItem(new MenuItem("Hiz", HIZ_ID));
+//      break;
+//    case CONTROLLER:
+//      break;
+//  }
+//  addMenuItem(new MenuItem("Seek up", SEEK_UP_ID));
+//  addMenuItem(new MenuItem("Seek down", SEEK_DOWN_ID));
+//  addMenuItem(new MenuItem("Mute", MUTE_ID));
 }
 
 

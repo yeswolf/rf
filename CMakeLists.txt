@@ -18,6 +18,7 @@ if (NOT CMAKE_CROSSCOMPILING)
             "Source/drivers/adafruit/*.*"
             "Source/drivers/common/*.*"
             "Source/menu/*.*"
+            "Source/common/*.*"
 #            "Drivers/STM32F1xx_HAL_Driver/Src/*.*"
             )
     include_directories(

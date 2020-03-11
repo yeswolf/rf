@@ -3,7 +3,6 @@
 //
 
 #include <Global.h>
-#include <iostream>
 #include "menu/screens/base/Screen.h"
 
 void Screen::itr(EventType type)
@@ -153,7 +152,6 @@ void Screen::onKeyUp()
 #else
   int delay = 30000;
 #endif
-  std::cout << "period " << (int)period << std::endl;
   if (period > delay && lastTime !=0)
   {
     onLongClick();

@@ -6,11 +6,10 @@
 
 class MenuItem {
 public:
-    MenuItem(const char *title, uint16_t id);
+    MenuItem(uint8_t id);
 
 public:
-    char* title;
-    uint16_t id;
+  uint8_t id;
 };
 
 

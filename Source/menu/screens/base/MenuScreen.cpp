@@ -2,6 +2,7 @@
 // Created by jetbrains on 20/07/2018.
 //
 
+#include <common/Localization.h>
 #include "menu/screens/base/MenuScreen.h"
 
 
@@ -20,7 +21,7 @@ void MenuScreen::render() {
         } else {
             this->getGraphics()->setTextColor(WHITE, BLACK);
         }
-        this->getGraphics()->println(items[i]->title);
+        this->getGraphics()->println(L(items[i]->id));
     }
     this->getGraphics()->display();
 }

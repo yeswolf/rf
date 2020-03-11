@@ -4,6 +4,6 @@
 
 #include "menu/MenuItem.h"
 
-MenuItem::MenuItem(const char *title, uint16_t id) : title(const_cast<char *>(title)), id(id) {
+MenuItem::MenuItem(uint8_t id) : id(id) {
 
 }
