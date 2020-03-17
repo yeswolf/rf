@@ -15,11 +15,12 @@
 
 #define HOR_RES   128
 #define VERT_RES  64
+#define SCALE     3
 typedef struct {
   SDL_Window *window;
   SDL_Renderer *renderer;
   SDL_Texture *texture;
-  uint32_t buffer[HOR_RES * VERT_RES];
+  uint32_t buffer[HOR_RES * VERT_RES * SCALE *SCALE];
 } monitor_t;
 
 monitor_t m;
@@ -36,17 +37,15 @@ TEST_CASE("Display")
     DesktopKeyboardInputSource kbd;
     KeyboardInputSource skbd(GPIOA, GPIO_PIN_1);
     display->clearDisplay();
-
-
     navigationController.push(&menu);
     menu.addInputSource(&kbd);
     menu.addInputSource(&skbd);
-
     SDL_Init(SDL_INIT_VIDEO);              // Initialize SDL2
 
     m.window = SDL_CreateWindow("sim",
                                 SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
-                                HOR_RES, VERT_RES, 0);       /*last param. SDL_WINDOW_BORDERLESS to hide borders*/
+                                HOR_RES * SCALE, VERT_RES * SCALE,
+                                0);       /*last param. SDL_WINDOW_BORDERLESS to hide borders*/
 
     m.renderer = SDL_CreateRenderer(m.window, -1, 0);
     m.texture = SDL_CreateTexture(m.renderer,
@@ -68,9 +67,10 @@ TEST_CASE("Display")
       while (SDL_PollEvent(&event))
       {
         SDL_PollEvent(&event);
-
-        switch (event.type){
-          case SDL_QUIT:{
+        switch (event.type)
+        {
+          case SDL_QUIT:
+          {
             return;
           }
           case SDL_KEYUP:
@@ -90,7 +90,8 @@ TEST_CASE("Display")
           case SDL_KEYDOWN:
           {
             kbd.lastCode = event.key.keysym.scancode;
-            switch (event.key.keysym.scancode) {
+            switch (event.key.keysym.scancode)
+            {
               case SDL_SCANCODE_UP:
                 navigationController.itr(ENCODER);
                 break;
@@ -106,9 +107,7 @@ TEST_CASE("Display")
             }
           }
         }
-
         display->display();
-
         const uint8_t *buffer = display->getBuffer();
         for (int y = 0; y < VERT_RES; y++)
         {
