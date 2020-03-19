@@ -75,7 +75,7 @@ enum State {
 };
 
 State state;
-DeviceType mode;
+Mode mode;
 
 
 void HAL_I2C_MemTxCpltCallback(I2C_HandleTypeDef *hi2c)
@@ -309,7 +309,7 @@ void DisplayTask(void *pvParameters)
 void TransmitReceiveTask(void *pvParameters)
 {
 
-  mode = TRANSMITTER;
+  mode = TX;
   rf.InitPeripherals(&hspi1, SPI1_SS_GPIO_Port, SPI1_SS_Pin);
   rf.Init();
   bool ok = rf.SelfCheck();
@@ -323,7 +323,7 @@ void TransmitReceiveTask(void *pvParameters)
 
 
 
-  if (mode == TRANSMITTER)
+  if (mode == TX)
   {
     HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) audioBuffer, DOUBLE_BUFFER_LENGTH);
 
@@ -353,7 +353,7 @@ void TransmitReceiveTask(void *pvParameters)
     lastState = state;
     unsigned int size = queue.capacity();
     unsigned int anotherSize = queue.size();
-    if (mode == TRANSMITTER)
+    if (mode == TX)
     {
       rf.StrobeCmd(CMD_TFR);
       const std::vector<AudioItem>::iterator &firstElement = queue.begin();

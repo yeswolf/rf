@@ -6,16 +6,11 @@
 Event *DesktopKeyboardInputSource::getEvent() {
   switch (lastCode){
     case SDL_SCANCODE_RETURN:
-    {
       return new KeyBoardEvent(CLICK);
-    }
-      break;
     case SDL_SCANCODE_DOWN:
       return new EncoderEvent(FORWARD);
-      break;
     case SDL_SCANCODE_UP:
       return new EncoderEvent(BACKWARD);
-      break;
   }
 }
 

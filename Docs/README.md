@@ -15,6 +15,7 @@
 
 - Radio
     - Channel
+    - Name
 - Mode
     - Transmitter
     - Receiver
@@ -22,7 +23,6 @@
     - Input Source:
         - Line In
         - Mic In
-        - None
     - Input Volume (percents)
         - Gain
              - 0db

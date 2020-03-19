@@ -79,10 +79,10 @@ void BootScreen::onBackward() {
 
 }
 
-DeviceType BootScreen::getType() const {
+Mode BootScreen::getType() const {
     return type;
 }
 
-void BootScreen::setType(DeviceType type) {
+void BootScreen::setType(Mode type) {
     BootScreen::type = type;
 }

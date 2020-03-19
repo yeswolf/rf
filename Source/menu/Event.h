@@ -5,7 +5,6 @@ enum EventType {
   ENCODER,
   SERIAL
 };
-
 enum KeyEventType {
   CLICK,
   KEYUP,

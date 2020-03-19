@@ -8,26 +8,24 @@
 #include <menu/MenuItem.h>
 #include "Screen.h"
 
-
-
-
-class MenuScreen: public Screen {
+class MenuScreen : public Screen {
 public:
-    MenuScreen(Adafruit_SSD1306 *graphics);
+  MenuScreen(Adafruit_SSD1306 *graphics);
 
-    void render();
+  void render() override;
 
-    void onForward() override;
+  void onForward() override;
 
-    void onBackward() override;
+  void onBackward() override;
 
-    void addMenuItem(MenuItem* item);
+  void addMenuItem(MenuItem *item);
 
-    int selectedIndex;
+  int selectedIndex;
 
-    std::vector <MenuItem*> items;
+  std::vector<MenuItem *> items;
+
+  void onClick() override;
 
 };
-
 
 #endif //RADIO_MENUSCREEN_H

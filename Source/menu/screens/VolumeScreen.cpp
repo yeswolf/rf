@@ -15,19 +15,6 @@ void VolumeScreen::render() {
     const int scale = 5;
     this->getGraphics()->setTextSize(scale);
     this->getGraphics()->setTextColor(WHITE);
-
-    switch (getType()) {
-        case TRANSMITTER:
-//            volume = kt0803m_get_pga();
-            break;
-        case RECEIVER:
-//            volume = rda5807_GetVolume(&hi2c1);
-            break;
-        case CONTROLLER:
-            break;
-    }
-
-
     this->getGraphics()->println(volume);
     Screen::render();
 }
@@ -44,38 +31,11 @@ void VolumeScreen::onLongClick() {
 void VolumeScreen::onForward() {
   this->volume++;
   codec.SetMicGain(this->volume);
-    switch (getType()) {
-        case TRANSMITTER:
-//            volume = kt0803m_get_pga();
-//            kt0803m_set_pga(volume + 1);
-            break;
-        case RECEIVER: {
-//            volume = rda5807_GetVolume(&hi2c1);
-//            rda5807_SetVolume(&hi2c1, volume + 1);
-        }
-            break;
-        case CONTROLLER:
-            break;
-    }
-
 }
 
 void VolumeScreen::onBackward() {
   this->volume--;
   codec.SetMicGain(this->volume);
-  switch (getType()) {
-        case TRANSMITTER:
-//            volume = kt0803m_get_pga();
-//            kt0803m_set_pga(volume - 1);
-            break;
-        case RECEIVER: {
-//            volume = rda5807_GetVolume(&hi2c1);
-//            rda5807_SetVolume(&hi2c1, volume - 1);
-        }
-            break;
-        case CONTROLLER:
-            break;
-    }
 }
 
 uint8_t VolumeScreen::getVolume() const {
@@ -84,12 +44,4 @@ uint8_t VolumeScreen::getVolume() const {
 
 void VolumeScreen::setVolume(uint8_t volume) {
     VolumeScreen::volume = volume;
-}
-
-DeviceType VolumeScreen::getType() const {
-    return type;
-}
-
-void VolumeScreen::setType(DeviceType type) {
-    VolumeScreen::type = type;
 }

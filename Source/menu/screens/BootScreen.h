@@ -1,13 +1,8 @@
 #ifndef RADIO_BOOTSCREEN_H
 #define RADIO_BOOTSCREEN_H
 
+#include <common/Settings.h>
 #include "base/Screen.h"
-
-enum DeviceType {
-  TRANSMITTER,
-  RECEIVER,
-  CONTROLLER
-};
 
 
 class BootScreen : public Screen {
@@ -24,13 +19,13 @@ public:
 
   void onBackward() override;
 
-  DeviceType type;
+  Mode type;
 
-  DeviceType getType() const;
+  Mode getType() const;
 
   virtual ~BootScreen() = default;
 
-  void setType(DeviceType type);
+  void setType(Mode type);
 };
 
 #endif //RADIO_BOOTSCREEN_H

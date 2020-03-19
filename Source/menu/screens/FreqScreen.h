@@ -22,12 +22,6 @@ public:
 
     uint16_t frequency;
 
-    DeviceType type;
-
-    DeviceType getType() const;
-
-    void setType(DeviceType type);
-
     uint16_t getFrequency() const;
 
     void setFrequency(uint16_t frequency);

@@ -7,9 +7,25 @@
 LC currentLocale = EN;
 
 LocalizedItem en[] = {
-    {RADIO, "Radio"},
-    {MODE,  "Mode"},
-    {AUDIO,  "Audio"},
+    {ID_RADIO,         "Radio"},
+    {ID_MODE,          "Mode"},
+    {ID_AUDIO,         "Audio"},
+    {ID_MUTE,          "Mute"},
+    {ID_ABOUT,         "About"},
+
+    {ID_INPUT_SOURCE,  "Input Source"},
+    {ID_INPUT_VOLUME,  "Input Volume"},
+    {ID_OUTPUT_SOURCE, "Output Source"},
+    {ID_OUTPUT_VOLUME, "Output Volume"},
+    {ID_EQ,            "Equalizer"},
+
+    {ID_LINE_IN,       "Line"},
+    {ID_MIC_IN,        "Mic"},
+
+    {ID_SPEAKERS, "SPK"},
+    {ID_HEADPHONES, "HP"},
+    {ID_LINE_OUT, "LN"},
+
 };
 
 LocalizedItem *locales[] = {en};

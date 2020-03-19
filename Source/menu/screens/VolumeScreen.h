@@ -26,12 +26,6 @@ public:
 
     uint8_t volume;
 
-    DeviceType type;
-
-    DeviceType getType() const;
-
-    void setType(DeviceType type);
-
     uint8_t getVolume() const;
 
     void setVolume(uint8_t volume);

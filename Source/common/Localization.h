@@ -14,9 +14,24 @@ enum LC {
 };
 
 enum LC_ID {
-  RADIO,
-  MODE,
-  AUDIO
+  ID_RADIO,
+  ID_MODE,
+  ID_AUDIO,
+  ID_MUTE,
+  ID_ABOUT,
+
+  ID_INPUT_SOURCE,
+  ID_INPUT_VOLUME,
+  ID_OUTPUT_SOURCE,
+  ID_OUTPUT_VOLUME,
+  ID_EQ,
+
+  ID_LINE_IN,
+  ID_MIC_IN,
+
+  ID_SPEAKERS,
+  ID_HEADPHONES,
+  ID_LINE_OUT,
 };
 
 struct LocalizedItem {
