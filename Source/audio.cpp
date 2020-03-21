@@ -20,26 +20,18 @@
 #include <drivers/SystemDriver.h>
 #include <tim.h>
 #include <timers.h>
+#include <menu/sources/KeyboardInputSource.h>
 #include "Logger.h"
 #include "Global.h"
+#include <common/UI.h>
+#include <task.h>
+#include <cmsis_os2.h>
+#include <queue.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 using namespace std;
-//EncoderInputSource encoder(TIM1);
-
-NavigationController navigationController;
-Adafruit_SSD1306 display(&hspi3);
-BootScreen bootScreen(&display);
-MainMenuScreen menuScreen(&display);
-A7190 rf;
-Logger log(&huart2);
-SerialEncoderInputSource serialEncoder;
-EncoderInputSource realEncoder(TIM1);
-SerialKeyboardInputSource serialKbd;
-AK4954 codec;
-
 #define BUFFER_LENGTH 125
 #define PACKET_LENGTH 125
 #define CHANNELS 2
@@ -80,7 +72,6 @@ enum State {
 State state;
 Mode mode;
 
-
 void HAL_I2C_MemTxCpltCallback(I2C_HandleTypeDef *hi2c)
 {
   codec.getI2C()->Finish();
@@ -94,7 +85,6 @@ void HAL_I2C_MemRxCpltCallback(I2C_HandleTypeDef *hi2c)
 
 void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s)
 {
-
   AudioItem newItem{};
   for (uint32_t i = BUFFER_LENGTH; i < BUFFER_LENGTH * 2; ++i)
   {
@@ -110,7 +100,6 @@ void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s)
 
 void HAL_I2S_RxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
 {
-
   AudioItem newItem{};
   for (uint32_t i = 0; i < BUFFER_LENGTH; ++i)
   {
@@ -126,7 +115,6 @@ void HAL_I2S_RxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
 
 void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s)
 {
-
   if (queue.empty())
   {
     return;
@@ -142,7 +130,6 @@ void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s)
 
 void HAL_I2S_TxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
 {
-
   if (queue.empty())
   {
     return;
@@ -163,7 +150,6 @@ void HAL_I2S_ErrorCallback(I2S_HandleTypeDef *hi2s)
 
 void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi)
 {
-
   if (hspi->Instance == SPI1)
   {
     rf.getSpi()->Finish();
@@ -175,7 +161,6 @@ void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi)
 
 void HAL_SPI_RxCpltCallback(SPI_HandleTypeDef *hspi)
 {
-
   if (hspi->Instance == SPI1)
   {
     rf.getSpi()->Finish();
@@ -187,7 +172,6 @@ void HAL_SPI_RxCpltCallback(SPI_HandleTypeDef *hspi)
 
 void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)
 {
-
   if (hspi->Instance == SPI1)
   {
     rf.getSpi()->Finish();
@@ -200,7 +184,6 @@ void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)
 
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
-
   rf.Finish();
 }
 /**
@@ -217,25 +200,23 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
   /* USER CODE BEGIN Callback 0 */
 
   /* USER CODE END Callback 0 */
-  if (htim->Instance == TIM8) {
+  if (htim->Instance == TIM8)
+  {
     sys.TickInc();
-  }   /* USER CODE BEGIN Callback 1 */
+  }
+  /* USER CODE BEGIN Callback 1 */
 
   /* USER CODE END Callback 1 */
 }
-void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim){
-  if (htim->Instance == TIM1) {
-    navigationController.itr(ENCODER);
-  }
-}
-static void ButtonTimerTask(xTimerHandle pxTimer)
+void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
 {
-  navigationController.itr(KEYBOARD);
+  if (htim->Instance == TIM1)
+  {
+    nav.itr(ENCODER);
+  }
 }
 void SerialTask(void *pvParameters)
 {
-
-
   for (;;)
   {
     uint8_t buffer[2] = {0};
@@ -250,19 +231,19 @@ void SerialTask(void *pvParameters)
       HAL_NVIC_SystemReset();
     } else if (reply == "me")
     {
-      navigationController.push(&menuScreen);
+      nav.push(&menuScreen);
     } else if (reply == "up")
     {
-      navigationController.itr(ENCODER);
+      nav.itr(ENCODER);
     } else if (reply == "do")
     {
-      navigationController.itr(ENCODER);
+      nav.itr(ENCODER);
     } else if (reply == "se")
     {
-      navigationController.itr(KEYBOARD);
+      nav.itr(KEYBOARD);
     } else if (reply == "ba")
     {
-      navigationController.pop();
+      nav.pop();
     }
   }
 }
@@ -291,11 +272,14 @@ void DisplayTask(void *pvParameters)
 //  menuScreen.addInputSource(&serialEncoder);
 //  menuScreen.addInputSource(&serialKbd);
   menuScreen.addInputSource(&realEncoder);
-  navigationController.push(&bootScreen);
-  navigationController.push(&menuScreen);
+  menuScreen.addInputSource(&realKeyboard);
+  freqScreen.addInputSource(&realEncoder);
+  freqScreen.addInputSource(&realKeyboard);
+  audioSettingsScreen.addInputSource(&realEncoder);
+  audioSettingsScreen.addInputSource(&realKeyboard);
 
-
-
+  nav.push(&bootScreen);
+  nav.push(&menuScreen);
   for (;;)
   {
     /*display.clearDisplay();
@@ -322,7 +306,6 @@ void DisplayTask(void *pvParameters)
 }
 void TransmitReceiveTask(void *pvParameters)
 {
-
   mode = TX;
   rf.InitPeripherals(&hspi1, SPI1_SS_GPIO_Port, SPI1_SS_Pin);
   rf.Init();
@@ -330,13 +313,9 @@ void TransmitReceiveTask(void *pvParameters)
   rf.StrobeCmd(CMD_STBY);
   rf.SetCH(channel);
   rf.SetFifoLen(500);
-
   codec.Init();
   codec.SetClocksUp();
   codec.Loopback();
-
-
-
   if (mode == TX)
   {
     HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) audioBuffer, DOUBLE_BUFFER_LENGTH);
@@ -434,11 +413,22 @@ void TransmitReceiveTask(void *pvParameters)
   }
 }
 
+void ButtonThread(void *argument)
+{
+  for (;;)
+  {
+    nav.itr(KEYBOARD);
+    osDelay(1);
+  }
+}
+
+
 void rtos()
 {
   xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 1280, NULL, configMAX_PRIORITIES - 1, NULL);
   xTaskCreate(DisplayTask, "DisplayTask", 1280, NULL, configMAX_PRIORITIES - 1, NULL);
   xTaskCreate(SerialTask, "SerialTask", 1280, NULL, configMAX_PRIORITIES - 1, NULL);
+  xTaskCreate(ButtonThread, "ButtonThread", 512, NULL, configMAX_PRIORITIES - 1, NULL);
 }
 void nortos()
 {

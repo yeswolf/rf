@@ -55,9 +55,6 @@ const osThreadAttr_t defaultTask_attributes = {
   .stack_size = 128
 };
 
-
-
-
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
    

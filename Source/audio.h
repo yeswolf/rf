@@ -9,12 +9,11 @@
 #include "stm32f1xx_hal.h"
 #include <drivers/ak4954aen/AK4954.h>
 #include <drivers/SystemDriver.h>
-
+#include <common/UI.h>
 #ifdef __cplusplus
 extern "C" {
 #endif
 extern SystemDriver sys;
-extern AK4954 codec;
 void rtos();
 void nortos();
 #ifdef __cplusplus

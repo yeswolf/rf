@@ -5,16 +5,18 @@
 #include "menu/screens/FreqScreen.h"
 
 FreqScreen::FreqScreen(Adafruit_SSD1306 *graphics) : Screen(graphics)
-{}
+{
+  this->frequency = 0;
+
+}
 
 void FreqScreen::render()
 {
-  this->frequency = 0;
   this->getGraphics()->clearDisplay();
   this->getGraphics()->setCursor(0, 0);
   this->getGraphics()->setTextSize(5);
   this->getGraphics()->setTextColor(WHITE);
-  this->getGraphics()->println((double) frequency / 40, 1);
+  this->getGraphics()->println((double) frequency, 1);
   Screen::render();
 }
 
@@ -31,10 +33,12 @@ void FreqScreen::onLongClick()
 
 void FreqScreen::onForward()
 {
+  frequency++;
 }
 
 void FreqScreen::onBackward()
 {
+  frequency--;
 
 }
 

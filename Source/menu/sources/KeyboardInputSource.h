@@ -24,7 +24,7 @@ public:
 
   EventType acceptableType() override;
 
-    Event lastEvent = Event(KEYBOARD);
+  Event lastEvent = Event(KEYBOARD);
 };
 
 

@@ -29,7 +29,7 @@ void KeyboardInputSource::event(Event *event)
   GPIO_PinState result = this->pin->Value();
   event->setType(KEYBOARD);
   event->setKey(result == GPIO_PIN_RESET ? KEYDOWN : KEYUP);
-  if(this->lastEvent.getKey() == event->getKey()){
+  if(this->lastEvent.getKey() == NONE || this->lastEvent.getKey() == event->getKey()){
     this->lastEvent = *event;
     return event->setKey(NONE);
   }

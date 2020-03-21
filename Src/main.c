@@ -101,10 +101,8 @@ int main(void)
   MX_SPI3_Init();
   MX_USART2_UART_Init();
   MX_TIM1_Init();
-  HAL_TIM_Encoder_Start_IT(&htim1, TIM_CHANNEL_ALL);
-
   /* USER CODE BEGIN 2 */
-
+  HAL_TIM_Encoder_Start_IT(&htim1, TIM_CHANNEL_ALL);
   /* USER CODE END 2 */
   /* Init scheduler */
   osKernelInitialize();

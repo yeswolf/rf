@@ -8,15 +8,13 @@
 #include "menu/screens/VolumeScreen.h"
 #include <menu/screens/AudioSettingsScreen.h>
 #include <common/Settings.h>
-
+#include <common/UI.h>
 MainMenuScreen::MainMenuScreen(Adafruit_SSD1306 *graphics) : MenuScreen(graphics)
 {
   MenuItem *miRadio = new MenuItem(ID_RADIO);
+
   miRadio->click = [this]() -> void {
-    auto *controller = dynamic_cast<NavigationController *>(getNavigationController());
-    auto *screen = new FreqScreen(getGraphics());
-    screen->setInputSources(this->getInputSources());
-    controller->push(screen);
+    nav.push(&freqScreen);
   };
   addMenuItem(miRadio);
   MenuItem *miMode = new MenuItem(ID_MODE);
@@ -41,11 +39,7 @@ MainMenuScreen::MainMenuScreen(Adafruit_SSD1306 *graphics) : MenuScreen(graphics
   addMenuItem(miMode);
   MenuItem *miAudio = new MenuItem(ID_AUDIO);
   miAudio->click = [this]() -> void {
-    auto *controller = dynamic_cast<NavigationController *>(getNavigationController());
-    auto *screen = new AudioSettingsScreen(getGraphics());
-    screen->setInputSources(this->getInputSources());
-    controller->push(screen);
-
+    nav.push(&audioSettingsScreen);
   };
   addMenuItem(miAudio);
   MenuItem *miMute = new MenuItem(ID_MUTE);

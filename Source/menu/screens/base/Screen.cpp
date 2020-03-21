@@ -147,7 +147,7 @@ void Screen::onKeyUp()
 {
   period = sys.GetTick() - lastTime;
 #ifndef TESTS
-  int delay = 8000;
+  int delay = 500;
 #else
   int delay = 30000;
 #endif

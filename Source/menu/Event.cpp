@@ -4,16 +4,20 @@
 
 #include "menu/Event.h"
 
-Event::Event(EventType type) {
-    this->type = type;
+Event::Event(EventType type)
+{
+  this->type = type;
+  this->key = NONE;
 }
 
-EventType Event::getType() const {
-    return type;
+EventType Event::getType() const
+{
+  return type;
 }
 
-void Event::setType(EventType type) {
-    Event::type = type;
+void Event::setType(EventType type)
+{
+  Event::type = type;
 }
 
 KeyEventType Event::getKey() const
