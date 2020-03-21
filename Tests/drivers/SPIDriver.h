@@ -12,7 +12,7 @@ extern "C" {
 #endif
 class SPIDriver : public Driver {
 private:
-  uint8_t registers[400] = {0};
+  uint8_t registers[512][512] = {0};
   SPI_HandleTypeDef *hspi;
 public:
   SPIDriver(SPI_HandleTypeDef *hspi, bool dma);

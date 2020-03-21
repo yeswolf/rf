@@ -16,26 +16,22 @@ void Event::setType(EventType type) {
     Event::type = type;
 }
 
-KeyBoardEvent::KeyBoardEvent(KeyEventType type) : Event(EventType::KEYBOARD) {
-    this->keyEventType = type;
+KeyEventType Event::getKey() const
+{
+  return key;
 }
 
-KeyEventType KeyBoardEvent::getKeyEventType() const {
-    return keyEventType;
+void Event::setKey(KeyEventType key)
+{
+  Event::key = key;
 }
 
-void KeyBoardEvent::setKeyEventType(KeyEventType keyEventType) {
-    KeyBoardEvent::keyEventType = keyEventType;
+EncoderEventType Event::getDirection() const
+{
+  return direction;
 }
 
-EncoderEvent::EncoderEvent(EncoderEventType type) : Event(EventType::ENCODER) {
-    this->encoderEventType = type;
-}
-
-EncoderEventType EncoderEvent::getEncoderEventType() const {
-    return encoderEventType;
-}
-
-void EncoderEvent::setEncoderEventType(EncoderEventType encoderEventType) {
-    EncoderEvent::encoderEventType = encoderEventType;
+void Event::setDirection(EncoderEventType direction)
+{
+  Event::direction = direction;
 }

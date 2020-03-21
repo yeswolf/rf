@@ -7,6 +7,7 @@
 
 #include <drivers/Gpio.h>
 #include "InputSource.h"
+#include <menu/Event.h>
 
 class KeyboardInputSource : public InputSource {
 private:
@@ -19,11 +20,11 @@ public:
 public:
     KeyboardInputSource(GPIO_TypeDef *port, uint16_t pin);
 
-    Event *getEvent() override;
+  void event(Event *event) override;
 
-    EventType acceptableType() override;
+  EventType acceptableType() override;
 
-    KeyBoardEvent *lastEvent;
+    Event lastEvent = Event(KEYBOARD);
 };
 
 

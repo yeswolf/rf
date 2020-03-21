@@ -3,21 +3,38 @@
 //
 
 #include "DesktopKeyboardInputSource.h"
-Event *DesktopKeyboardInputSource::getEvent() {
-  switch (lastCode){
-    case SDL_SCANCODE_RETURN:
-      return new KeyBoardEvent(CLICK);
-    case SDL_SCANCODE_DOWN:
-      return new EncoderEvent(FORWARD);
-    case SDL_SCANCODE_UP:
-      return new EncoderEvent(BACKWARD);
-  }
-}
 
-DesktopKeyboardInputSource::DesktopKeyboardInputSource() {
+DesktopKeyboardInputSource::DesktopKeyboardInputSource()
+{
   this->eventType = IDLE;
 }
 
-EventType DesktopKeyboardInputSource::acceptableType() {
+EventType DesktopKeyboardInputSource::acceptableType()
+{
   return ENCODER;
+}
+
+void DesktopKeyboardInputSource::event(Event *event)
+{
+  switch (lastCode)
+  {
+    case SDL_SCANCODE_RETURN:
+    {
+      event->setType(KEYBOARD);
+      event->setKey(CLICK);
+    }
+      break;
+    case SDL_SCANCODE_DOWN:
+    {
+      event->setType(ENCODER);
+      event->setDirection(FORWARD);
+    }
+      break;
+    case SDL_SCANCODE_UP:
+    {
+      event->setType(ENCODER);
+      event->setDirection(BACKWARD);
+    }
+      break;
+  }
 }

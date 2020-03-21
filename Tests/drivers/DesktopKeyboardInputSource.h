@@ -12,7 +12,8 @@ class DesktopKeyboardInputSource: public InputSource {
 public:
   SDL_Scancode lastCode;
   DesktopKeyboardInputSource();
-  Event *getEvent() override;
+
+  void event(Event *event) override;
 
   EventType acceptableType() override;
 

@@ -30,6 +30,9 @@ public:
   Input inputSource = LINEIN;
   Output outputSource = HEADPHONES;
   uint8_t inputVolume = 0;
+
+  void save();
+  void load();
 };
 
 extern Settings settings;

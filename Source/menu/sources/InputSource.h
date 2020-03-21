@@ -11,7 +11,7 @@
 class InputSource {
 public:
     virtual EventType acceptableType() = 0;
-    virtual Event* getEvent() = 0;
+    virtual void event(Event *event) = 0;
 };
 
 

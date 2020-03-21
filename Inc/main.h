@@ -58,6 +58,8 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define BTN_ENCODER_Pin GPIO_PIN_4
+#define BTN_ENCODER_GPIO_Port GPIOA
 #define SPI1_SS_Pin GPIO_PIN_4
 #define SPI1_SS_GPIO_Port GPIOC
 #define SPI3_SS_Pin GPIO_PIN_7

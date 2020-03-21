@@ -5,6 +5,7 @@
 #include "I2CDriver.h"
 #include <iostream>
 #include <iomanip>
+#include <bitset>
 
 using namespace std;
 
@@ -15,15 +16,20 @@ I2CDriver::I2CDriver(I2C_HandleTypeDef *hi2c, uint16_t address, bool dma)
 
 HAL_StatusTypeDef I2CDriver::Send(uint8_t addr, uint8_t *data, uint16_t size)
 {
-  std::cout << "sending 0x"
+  std::cout << "sending";
+  for (int i = 0; i < size; ++i)
+  {
+    std::cout << " 0x"
+              << setfill('0') << setw(2) << right << hex
+              << ((int) data[i]) << " (0b"
+              << std::bitset<8>(data[i])
+              << ")";
+    registers[addr][i] = data[i];
+  }
+  std::cout << " to 0x"
             << setfill('0') << setw(2) << right << hex
-            << ((int) data[0]) << " (0b"
-            << std::bitset<8>(data[0])
-            << ") to 0x"
-            << setfill('0') << setw(2) << right << hex
-            << (int)addr
+            << (int) addr
             << std::endl;
-  registers[addr] = data[0];
   return HAL_OK;
 };
 
@@ -34,14 +40,19 @@ HAL_StatusTypeDef I2CDriver::SendDma(uint8_t addr, uint8_t *data, uint16_t size)
 
 HAL_StatusTypeDef I2CDriver::Receive(uint8_t addr, uint8_t *data, uint16_t size)
 {
-  data[0] = registers[addr];
-  std::cout << "receiving 0x"
+  std::cout << "receiving";
+  for (int i = 0; i < size; ++i)
+  {
+    std::cout << " 0x"
+              << setfill('0') << setw(2) << right << hex
+              << ((int) data[i]) << " (0b"
+              << std::bitset<8>(data[i])
+              << ")";
+    data[i] = registers[addr][i];
+  }
+  std::cout << " from 0x"
             << setfill('0') << setw(2) << right << hex
-            << ((int) data[0]) << " (0b"
-            << std::bitset<8>(data[0])
-            << ") from 0x"
-            << setfill('0') << setw(2) << right << hex
-            << (int)addr
+            << (int) addr
             << std::endl;
   return HAL_OK;
 }

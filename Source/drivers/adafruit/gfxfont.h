@@ -9,6 +9,8 @@
 
 #ifndef TESTS
 #include "stm32f1xx_hal.h"
+#else
+#include <cstdint>
 #endif
 /// Font data stored PER GLYPH
 typedef struct {

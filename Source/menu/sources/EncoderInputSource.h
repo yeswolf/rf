@@ -11,14 +11,14 @@
 
 class EncoderInputSource: public InputSource {
 public:
-    Event *getEvent() override;
     EncoderInputSource(TIM_TypeDef * tim);
 
     EventType acceptableType() override;
 
+  void event(Event *event) override;
+
 private:
     TIM_TypeDef *tim;
-    EncoderEventType eventType;
 };
 
 

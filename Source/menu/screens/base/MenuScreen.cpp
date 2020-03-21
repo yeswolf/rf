@@ -31,7 +31,7 @@ void MenuScreen::render()
       }
     }
     this->getGraphics()->println();
-    y+=8;
+    y += 8;
   }
   this->getGraphics()->display();
 }

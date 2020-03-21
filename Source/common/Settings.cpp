@@ -5,3 +5,13 @@
 #include "Settings.h"
 
 Settings settings;
+
+void Settings::save()
+{
+  //TODO: implement saving
+}
+
+void Settings::load()
+{
+
+}

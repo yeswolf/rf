@@ -46,6 +46,10 @@ AudioSettingsScreen::AudioSettingsScreen(Adafruit_SSD1306 *graphics) : MenuScree
   };
   miOutputSource->change = [this](bool fwd) -> void {
     settings.outputSource = static_cast<Output>((int) settings.outputSource + (fwd ? 1 : -1));
+    if ((uint32_t)settings.outputSource > (uint32_t)LINEOUT)
+    {
+      settings.outputSource = LINEOUT;
+    }
   };
   miOutputSource->render = [this]() -> void {
     this->getGraphics()->print(" = ");

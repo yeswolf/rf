@@ -10,13 +10,6 @@ EventType SerialKeyboardInputSource::acceptableType()
   return KEYBOARD;
 }
 
-Event *SerialKeyboardInputSource::getEvent()
-{
-
-  auto *const event = new KeyBoardEvent(getCommand() == "se" ? CLICK : NONE);
-  return event;
-}
-
 const std::string &SerialKeyboardInputSource::getCommand() const
 {
 
@@ -27,4 +20,10 @@ void SerialKeyboardInputSource::setCommand(const std::string &command)
 {
 
   SerialKeyboardInputSource::command = command;
+}
+
+void SerialKeyboardInputSource::event(Event *event)
+{
+  event->setType(KEYBOARD);
+  event->setKey(getCommand() == "se" ? CLICK : NONE);
 }

@@ -18,6 +18,8 @@
 #include <menu/sources/SerialKeyboardInputSource.h>
 #include <drivers/ak4954aen/AK4954.h>
 #include <drivers/SystemDriver.h>
+#include <tim.h>
+#include <timers.h>
 #include "Logger.h"
 #include "Global.h"
 
@@ -34,6 +36,7 @@ MainMenuScreen menuScreen(&display);
 A7190 rf;
 Logger log(&huart2);
 SerialEncoderInputSource serialEncoder;
+EncoderInputSource realEncoder(TIM1);
 SerialKeyboardInputSource serialKbd;
 AK4954 codec;
 
@@ -208,19 +211,27 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
   * @param  htim : TIM handle
   * @retval None
   */
+
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
   /* USER CODE BEGIN Callback 0 */
 
   /* USER CODE END Callback 0 */
-  if (htim->Instance == TIM1) {
+  if (htim->Instance == TIM8) {
     sys.TickInc();
-  }
-  /* USER CODE BEGIN Callback 1 */
+  }   /* USER CODE BEGIN Callback 1 */
 
   /* USER CODE END Callback 1 */
 }
-
+void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim){
+  if (htim->Instance == TIM1) {
+    navigationController.itr(ENCODER);
+  }
+}
+static void ButtonTimerTask(xTimerHandle pxTimer)
+{
+  navigationController.itr(KEYBOARD);
+}
 void SerialTask(void *pvParameters)
 {
 
@@ -277,10 +288,13 @@ void DisplayTask(void *pvParameters)
   display.begin(SSD1306_SWITCHCAPVCC, 0x3D);
   display.clearDisplay();
   display.display();
+//  menuScreen.addInputSource(&serialEncoder);
+//  menuScreen.addInputSource(&serialKbd);
+  menuScreen.addInputSource(&realEncoder);
   navigationController.push(&bootScreen);
   navigationController.push(&menuScreen);
-  menuScreen.addInputSource(&serialEncoder);
-  menuScreen.addInputSource(&serialKbd);
+
+
 
   for (;;)
   {
@@ -422,10 +436,9 @@ void TransmitReceiveTask(void *pvParameters)
 
 void rtos()
 {
-  xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 128, NULL, configMAX_PRIORITIES - 1, NULL);
-  xTaskCreate(DisplayTask, "DisplayTask", 128, NULL, configMAX_PRIORITIES - 1, NULL);
+  xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 1280, NULL, configMAX_PRIORITIES - 1, NULL);
+  xTaskCreate(DisplayTask, "DisplayTask", 1280, NULL, configMAX_PRIORITIES - 1, NULL);
   xTaskCreate(SerialTask, "SerialTask", 1280, NULL, configMAX_PRIORITIES - 1, NULL);
-  // xTaskCreate(TestStream, "TestStream", 128, NULL, configMAX_PRIORITIES-10, NULL);
 }
 void nortos()
 {

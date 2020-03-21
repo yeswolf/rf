@@ -21,37 +21,22 @@ enum EncoderEventType {
 class Event {
 private:
   EventType type;
+  KeyEventType key;
+  EncoderEventType direction;
 public:
+  KeyEventType getKey() const;
+
+  void setKey(KeyEventType key);
+
+  EncoderEventType getDirection() const;
+
+  void setDirection(EncoderEventType direction);
+
+  Event(EventType type);
+
   EventType getType() const;
 
   void setType(EventType type);
-
-public:
-  Event(EventType type);
-};
-
-class KeyBoardEvent : public Event {
-private:
-  KeyEventType keyEventType;
-public:
-  KeyEventType getKeyEventType() const;
-
-  void setKeyEventType(KeyEventType keyEventType);
-
-public:
-  KeyBoardEvent(KeyEventType type);
-};
-
-class EncoderEvent : public Event {
-private:
-  EncoderEventType encoderEventType;
-public:
-  EncoderEventType getEncoderEventType() const;
-
-  void setEncoderEventType(EncoderEventType encoderEventType);
-
-public:
-  EncoderEvent(EncoderEventType type);
 };
 
 #endif //RADIO_EVENT_H

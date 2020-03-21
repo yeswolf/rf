@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <common/Settings.h>
 class MenuItem {
 public:
     MenuItem(uint8_t id);
@@ -14,6 +15,7 @@ public:
   std::function<void()> click;
   std::function<void(bool)> change;
   std::function<void()> render;
+  std::function<void()> saved;
   void toggle();
 };
 

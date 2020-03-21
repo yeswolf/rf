@@ -29,34 +29,34 @@ TEST_CASE("Loopback", "[AK4954]")
     codec.SetClocksUp();
     codec.SetMicPower(true, 2);
     codec.SetMicGain(0b00000110);
-    REQUIRE(codec.getI2C()->registers[SIGNAL_SELECT_1_REG] == 0x1e);
+    REQUIRE(codec.getI2C()->registers[SIGNAL_SELECT_1_REG][0] == 0x1e);
     codec.SetMicSource(LINE_IN);
-    REQUIRE(codec.getI2C()->registers[SIGNAL_SELECT_2_REG] == 0x0a);
+    REQUIRE(codec.getI2C()->registers[SIGNAL_SELECT_2_REG][0] == 0x0a);
     codec.SetPath(0, 1, 1, 1);
-    REQUIRE(codec.getI2C()->registers[DIGITAL_FILTER_MODE_REG] == 0x07);
+    REQUIRE(codec.getI2C()->registers[DIGITAL_FILTER_MODE_REG][0] == 0x07);
 
     codec.SetAutoLevelConrol(false);
-    REQUIRE(codec.getI2C()->registers[ALC_MODE_CONTROL_1] == 0x00);
+    REQUIRE(codec.getI2C()->registers[ALC_MODE_CONTROL_1][0] == 0x00);
 
     codec.SetAlternateInputVolume(true);
-    REQUIRE(codec.getI2C()->registers[MODE_CONTROL_3_REG] == 0x00);
+    REQUIRE(codec.getI2C()->registers[MODE_CONTROL_3_REG][0] == 0x00);
 
     codec.SetInputVolume(180, 190);
-    REQUIRE(codec.getI2C()->registers[INPUT_VOLUME_LEFT_REG] == 0b10110100);
-    REQUIRE(codec.getI2C()->registers[INPUT_VOLUME_RIGHT_REG] == 0b10111110);
+    REQUIRE(codec.getI2C()->registers[INPUT_VOLUME_LEFT_REG][0] == 0b10110100);
+    REQUIRE(codec.getI2C()->registers[INPUT_VOLUME_RIGHT_REG][0] == 0b10111110);
 
     codec.SetAlternateOutputVolume(true);
-    REQUIRE(codec.getI2C()->registers[MODE_CONTROL_3_REG] == 0x00);
+    REQUIRE(codec.getI2C()->registers[MODE_CONTROL_3_REG][0] == 0x00);
 
     codec.SetOutputVolume(0b00100000, 0b00100001);
-    REQUIRE(codec.getI2C()->registers[OUTPUT_VOLUME_LEFT_REG] == 0x20);
-    REQUIRE(codec.getI2C()->registers[OUTPUT_VOLUME_RIGHT_REG] == 0x21);
+    REQUIRE(codec.getI2C()->registers[OUTPUT_VOLUME_LEFT_REG][0] == 0x20);
+    REQUIRE(codec.getI2C()->registers[OUTPUT_VOLUME_RIGHT_REG][0] == 0x21);
     codec.SetMicAmp(true, true);
     codec.SetDacPower(true);
     codec.SetFilterPower(true);
-    REQUIRE(codec.getI2C()->registers[POWER_MAN_1_REG] == 0xc7);
+    REQUIRE(codec.getI2C()->registers[POWER_MAN_1_REG][0] == 0xc7);
     codec.SetHeadphonesAmp(true, true);
-    REQUIRE(codec.getI2C()->registers[POWER_MAN_2_REG] == 0x34);
+    REQUIRE(codec.getI2C()->registers[POWER_MAN_2_REG][0] == 0x34);
   }
 }
 
@@ -66,10 +66,10 @@ TEST_CASE("Clocks", "[AK4954]")
   SECTION("Clocks")
   {
     codec.SetClocksUp();
-    REQUIRE(codec.getI2C()->registers[POWER_MAN_1_REG] == 0x40);
-    REQUIRE(codec.getI2C()->registers[MODE_CONTROL_1_REG] == 0x12);
-    REQUIRE(codec.getI2C()->registers[MODE_CONTROL_2_REG] == 0x09);
-    REQUIRE(codec.getI2C()->registers[POWER_MAN_2_REG] == 0x04);
+    REQUIRE(codec.getI2C()->registers[POWER_MAN_1_REG][0] == 0x40);
+    REQUIRE(codec.getI2C()->registers[MODE_CONTROL_1_REG][0] == 0x12);
+    REQUIRE(codec.getI2C()->registers[MODE_CONTROL_2_REG][0] == 0x09);
+    REQUIRE(codec.getI2C()->registers[POWER_MAN_2_REG][0] == 0x04);
   }
 }
 
@@ -83,21 +83,21 @@ TEST_CASE("Beep", "[AK4954]")
 
   SECTION("Beep Empty")
   {
-    REQUIRE(codec.getI2C()->registers[BEEP_VOLUME_REG] == 0x00);
+    REQUIRE(codec.getI2C()->registers[BEEP_VOLUME_REG][0] == 0x00);
     codec.Beep(true);
-    REQUIRE(codec.getI2C()->registers[BEEP_VOLUME_REG] == 0x80);
+    REQUIRE(codec.getI2C()->registers[BEEP_VOLUME_REG][0] == 0x80);
     codec.Beep(false);
-    REQUIRE(codec.getI2C()->registers[BEEP_VOLUME_REG] == 0x00);
+    REQUIRE(codec.getI2C()->registers[BEEP_VOLUME_REG][0] == 0x00);
   }
 
   SECTION("Beep With Volume")
   {
     codec.SetBeepVolume(0b00010100);
-    REQUIRE(codec.getI2C()->registers[BEEP_VOLUME_REG] == 0b00010100);
+    REQUIRE(codec.getI2C()->registers[BEEP_VOLUME_REG][0] == 0b00010100);
     codec.Beep(true);
-    REQUIRE(codec.getI2C()->registers[BEEP_VOLUME_REG] == 0b10010100);
+    REQUIRE(codec.getI2C()->registers[BEEP_VOLUME_REG][0] == 0b10010100);
     codec.Beep(false);
-    REQUIRE(codec.getI2C()->registers[BEEP_VOLUME_REG] == 0b00010100);
+    REQUIRE(codec.getI2C()->registers[BEEP_VOLUME_REG][0] == 0b00010100);
   }
 
   SECTION("Loopback")

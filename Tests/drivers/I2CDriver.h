@@ -9,7 +9,7 @@
 
 class I2CDriver: public Driver {
 public:
-  uint16_t registers[0x8f] = {0x00};
+  uint16_t registers[512][512] = {0x00};
   I2CDriver(I2C_HandleTypeDef *hi2c, uint16_t address, bool dma);
 
 protected:

@@ -5,6 +5,7 @@
 #include "drivers/SPIDriver.h"
 #include <iostream>
 #include <iomanip>
+#include <bitset>
 
 using namespace std;
 
@@ -16,7 +17,10 @@ SPIDriver::SPIDriver(SPI_HandleTypeDef *hspi, bool dma)
 
 HAL_StatusTypeDef SPIDriver::Send(uint8_t addr, uint8_t *data, uint16_t size)
 {
-  registers[addr] = data[0];
+  for (int i = 0; i < size; ++i)
+  {
+    registers[addr][i] = data[i];
+  }
   return HAL_OK;
 }
 
@@ -27,7 +31,10 @@ HAL_StatusTypeDef SPIDriver::SendDma(uint8_t addr, uint8_t *data, uint16_t size)
 
 HAL_StatusTypeDef SPIDriver::Receive(uint8_t addr, uint8_t *data, uint16_t size)
 {
-  data[0] = registers[addr];
+  for (int i = 0; i < size; ++i)
+  {
+    data[i] = registers[addr][i];
+  }
   return HAL_OK;
 }
 
@@ -50,25 +57,36 @@ HAL_StatusTypeDef SPIDriver::SendReceiveDma(uint8_t addr, uint8_t *txdata, uint8
 HAL_StatusTypeDef SPIDriver::Write(uint8_t addr, uint8_t *data, uint16_t size)
 {
   Driver::Write(0, &addr, 1);
-  std::cout << "sending 0x"
-            << setfill('0') << setw(2) << right << hex
-            << ((int) data[0]) << " (0b"
-            << std::bitset<8>(data[0])
-            << ") to 0x"
-            << setfill('0') << setw(2) << right << hex
-            << (int) addr
-            << std::endl;
+  std::cout << "sending";
+  for (int i = 0; i < size; ++i)
+  {
+    std::cout << " 0x"
+              << setfill('0') << setw(2) << right << hex
+              << (int) data[i] << " (0b"
+              << std::bitset<8>(data[i])
+              << ") ";
+  }
+  std::cout
+      << "to 0x"
+      << setfill('0') << setw(2) << right << hex
+      << (int) addr
+      << std::endl;
   return Driver::Write(0, data, size);
 }
 
 HAL_StatusTypeDef SPIDriver::Read(uint8_t addr, uint8_t *data, uint16_t size)
 {
   Driver::Write(0, &addr, 1);
-  std::cout << "receiving 0x"
-            << setfill('0') << setw(2) << right << hex
-            << ((int) data[0]) << " (0b"
-            << std::bitset<8>(data[0])
-            << ") from 0x"
+  std::cout << "receiving";
+  for (int i = 0; i < size; ++i)
+  {
+    std::cout << " 0x"
+              << setfill('0') << setw(2) << right << hex
+              << (int) data[i] << " (0b"
+              << std::bitset<8>(data[i])
+              << ")";
+  }
+  std::cout << " from 0x"
             << setfill('0') << setw(2) << right << hex
             << (int) addr
             << std::endl;
@@ -84,10 +102,21 @@ HAL_StatusTypeDef SPIDriver::WriteRead(uint8_t addr, uint8_t *txdata, uint8_t *r
 
 HAL_StatusTypeDef SPIDriver::Strobe(uint8_t *data, uint16_t size)
 {
-  std::cout << "send strobe 0x"
-            << setfill('0') << setw(2) << right << hex
-            << ((int) data[0]) << " (0b"
-            << std::bitset<8>(data[0])
-            << ")" << std::endl;;
+  std::cout << "send strobe";
+  int threshold = 30;
+  for (int i = 0; i < size && i < threshold; ++i)
+  {
+    std::cout << " 0x"
+              << setfill('0') << setw(2) << right << hex
+              << ((int) data[i]) << " (0b"
+              << std::bitset<8>(data[i])
+              << ")";
+    if (i == threshold - 1)
+    {
+      std::cout << " (...)";
+    }
+
+  }
+  std::cout << std::endl;
   return Driver::Strobe(data, size);
 }

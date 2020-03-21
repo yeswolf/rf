@@ -19,7 +19,7 @@ public:
 public:
   EventType acceptableType() override;
 
-  Event *getEvent() override;
+  void event(Event *event) override;
 };
 
 #endif //MARI_SERIALKEYBOARDINPUTSOURCE_H

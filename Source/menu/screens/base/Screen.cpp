@@ -11,8 +11,9 @@ void Screen::itr(EventType type)
   {
     if (item->acceptableType() == type)
     {
-      Event *const pEvent = item->getEvent();
-      onEvent(pEvent);
+      Event event = Event(type);
+      item->event(&event);
+      onEvent(&event);
     }
   }
 }
@@ -42,14 +43,13 @@ Screen::Screen(Adafruit_SSD1306 *graphics)
 //  graphics->display();
 }
 
-void Screen::onEvent(Event *const pEvent)
+void Screen::onEvent(Event *const event)
 {
-  switch (pEvent->getType())
+  switch (event->getType())
   {
     case KEYBOARD:
     {
-      auto *event = (KeyBoardEvent *) pEvent;
-      switch (event->getKeyEventType())
+      switch (event->getKey())
       {
         case CLICK:
           onClick();
@@ -76,8 +76,7 @@ void Screen::onEvent(Event *const pEvent)
     }
     case ENCODER:
     {
-      auto *event = (EncoderEvent *) pEvent;
-      switch (event->getEncoderEventType())
+      switch (event->getDirection())
       {
         case FORWARD:
           onForward();
