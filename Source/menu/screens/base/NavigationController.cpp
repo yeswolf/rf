@@ -1,4 +1,5 @@
 #include "menu/screens/base/NavigationController.h"
+#include "IScreen.h"
 
 void NavigationController::render()
 {
@@ -59,6 +60,7 @@ void NavigationController::clear()
 void NavigationController::push(IScreen* screen)
 {
   screen->setNavigationController(this);
+  screen->setInputSources(this->getInputSources());
   screenStack.push_back(screen);
   render();
 }
@@ -69,3 +71,12 @@ void NavigationController::pop()
   render();
 }
 
+std::vector<InputSource *> NavigationController::getInputSources()
+{
+  return inputSources;
+}
+
+void NavigationController::setInputSources( std::vector<InputSource *> inputSources)
+{
+  IScreen::inputSources = inputSources;
+}

@@ -3,7 +3,6 @@
 //
 
 #include <common/Localization.h>
-#include <Global.h>
 #include "menu/screens/base/MenuScreen.h"
 
 void MenuScreen::render()

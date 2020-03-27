@@ -24,6 +24,10 @@ void SerialKeyboardInputSource::setCommand(const std::string &command)
 
 void SerialKeyboardInputSource::event(Event *event)
 {
+  if (command == "")
+  {
+    return;
+  }
   event->setType(KEYBOARD);
   event->setKey(getCommand() == "se" ? CLICK : NONE);
 }

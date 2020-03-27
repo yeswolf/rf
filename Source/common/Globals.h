@@ -2,11 +2,10 @@
 // Created by jetbrains on 21.03.2020.
 //
 
-#ifndef MARI_UI_H
-#define MARI_UI_H
+#ifndef MARI_GLOBALS_H
+#define MARI_GLOBALS_H
 
 #include <menu/screens/base/NavigationController.h>
-#include <spi.h>
 #include <menu/screens/BootScreen.h>
 #include <menu/screens/MainMenuScreen.h>
 #include <menu/sources/SerialEncoderInputSource.h>
@@ -14,12 +13,11 @@
 #include <menu/sources/KeyboardInputSource.h>
 #include <menu/sources/SerialKeyboardInputSource.h>
 #include <drivers/a7190/A7190.h>
-#include <Logger.h>
-#include <usart.h>
+#include <drivers/Logger.h>
 #include <drivers/ak4954aen/AK4954.h>
 #include <menu/screens/FreqScreen.h>
 #include <menu/screens/AudioSettingsScreen.h>
-
+#include <drivers/SystemDriver.h>
 extern Adafruit_SSD1306 display;
 extern NavigationController nav;
 extern BootScreen bootScreen;
@@ -33,7 +31,9 @@ extern KeyboardInputSource realKeyboard;
 extern SerialKeyboardInputSource serialKbd;
 
 extern A7190 rf;
-extern Logger log;
+extern Logger logger;
 extern AK4954 codec;
 
-#endif //MARI_UI_H
+extern SystemDriver sys;
+
+#endif //MARI_GLOBALS_H

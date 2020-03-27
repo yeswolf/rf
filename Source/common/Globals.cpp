@@ -3,10 +3,18 @@
 //
 
 
+#ifdef TESTS
+  #include <fake_config.h>
+#else
+#include <spi.h>
+#include <usart.h>
+#include "stm32f1xx_hal.h"
+#endif
 
-#include "UI.h"
+#include "Globals.h"
 
 Adafruit_SSD1306 display(&hspi3);
+SystemDriver sys;
 
 NavigationController nav;
 BootScreen bootScreen(&display);
@@ -20,5 +28,5 @@ KeyboardInputSource realKeyboard(BTN_ENCODER_GPIO_Port, BTN_ENCODER_Pin);
 SerialKeyboardInputSource serialKbd;
 
 A7190 rf;
-Logger log(&huart2);
+Logger logger(&huart2);
 AK4954 codec;

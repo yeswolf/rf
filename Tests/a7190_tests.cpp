@@ -1,7 +1,6 @@
 #include "catch.hpp"
 #include <drivers/a7190/A7190.h>
-
-A7190 rf;
+#include <common/Globals.h>
 
 TEST_CASE("RF")
 {

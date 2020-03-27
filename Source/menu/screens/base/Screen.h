@@ -15,11 +15,10 @@ class Screen : public IScreen
 {
 private:
     NavigationController *navigationController;
-    std::vector<InputSource *> inputSources;
 public:
-    std::vector<InputSource *> getInputSources();
+    std::vector<InputSource *> getInputSources() override ;
 
-    void setInputSources(std::vector<InputSource *> inputSources);
+    void setInputSources(std::vector<InputSource *> inputSources) override ;
 
 private:
     uint32_t lastTime;

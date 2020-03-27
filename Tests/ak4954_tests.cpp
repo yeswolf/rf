@@ -2,7 +2,7 @@
 #include <drivers/ak4954aen/AK4954reg.h>
 #include "catch.hpp"
 #include <drivers/common/BitUtils.h>
-AK4954 codec;
+#include <common/Globals.h>
 
 TEST_CASE("Utils")
 {

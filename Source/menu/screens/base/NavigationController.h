@@ -8,34 +8,35 @@
 #include <vector>
 #include "IScreen.h"
 
-class NavigationController : public IScreen
-{
+class NavigationController : public IScreen {
 private:
-    std::vector<IScreen *> screenStack;
+  std::vector<IScreen *> screenStack;
 public:
+  std::vector<InputSource *> getInputSources() override;
 
-    void push(IScreen* screen);
+  void setInputSources(std::vector<InputSource *> inputSources) override;
 
-    void pop();
+  void push(IScreen *screen);
 
-    IScreen *getCurrentScreen();
+  void pop();
 
-    void render() override;
+  IScreen *getCurrentScreen();
 
-    void itr(EventType type) override;
+  void render() override;
 
-    void setNavigationController(IScreen *pController) override;
+  void itr(EventType type) override;
 
-    IScreen *getNavigationController() override;
+  void setNavigationController(IScreen *pController) override;
 
-    Adafruit_SSD1306 *getGraphics() override;
+  IScreen *getNavigationController() override;
 
-    void setGraphics(Adafruit_SSD1306 *graphics) override;
+  Adafruit_SSD1306 *getGraphics() override;
 
-    void clear() override;
+  void setGraphics(Adafruit_SSD1306 *graphics) override;
 
-    void hide() override;
+  void clear() override;
+
+  void hide() override;
 };
-
 
 #endif //RADIO_NAVIGATIONCONTROLLER_H

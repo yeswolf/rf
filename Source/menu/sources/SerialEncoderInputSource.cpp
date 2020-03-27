@@ -22,6 +22,10 @@ void SerialEncoderInputSource::setCommand(const std::string &command)
 
 void SerialEncoderInputSource::event(Event *event)
 {
+  if (command == "")
+  {
+    return;
+  }
   const EncoderEventType direction = this->getCommand() == "up" ? BACKWARD : FORWARD;
   event->setType(ENCODER);
   event->setDirection(direction);

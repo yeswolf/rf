@@ -2,31 +2,14 @@
 // Created by jetbrains on 2019-08-01.
 //
 
-#include <menu/screens/BootScreen.h>
-#include <menu/screens/MainMenuScreen.h>
-#include <i2c.h>
-#include <spi.h>
-#include <i2s.h>
-#include <drivers/adafruit/Adafruit_SSD1306.h>
-#include <drivers/a7190/A7190.h>
 #include <FreeRTOS.h>
-#include <task.h>
-#include <usart.h>
 #include <string>
-#include <menu/sources/EncoderInputSource.h>
-#include <menu/sources/SerialEncoderInputSource.h>
-#include <menu/sources/SerialKeyboardInputSource.h>
-#include <drivers/ak4954aen/AK4954.h>
-#include <drivers/SystemDriver.h>
-#include <tim.h>
-#include <timers.h>
-#include <menu/sources/KeyboardInputSource.h>
-#include "Logger.h"
-#include "Global.h"
-#include <common/UI.h>
+#include <common/Globals.h>
 #include <task.h>
+#include <i2s.h>
 #include <cmsis_os2.h>
-#include <queue.h>
+#include <usart.h>
+#include <spi.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -81,7 +64,6 @@ void HAL_I2C_MemRxCpltCallback(I2C_HandleTypeDef *hi2c)
 {
   codec.getI2C()->Finish();
 }
-
 
 void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s)
 {
@@ -219,13 +201,15 @@ void SerialTask(void *pvParameters)
 {
   for (;;)
   {
+    serialKbd.setCommand("");
+    serialEncoder.setCommand("");
     uint8_t buffer[2] = {0};
-    log.log("Enter command:");
+    logger.log("Enter command:");
     HAL_UART_Receive(&huart2, buffer, 2, HAL_MAX_DELAY);
     string reply(buffer, buffer + 2);
     serialEncoder.setCommand(reply);
     serialKbd.setCommand(reply);
-    log.log(reply);
+    logger.log(reply);
     if (reply == "re")
     {
       HAL_NVIC_SystemReset();
@@ -250,34 +234,22 @@ void SerialTask(void *pvParameters)
 
 void DisplayTask(void *pvParameters)
 {
-/*
-  ssd1306_Init();
-  for (;;)
-  {
-    ssd1306_Fill(Black);
-    ssd1306_SetCursor(2, 0);
-    char buffer[100] = {0};
-    int number_base = 10;
-    string output = itoa(packetsPerSecond, buffer, number_base);
-    ssd1306_WriteString(output.c_str(), Font_16x26, White);
-    ssd1306_UpdateScreen();
-  }
-*/
-
-
   display.setSpi(&hspi3);
   display.begin(SSD1306_SWITCHCAPVCC, 0x3D);
   display.clearDisplay();
   display.display();
 //  menuScreen.addInputSource(&serialEncoder);
 //  menuScreen.addInputSource(&serialKbd);
-  menuScreen.addInputSource(&realEncoder);
-  menuScreen.addInputSource(&realKeyboard);
-  freqScreen.addInputSource(&realEncoder);
-  freqScreen.addInputSource(&realKeyboard);
-  audioSettingsScreen.addInputSource(&realEncoder);
-  audioSettingsScreen.addInputSource(&realKeyboard);
-
+//  menuScreen.addInputSource(&realEncoder);
+//  menuScreen.addInputSource(&realKeyboard);
+//  freqScreen.addInputSource(&realEncoder);
+//  freqScreen.addInputSource(&realKeyboard);
+//  audioSettingsScreen.addInputSource(&realEncoder);
+//  audioSettingsScreen.addInputSource(&realKeyboard);
+  std::vector<InputSource*> sources;
+  sources.push_back(&realKeyboard);
+  sources.push_back(&realEncoder);
+  nav.setInputSources(sources);
   nav.push(&bootScreen);
   nav.push(&menuScreen);
   for (;;)

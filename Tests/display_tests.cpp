@@ -11,7 +11,7 @@
 #include <menu/sources/EncoderInputSource.h>
 #include <drivers/DesktopKeyboardInputSource.h>
 #include <menu/sources/KeyboardInputSource.h>
-#include <Global.h>
+#include <common/Globals.h>
 
 #define HOR_RES   128
 #define VERT_RES  64
@@ -30,16 +30,20 @@ TEST_CASE("Display")
 {
   SECTION("Simulator")
   {
-    Adafruit_SSD1306 *display = new Adafruit_SSD1306(&hspi1);
-    BootScreen *b = new BootScreen(display);
-    NavigationController navigationController;
-    MainMenuScreen menu(display);
+//    Adafruit_SSD1306 *display = new Adafruit_SSD1306(&hspi1);
+//    BootScreen *b = new BootScreen(display);
+//    NavigationController nav;
+//    MainMenuScreen menu(display);
     DesktopKeyboardInputSource kbd;
     KeyboardInputSource skbd(GPIOA, GPIO_PIN_1);
-    display->clearDisplay();
-    navigationController.push(&menu);
-    menu.addInputSource(&kbd);
-    menu.addInputSource(&skbd);
+    display.clearDisplay();
+
+    std::vector <InputSource*> inputSources;
+    inputSources.push_back(&kbd);
+    inputSources.push_back(&skbd);
+    nav.setInputSources(inputSources);
+
+    nav.push(&menuScreen);
     SDL_Init(SDL_INIT_VIDEO);              // Initialize SDL2
 
     m.window = SDL_CreateWindow("sim",
@@ -80,7 +84,7 @@ TEST_CASE("Display")
             {
               case SDL_SCANCODE_RETURN:
                 skbd.getPin()->High();
-                navigationController.itr(KEYBOARD);
+                nav.itr(KEYBOARD);
                 break;
               default:
                 break;
@@ -93,22 +97,22 @@ TEST_CASE("Display")
             switch (event.key.keysym.scancode)
             {
               case SDL_SCANCODE_UP:
-                navigationController.itr(ENCODER);
+                nav.itr(ENCODER);
                 break;
               case SDL_SCANCODE_DOWN:
-                navigationController.itr(ENCODER);
+                nav.itr(ENCODER);
                 break;
               case SDL_SCANCODE_RETURN:
                 skbd.getPin()->Low();
-                navigationController.itr(KEYBOARD);
+                nav.itr(KEYBOARD);
                 break;
               default:
                 break;
             }
           }
         }
-        display->display();
-        const uint8_t *buffer = display->getBuffer();
+        display.display();
+        const uint8_t *buffer = display.getBuffer();
         for (int y = 0; y < VERT_RES; y++)
         {
           for (int x = 0; x < HOR_RES; x++)

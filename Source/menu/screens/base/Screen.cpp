@@ -2,7 +2,7 @@
 // Created by jetbrains on 20/07/2018.
 //
 
-#include <Global.h>
+#include <common/Globals.h>
 #include "menu/screens/base/Screen.h"
 
 void Screen::itr(EventType type)

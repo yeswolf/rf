@@ -8,7 +8,7 @@
 #include "menu/screens/VolumeScreen.h"
 #include <menu/screens/AudioSettingsScreen.h>
 #include <common/Settings.h>
-#include <common/UI.h>
+#include <common/Globals.h>
 MainMenuScreen::MainMenuScreen(Adafruit_SSD1306 *graphics) : MenuScreen(graphics)
 {
   MenuItem *miRadio = new MenuItem(ID_RADIO);

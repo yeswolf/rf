@@ -75,5 +75,6 @@ AudioSettingsScreen::AudioSettingsScreen(Adafruit_SSD1306 *graphics) : MenuScree
 
 void AudioSettingsScreen::onLongClick()
 {
-
+  auto *screen = dynamic_cast<NavigationController *>(getNavigationController());
+  screen->pop();
 }
