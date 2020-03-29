@@ -11,7 +11,7 @@ using namespace std;
 
 I2CDriver::I2CDriver(I2C_HandleTypeDef *hi2c, uint16_t address, bool dma)
 {
-  setDma(false);
+  setDma(dma);
 }
 
 HAL_StatusTypeDef I2CDriver::Send(uint8_t addr, uint8_t *data, uint16_t size)

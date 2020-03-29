@@ -30,3 +30,4 @@ SerialKeyboardInputSource serialKbd;
 A7190 rf;
 Logger logger(&huart2);
 AK4954 codec;
+QueueHandle_t encoderQueue;

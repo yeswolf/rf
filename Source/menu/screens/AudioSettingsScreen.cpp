@@ -4,6 +4,7 @@
 
 #include <common/Localization.h>
 #include <common/Settings.h>
+#include <common/Globals.h>
 #include "AudioSettingsScreen.h"
 
 AudioSettingsScreen::AudioSettingsScreen(Adafruit_SSD1306 *graphics) : MenuScreen(graphics)
@@ -34,6 +35,9 @@ AudioSettingsScreen::AudioSettingsScreen(Adafruit_SSD1306 *graphics) : MenuScree
   };
   miInputVolume->change = [this](bool fwd) -> void {
     settings.inputVolume += fwd ? -1 : 1;
+    codec.SetFilterPower(false);
+    codec.SetInputVolume(settings.inputVolume, settings.inputVolume);
+    codec.SetFilterPower(true);
   };
   miInputVolume->render = [this]() -> void {
     this->getGraphics()->print(" = ");
@@ -46,7 +50,7 @@ AudioSettingsScreen::AudioSettingsScreen(Adafruit_SSD1306 *graphics) : MenuScree
   };
   miOutputSource->change = [this](bool fwd) -> void {
     settings.outputSource = static_cast<Output>((int) settings.outputSource + (fwd ? 1 : -1));
-    if ((uint32_t)settings.outputSource > (uint32_t)LINEOUT)
+    if ((uint32_t) settings.outputSource > (uint32_t) LINEOUT)
     {
       settings.outputSource = LINEOUT;
     }
@@ -66,9 +70,26 @@ AudioSettingsScreen::AudioSettingsScreen(Adafruit_SSD1306 *graphics) : MenuScree
         break;
     }
   };
-
   addMenuItem(miOutputSource);
-  addMenuItem(new MenuItem(ID_OUTPUT_VOLUME));
+  MenuItem *miOutputVolume = new MenuItem(ID_OUTPUT_VOLUME);
+  miOutputVolume->click = [miOutputVolume]() -> void {
+    miOutputVolume->toggle();
+  };
+  miOutputVolume->change = [this](bool fwd) -> void {
+    uint8_t speed = 1;
+    settings.outputVolume += fwd ? (settings.outputVolume < 100 ? speed : 0) : (settings.outputVolume > 0 ? -speed : 0);
+//      codec.SetHeadphonesAmp(false, false);
+//      codec.SetFilterPower(false);
+    codec.SetHeadphonesAmp(false, false);
+//    codec.SetOutputVolume(settings.outputVolume, settings.outputVolume);
+//      codec.SetFilterPower(true);
+//      codec.SetHeadphonesAmp(true, true);
+  };
+  miOutputVolume->render = [this]() -> void {
+    this->getGraphics()->print(" = ");
+    this->getGraphics()->print(settings.outputVolume);
+  };
+  addMenuItem(miOutputVolume);
   addMenuItem(new MenuItem(ID_EQ));
 
 }

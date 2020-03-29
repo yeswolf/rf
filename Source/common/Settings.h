@@ -30,7 +30,7 @@ public:
   Input inputSource = LINEIN;
   Output outputSource = HEADPHONES;
   uint8_t inputVolume = 0;
-
+  uint8_t outputVolume = 1;
   void save();
   void load();
 };

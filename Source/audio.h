@@ -12,4 +12,5 @@
 #include <common/Globals.h>
 void rtos();
 void nortos();
+void queues();
 #endif //DIGIRADIO_AUDIO_H

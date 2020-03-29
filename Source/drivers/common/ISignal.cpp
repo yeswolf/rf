@@ -28,7 +28,7 @@ bool ISignal::isDma() const
 
 void ISignal::setDma(bool dma)
 {
-  ISignal::dma = dma;
+  this->dma = dma;
 }
 
 bool ISignal::isFinished() const

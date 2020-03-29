@@ -109,17 +109,17 @@ void AK4954::SetClocksUp()
 void AK4954::Loopback()
 {
   SetMicSource(LINE_IN);
-  SetMicPower(true, 2);
-  SetMicGain(0b00000001);
+  SetMicPower(true, 1);
+  SetMicGain(0b00000000);
   SetPath(0, 1, 1, 1);
   SetMicAmp(true, true);
   SetDacPower(true);
   uint8_t volume = 0b00100000;
   SetAutoLevelConrol(false);
   SetAlternateInputVolume(true);
-  SetInputVolume(180, 180);
+  SetInputVolume(150, 150);
   SetAlternateOutputVolume(true);
-  SetOutputVolume(70, 70);
+  SetOutputVolume(90, 90);
   SetFilterPower(true);
   SetHeadphonesAmp(true, true);
 }
@@ -220,8 +220,18 @@ void AK4954::SetFilterPower(bool on)
 
 void AK4954::SetOutputVolume(uint8_t leftVolume, uint8_t rightVolume)
 {
-  this->i2c->Write(OUTPUT_VOLUME_LEFT_REG, &leftVolume, 1);
-  this->i2c->Write(OUTPUT_VOLUME_RIGHT_REG, &rightVolume, 1);
+  uint8_t leftValue = (double)(100-leftVolume) * 0x90/100.0;
+  uint8_t rightValue = (double)(100-rightVolume) * 0x90/100.0;
+  if (leftValue == 0)
+  {
+    leftValue = 1;
+  }
+  if (rightValue == 0)
+  {
+    rightValue = 1;
+  }
+  this->i2c->Write(OUTPUT_VOLUME_LEFT_REG, &leftValue, 1);
+  this->i2c->Write(OUTPUT_VOLUME_RIGHT_REG, &rightValue, 1);
 }
 
 void AK4954::SetAlternateOutputVolume(bool on)

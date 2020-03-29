@@ -194,7 +194,9 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
 {
   if (htim->Instance == TIM1)
   {
-    nav.itr(ENCODER);
+//    nav.itr(ENCODER);
+    uint8_t value = 0;
+    xQueueSendFromISR(encoderQueue, &value, NULL);
   }
 }
 void SerialTask(void *pvParameters)
@@ -246,7 +248,7 @@ void DisplayTask(void *pvParameters)
 //  freqScreen.addInputSource(&realKeyboard);
 //  audioSettingsScreen.addInputSource(&realEncoder);
 //  audioSettingsScreen.addInputSource(&realKeyboard);
-  std::vector<InputSource*> sources;
+  std::vector<InputSource *> sources;
   sources.push_back(&realKeyboard);
   sources.push_back(&realEncoder);
   nav.setInputSources(sources);
@@ -387,20 +389,29 @@ void TransmitReceiveTask(void *pvParameters)
 
 void ButtonThread(void *argument)
 {
+  uint8_t value = 0;
   for (;;)
   {
     nav.itr(KEYBOARD);
+    if (xQueueReceiveFromISR(encoderQueue, &value, NULL) == pdTRUE)
+    {
+      nav.itr(ENCODER);
+    }
     osDelay(1);
   }
 }
 
-
+void queues()
+{
+  encoderQueue = xQueueCreate(5, sizeof(uint8_t));
+}
 void rtos()
 {
   xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 1280, NULL, configMAX_PRIORITIES - 1, NULL);
   xTaskCreate(DisplayTask, "DisplayTask", 1280, NULL, configMAX_PRIORITIES - 1, NULL);
-  xTaskCreate(SerialTask, "SerialTask", 1280, NULL, configMAX_PRIORITIES - 1, NULL);
+//  xTaskCreate(SerialTask, "SerialTask", 1280, NULL, configMAX_PRIORITIES - 1, NULL);
   xTaskCreate(ButtonThread, "ButtonThread", 512, NULL, configMAX_PRIORITIES - 1, NULL);
+
 }
 void nortos()
 {
