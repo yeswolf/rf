@@ -30,10 +30,6 @@ TEST_CASE("Display")
 {
   SECTION("Simulator")
   {
-//    Adafruit_SSD1306 *display = new Adafruit_SSD1306(&hspi1);
-//    BootScreen *b = new BootScreen(display);
-//    NavigationController nav;
-//    MainMenuScreen menu(display);
     DesktopKeyboardInputSource kbd;
     KeyboardInputSource skbd(GPIOA, GPIO_PIN_1);
     display.clearDisplay();

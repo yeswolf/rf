@@ -18,8 +18,6 @@
 #include <menu/screens/FreqScreen.h>
 #include <menu/screens/AudioSettingsScreen.h>
 #include <drivers/SystemDriver.h>
-#include <FreeRTOS.h>
-#include <queue.h>
 
 extern Adafruit_SSD1306 display;
 extern NavigationController nav;
@@ -39,5 +37,4 @@ extern AK4954 codec;
 
 extern SystemDriver sys;
 
-extern QueueHandle_t encoderQueue;
 #endif //MARI_GLOBALS_H

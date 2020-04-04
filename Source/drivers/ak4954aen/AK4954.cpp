@@ -7,6 +7,7 @@
 #include <i2c.h>
 #include <drivers/common/hal_config.h>
 #include <drivers/common/BitUtils.h>
+#include <common/Settings.h>
 
 #endif
 
@@ -17,7 +18,7 @@ AK4954::AK4954() = default;
 
 void AK4954::Init()
 {
-  this->i2c = new I2CDriver(&MAIN_I2C, AK4954_I2C_ADDR, true);
+  this->i2c = new I2CDriver(&MAIN_I2C, AK4954_I2C_ADDR, false);
 }
 
 

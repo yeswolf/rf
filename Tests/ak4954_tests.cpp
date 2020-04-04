@@ -48,9 +48,9 @@ TEST_CASE("Loopback", "[AK4954]")
     codec.SetAlternateOutputVolume(true);
     REQUIRE(codec.getI2C()->registers[MODE_CONTROL_3_REG][0] == 0x00);
 
-    codec.SetOutputVolume(0b00100000, 0b00100001);
-    REQUIRE(codec.getI2C()->registers[OUTPUT_VOLUME_LEFT_REG][0] == 0x20);
-    REQUIRE(codec.getI2C()->registers[OUTPUT_VOLUME_RIGHT_REG][0] == 0x21);
+    codec.SetOutputVolume(30, 30);
+    REQUIRE(codec.getI2C()->registers[OUTPUT_VOLUME_LEFT_REG][0] == 0b01100100);
+    REQUIRE(codec.getI2C()->registers[OUTPUT_VOLUME_RIGHT_REG][0] == 0b01100100);
     codec.SetMicAmp(true, true);
     codec.SetDacPower(true);
     codec.SetFilterPower(true);

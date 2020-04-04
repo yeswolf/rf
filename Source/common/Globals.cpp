@@ -8,6 +8,7 @@
 #else
 #include <spi.h>
 #include <usart.h>
+#include <drivers/common/hal_config.h>
 #include "stm32f1xx_hal.h"
 #endif
 
@@ -30,4 +31,3 @@ SerialKeyboardInputSource serialKbd;
 A7190 rf;
 Logger logger(&huart2);
 AK4954 codec;
-QueueHandle_t encoderQueue;

@@ -6,6 +6,7 @@
 #include <string>
 #include <common/Globals.h>
 #include <task.h>
+#include <queue.h>
 #include <i2s.h>
 #include <cmsis_os2.h>
 #include <usart.h>
@@ -54,15 +55,21 @@ enum State {
 
 State state;
 Mode mode;
-
+QueueHandle_t encoderQueue;
 void HAL_I2C_MemTxCpltCallback(I2C_HandleTypeDef *hi2c)
 {
-  codec.getI2C()->Finish();
+  if (hi2c->Instance == I2C1)
+  {
+    codec.getI2C()->Finish();
+  }
 }
 
 void HAL_I2C_MemRxCpltCallback(I2C_HandleTypeDef *hi2c)
 {
-  codec.getI2C()->Finish();
+  if (hi2c->Instance == I2C1)
+  {
+    codec.getI2C()->Finish();
+  }
 }
 
 void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s)
@@ -168,15 +175,6 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
   rf.Finish();
 }
-/**
-  * @brief  Period elapsed callback in non blocking mode
-  * @note   This function is called  when TIM1 interrupt took place, inside
-  * HAL_TIM_IRQHandler(). It makes a direct call to HAL_IncTick() to increment
-  * a global variable "uwTick" used as application time base.
-  * @param  htim : TIM handle
-  * @retval None
-  */
-
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
   /* USER CODE BEGIN Callback 0 */
@@ -194,11 +192,12 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
 {
   if (htim->Instance == TIM1)
   {
-//    nav.itr(ENCODER);
-    uint8_t value = 0;
-    xQueueSendFromISR(encoderQueue, &value, NULL);
+    uint8_t dummy = 0;
+    xQueueSendFromISR(encoderQueue, &dummy, NULL);
+
   }
 }
+
 void SerialTask(void *pvParameters)
 {
   for (;;)
@@ -278,6 +277,7 @@ void DisplayTask(void *pvParameters)
     vTaskDelay(1000);
   }
 }
+
 void TransmitReceiveTask(void *pvParameters)
 {
   mode = TX;
@@ -287,9 +287,6 @@ void TransmitReceiveTask(void *pvParameters)
   rf.StrobeCmd(CMD_STBY);
   rf.SetCH(channel);
   rf.SetFifoLen(500);
-  codec.Init();
-  codec.SetClocksUp();
-  codec.Loopback();
   if (mode == TX)
   {
     HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) audioBuffer, DOUBLE_BUFFER_LENGTH);
@@ -389,15 +386,21 @@ void TransmitReceiveTask(void *pvParameters)
 
 void ButtonThread(void *argument)
 {
-  uint8_t value = 0;
+
+  uint8_t dummy = 0;
   for (;;)
   {
     nav.itr(KEYBOARD);
-    if (xQueueReceiveFromISR(encoderQueue, &value, NULL) == pdTRUE)
+    if (xQueueReceive(encoderQueue, &dummy, NULL) == pdTRUE)
     {
       nav.itr(ENCODER);
+      uint8_t speed = 1;
+      codec.SetFilterPower(false);
+      codec.SetOutputVolume(1, 1);
+      codec.SetFilterPower(true);
+
     }
-    osDelay(1);
+//    osDelay(1);
   }
 }
 
@@ -405,13 +408,18 @@ void queues()
 {
   encoderQueue = xQueueCreate(5, sizeof(uint8_t));
 }
+
 void rtos()
 {
-  xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 1280, NULL, configMAX_PRIORITIES - 1, NULL);
-  xTaskCreate(DisplayTask, "DisplayTask", 1280, NULL, configMAX_PRIORITIES - 1, NULL);
-//  xTaskCreate(SerialTask, "SerialTask", 1280, NULL, configMAX_PRIORITIES - 1, NULL);
-  xTaskCreate(ButtonThread, "ButtonThread", 512, NULL, configMAX_PRIORITIES - 1, NULL);
-
+//  xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
+  xTaskCreate(ButtonThread, "ButtonThread", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
+  xTaskCreate(DisplayTask, "DisplayTask", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
+  size_t freeHeapSize = xPortGetFreeHeapSize();
+  HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) audioBuffer, DOUBLE_BUFFER_LENGTH);
+  codec.Init();
+  codec.SetClocksUp();
+  codec.Loopback();
+  codec.SetOutputVolume(1, 1);
 }
 void nortos()
 {

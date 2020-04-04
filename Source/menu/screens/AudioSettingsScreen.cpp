@@ -78,12 +78,7 @@ AudioSettingsScreen::AudioSettingsScreen(Adafruit_SSD1306 *graphics) : MenuScree
   miOutputVolume->change = [this](bool fwd) -> void {
     uint8_t speed = 1;
     settings.outputVolume += fwd ? (settings.outputVolume < 100 ? speed : 0) : (settings.outputVolume > 0 ? -speed : 0);
-//      codec.SetHeadphonesAmp(false, false);
-//      codec.SetFilterPower(false);
-    codec.SetHeadphonesAmp(false, false);
-//    codec.SetOutputVolume(settings.outputVolume, settings.outputVolume);
-//      codec.SetFilterPower(true);
-//      codec.SetHeadphonesAmp(true, true);
+
   };
   miOutputVolume->render = [this]() -> void {
     this->getGraphics()->print(" = ");
