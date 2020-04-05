@@ -111,7 +111,7 @@ void AK4954::Loopback()
 {
   SetMicSource(LINE_IN);
   SetMicPower(true, 1);
-  SetMicGain(0b00000000);
+  SetMicGain(0b00000001);
   SetPath(0, 1, 1, 1);
   SetMicAmp(true, true);
   SetDacPower(true);
