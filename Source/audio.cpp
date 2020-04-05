@@ -11,7 +11,7 @@
 #include <cmsis_os2.h>
 #include <usart.h>
 #include <spi.h>
-
+#include <i2c.h>
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -180,7 +180,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
   /* USER CODE BEGIN Callback 0 */
 
   /* USER CODE END Callback 0 */
-  if (htim->Instance == TIM8)
+  if (htim->Instance == TIM7)
   {
     sys.TickInc();
   }
@@ -386,7 +386,9 @@ void TransmitReceiveTask(void *pvParameters)
 
 void ButtonThread(void *argument)
 {
-
+  codec.Init();
+  codec.SetClocksUp();
+  codec.Loopback();
   uint8_t dummy = 0;
   for (;;)
   {
@@ -394,13 +396,7 @@ void ButtonThread(void *argument)
     if (xQueueReceive(encoderQueue, &dummy, NULL) == pdTRUE)
     {
       nav.itr(ENCODER);
-      uint8_t speed = 1;
-      codec.SetFilterPower(false);
-      codec.SetOutputVolume(1, 1);
-      codec.SetFilterPower(true);
-
     }
-//    osDelay(1);
   }
 }
 
@@ -411,15 +407,10 @@ void queues()
 
 void rtos()
 {
-//  xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
+  xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
   xTaskCreate(ButtonThread, "ButtonThread", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
   xTaskCreate(DisplayTask, "DisplayTask", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
   size_t freeHeapSize = xPortGetFreeHeapSize();
-  HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) audioBuffer, DOUBLE_BUFFER_LENGTH);
-  codec.Init();
-  codec.SetClocksUp();
-  codec.Loopback();
-  codec.SetOutputVolume(1, 1);
 }
 void nortos()
 {

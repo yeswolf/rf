@@ -9,6 +9,7 @@
 #include "stm32f1xx_hal.h"
 #include <drivers/ak4954aen/AK4954.h>
 #include <drivers/SystemDriver.h>
+#include <drivers/common/hal_config.h>
 #include <common/Globals.h>
 void rtos();
 void nortos();
