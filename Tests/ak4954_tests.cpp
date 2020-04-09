@@ -24,46 +24,49 @@ TEST_CASE("Utils")
 TEST_CASE("Loopback", "[AK4954]")
 {
   codec.Init();
-  SECTION("Loopback")
+  codec.SetClocksUp();
+  codec.SetMicPower(true, 2);
+  codec.SetMicGain(0b00000110);
+  REQUIRE(codec.getI2C()->registers[SIGNAL_SELECT_1_REG][0] == 0x1e);
+  codec.SetMicSource(LINE_IN);
+  REQUIRE(codec.getI2C()->registers[SIGNAL_SELECT_2_REG][0] == 0x0a);
+  codec.SetPath(0, 1, 1, 1);
+  REQUIRE(codec.getI2C()->registers[DIGITAL_FILTER_MODE_REG][0] == 0x07);
+  codec.SetAutoLevelConrol(false);
+  REQUIRE(codec.getI2C()->registers[ALC_MODE_CONTROL_1][0] == 0x00);
+  codec.SetAlternateInputVolume(true);
+  REQUIRE(codec.getI2C()->registers[MODE_CONTROL_3_REG][0] == 0x00);
+  codec.SetInputVolume(INPUT_VOLUME_ZERO_DB_VALUE, INPUT_VOLUME_MIN_DB_VALUE);
+  REQUIRE(codec.getI2C()->registers[INPUT_VOLUME_LEFT_REG][0] == INPUT_VOLUME_ZERO_DB_VALUE);
+  REQUIRE(codec.getI2C()->registers[INPUT_VOLUME_RIGHT_REG][0] == INPUT_VOLUME_MIN_DB_VALUE);
+  codec.SetAlternateOutputVolume(true);
+  REQUIRE(codec.getI2C()->registers[MODE_CONTROL_3_REG][0] == 0x00);
+  codec.SetOutputVolume(OUTPUT_VOLUME_ZERO_DB_VALUE, OUTPUT_VOLUME_ZERO_DB_VALUE);
+  REQUIRE(codec.getI2C()->registers[OUTPUT_VOLUME_LEFT_REG][0] == OUTPUT_VOLUME_ZERO_DB_VALUE);
+  REQUIRE(codec.getI2C()->registers[OUTPUT_VOLUME_RIGHT_REG][0] == OUTPUT_VOLUME_ZERO_DB_VALUE);
+  codec.SetMicAmp(true, true);
+  codec.SetDacPower(true);
+  codec.SetFilterPower(true);
+  REQUIRE(codec.getI2C()->registers[POWER_MAN_1_REG][0] == 0xc7);
+  codec.SetHeadphonesAmp(true, true);
+  REQUIRE(codec.getI2C()->registers[POWER_MAN_2_REG][0] == 0x34);
+}
+
+TEST_CASE("Input volume", "[AK4954]"){
+  codec.Init();
+  SECTION("Gain")
   {
-    codec.SetClocksUp();
-    codec.SetMicPower(true, 2);
-    codec.SetMicGain(0b00000110);
-    REQUIRE(codec.getI2C()->registers[SIGNAL_SELECT_1_REG][0] == 0x1e);
-    codec.SetMicSource(LINE_IN);
-    REQUIRE(codec.getI2C()->registers[SIGNAL_SELECT_2_REG][0] == 0x0a);
-    codec.SetPath(0, 1, 1, 1);
-    REQUIRE(codec.getI2C()->registers[DIGITAL_FILTER_MODE_REG][0] == 0x07);
-
-    codec.SetAutoLevelConrol(false);
-    REQUIRE(codec.getI2C()->registers[ALC_MODE_CONTROL_1][0] == 0x00);
-
-    codec.SetAlternateInputVolume(true);
-    REQUIRE(codec.getI2C()->registers[MODE_CONTROL_3_REG][0] == 0x00);
-
-    codec.SetInputVolume(INPUT_VOLUME_ZERO_DB_VALUE, INPUT_VOLUME_MIN_DB_VALUE);
-    REQUIRE(codec.getI2C()->registers[INPUT_VOLUME_LEFT_REG][0] == INPUT_VOLUME_ZERO_DB_VALUE);
-    REQUIRE(codec.getI2C()->registers[INPUT_VOLUME_RIGHT_REG][0] == INPUT_VOLUME_MIN_DB_VALUE);
-
-    codec.SetAlternateOutputVolume(true);
-    REQUIRE(codec.getI2C()->registers[MODE_CONTROL_3_REG][0] == 0x00);
-
-    codec.SetOutputVolume(OUTPUT_VOLUME_ZERO_DB_VALUE, OUTPUT_VOLUME_ZERO_DB_VALUE);
-    REQUIRE(codec.getI2C()->registers[OUTPUT_VOLUME_LEFT_REG][0] == OUTPUT_VOLUME_ZERO_DB_VALUE);
-    REQUIRE(codec.getI2C()->registers[OUTPUT_VOLUME_RIGHT_REG][0] == OUTPUT_VOLUME_ZERO_DB_VALUE);
-    codec.SetMicAmp(true, true);
-    codec.SetDacPower(true);
-    codec.SetFilterPower(true);
-    REQUIRE(codec.getI2C()->registers[POWER_MAN_1_REG][0] == 0xc7);
-    codec.SetHeadphonesAmp(true, true);
-    REQUIRE(codec.getI2C()->registers[POWER_MAN_2_REG][0] == 0x34);
+    codec.SetMicGain(INPUT_GAIN_20DB);
+    REQUIRE(codec.getI2C()->registers[SIGNAL_SELECT_1_REG][0] == 0b00000010);
+    codec.SetMicGain(INPUT_GAIN_0DB);
+    REQUIRE(codec.getI2C()->registers[SIGNAL_SELECT_1_REG][0] == 4);
   }
 }
 
 TEST_CASE("Clocks", "[AK4954]")
 {
   codec.Init();
-  SECTION("Clocks")
+  SECTION("Clocks up")
   {
     codec.SetClocksUp();
     REQUIRE(codec.getI2C()->registers[POWER_MAN_1_REG][0] == 0x40);
@@ -80,7 +83,6 @@ TEST_CASE("Beep", "[AK4954]")
     codec.Init();
     REQUIRE(codec.getI2C() != nullptr);
   }
-
   SECTION("Beep Empty")
   {
     REQUIRE(codec.getI2C()->registers[BEEP_VOLUME_REG][0] == 0x00);
@@ -89,7 +91,6 @@ TEST_CASE("Beep", "[AK4954]")
     codec.Beep(false);
     REQUIRE(codec.getI2C()->registers[BEEP_VOLUME_REG][0] == 0x00);
   }
-
   SECTION("Beep With Volume")
   {
     codec.SetBeepVolume(0b00010100);
@@ -99,10 +100,4 @@ TEST_CASE("Beep", "[AK4954]")
     codec.Beep(false);
     REQUIRE(codec.getI2C()->registers[BEEP_VOLUME_REG][0] == 0b00010100);
   }
-
-  SECTION("Loopback")
-  {
-    codec.Loopback();
-  }
-
 }
