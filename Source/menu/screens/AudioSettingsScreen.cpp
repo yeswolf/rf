@@ -5,6 +5,7 @@
 #include <common/Localization.h>
 #include <common/Settings.h>
 #include <common/Globals.h>
+#include <drivers/ak4954aen/AK4954reg.h>
 #include "AudioSettingsScreen.h"
 
 AudioSettingsScreen::AudioSettingsScreen(Adafruit_SSD1306 *graphics) : MenuScreen(graphics)
@@ -34,14 +35,17 @@ AudioSettingsScreen::AudioSettingsScreen(Adafruit_SSD1306 *graphics) : MenuScree
     miInputVolume->toggle();
   };
   miInputVolume->change = [this](bool fwd) -> void {
-    settings.inputVolume += fwd ? -1 : 1;
+    uint8_t speed = 2;
+    settings.inputVolume += fwd ? (settings.inputVolume > INPUT_VOLUME_MIN_DB_VALUE ? -speed : 0) :(settings.inputVolume < INPUT_VOLUME_MAX_DB_VALUE ? speed : 0);
     codec.SetFilterPower(false);
     codec.SetInputVolume(settings.inputVolume, settings.inputVolume);
     codec.SetFilterPower(true);
   };
   miInputVolume->render = [this]() -> void {
-    this->getGraphics()->print(" = ");
-    this->getGraphics()->print(settings.inputVolume);
+    this->getGraphics()->print("=");
+    double dbValue = INPUT_VOLUME_DB_MIN + (double)(settings.inputVolume - INPUT_VOLUME_MIN_DB_VALUE)*INPUT_VOLUME_STEP;
+    this->getGraphics()->print(dbValue);
+    this->getGraphics()->print("db");
   };
   addMenuItem(miInputVolume);
   MenuItem *miOutputSource = new MenuItem(ID_OUTPUT_SOURCE);
@@ -77,12 +81,14 @@ AudioSettingsScreen::AudioSettingsScreen(Adafruit_SSD1306 *graphics) : MenuScree
   };
   miOutputVolume->change = [this](bool fwd) -> void {
     uint8_t speed = 1;
-    settings.outputVolume += fwd ? (settings.outputVolume < 100 ? speed : 0) : (settings.outputVolume > 0 ? -speed : 0);
+    settings.outputVolume += fwd ? (settings.outputVolume < OUTPUT_VOLUME_MIN_DB_VALUE ? speed : 0) : (settings.outputVolume > OUTPUT_VOLUME_MAX_DB_VALUE ? -speed : 0);
     codec.SetOutputVolume(settings.outputVolume, settings.outputVolume);
   };
   miOutputVolume->render = [this]() -> void {
-    this->getGraphics()->print(" = ");
-    this->getGraphics()->print(settings.outputVolume);
+    this->getGraphics()->print("=");
+    double dbValue = OUTPUT_VOLUME_DB_MAX - (double)settings.outputVolume*OUTPUT_VOLUME_STEP;
+    this->getGraphics()->print(dbValue);
+    this->getGraphics()->print("db");
   };
   addMenuItem(miOutputVolume);
   addMenuItem(new MenuItem(ID_EQ));

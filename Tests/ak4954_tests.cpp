@@ -41,16 +41,16 @@ TEST_CASE("Loopback", "[AK4954]")
     codec.SetAlternateInputVolume(true);
     REQUIRE(codec.getI2C()->registers[MODE_CONTROL_3_REG][0] == 0x00);
 
-    codec.SetInputVolume(180, 190);
-    REQUIRE(codec.getI2C()->registers[INPUT_VOLUME_LEFT_REG][0] == 0b10110100);
-    REQUIRE(codec.getI2C()->registers[INPUT_VOLUME_RIGHT_REG][0] == 0b10111110);
+    codec.SetInputVolume(INPUT_VOLUME_ZERO_DB_VALUE, INPUT_VOLUME_MIN_DB_VALUE);
+    REQUIRE(codec.getI2C()->registers[INPUT_VOLUME_LEFT_REG][0] == INPUT_VOLUME_ZERO_DB_VALUE);
+    REQUIRE(codec.getI2C()->registers[INPUT_VOLUME_RIGHT_REG][0] == INPUT_VOLUME_MIN_DB_VALUE);
 
     codec.SetAlternateOutputVolume(true);
     REQUIRE(codec.getI2C()->registers[MODE_CONTROL_3_REG][0] == 0x00);
 
-    codec.SetOutputVolume(30, 30);
-    REQUIRE(codec.getI2C()->registers[OUTPUT_VOLUME_LEFT_REG][0] == 0b01100100);
-    REQUIRE(codec.getI2C()->registers[OUTPUT_VOLUME_RIGHT_REG][0] == 0b01100100);
+    codec.SetOutputVolume(OUTPUT_VOLUME_ZERO_DB_VALUE, OUTPUT_VOLUME_ZERO_DB_VALUE);
+    REQUIRE(codec.getI2C()->registers[OUTPUT_VOLUME_LEFT_REG][0] == OUTPUT_VOLUME_ZERO_DB_VALUE);
+    REQUIRE(codec.getI2C()->registers[OUTPUT_VOLUME_RIGHT_REG][0] == OUTPUT_VOLUME_ZERO_DB_VALUE);
     codec.SetMicAmp(true, true);
     codec.SetDacPower(true);
     codec.SetFilterPower(true);

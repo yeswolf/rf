@@ -221,18 +221,8 @@ void AK4954::SetFilterPower(bool on)
 
 void AK4954::SetOutputVolume(uint8_t leftVolume, uint8_t rightVolume)
 {
-  uint8_t leftValue = (double)(100-leftVolume) * 0x90/100.0;
-  uint8_t rightValue = (double)(100-rightVolume) * 0x90/100.0;
-  if (leftValue == 0)
-  {
-    leftValue = 1;
-  }
-  if (rightValue == 0)
-  {
-    rightValue = 1;
-  }
-  this->i2c->Write(OUTPUT_VOLUME_LEFT_REG, &leftValue, 1);
-  this->i2c->Write(OUTPUT_VOLUME_RIGHT_REG, &rightValue, 1);
+  this->i2c->Write(OUTPUT_VOLUME_LEFT_REG, &leftVolume, 1);
+  this->i2c->Write(OUTPUT_VOLUME_RIGHT_REG, &rightVolume, 1);
 }
 
 void AK4954::SetAlternateOutputVolume(bool on)

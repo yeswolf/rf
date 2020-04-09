@@ -6,6 +6,7 @@
 #define MARI_SETTINGS_H
 
 #include <cstdint>
+#include <drivers/ak4954aen/AK4954reg.h>
 
 enum Mode {
   TX,
@@ -29,8 +30,8 @@ public:
   bool mute;
   Input inputSource = LINEIN;
   Output outputSource = HEADPHONES;
-  uint8_t inputVolume = 0;
-  uint8_t outputVolume = 90;
+  uint8_t inputVolume = INPUT_VOLUME_ZERO_DB_VALUE;
+  uint8_t outputVolume = OUTPUT_VOLUME_ZERO_DB_VALUE;
   void save();
   void load();
 };

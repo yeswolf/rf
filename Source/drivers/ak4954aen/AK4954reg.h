@@ -86,9 +86,19 @@ extern "C" {
 
 #define INPUT_VOLUME_LEFT_REG             0x0d
 #define INPUT_VOLUME_RIGHT_REG            0x0e
+#define INPUT_VOLUME_MAX_DB_VALUE         0xf1
+#define INPUT_VOLUME_MIN_DB_VALUE         0x05
+#define INPUT_VOLUME_ZERO_DB_VALUE        0x91
+#define INPUT_VOLUME_DB_MIN               -52.5
+#define INPUT_VOLUME_STEP                 0.375
 
 #define OUTPUT_VOLUME_LEFT_REG            0x13
 #define OUTPUT_VOLUME_RIGHT_REG           0x14
+#define OUTPUT_VOLUME_MAX_DB_VALUE        0x00
+#define OUTPUT_VOLUME_MIN_DB_VALUE        0x8f
+#define OUTPUT_VOLUME_ZERO_DB_VALUE       0x0c
+#define OUTPUT_VOLUME_DB_MAX              6.0
+#define OUTPUT_VOLUME_STEP                0.5
 
 #define BEEP_FREQUENCY_REG                0x15
 #define BPCNT_BIT                         1 << 7
