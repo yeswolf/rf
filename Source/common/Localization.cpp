@@ -14,6 +14,7 @@ LocalizedItem en[] = {
     {ID_ABOUT,         "About"},
 
     {ID_INPUT_SOURCE,  "Input Source"},
+    {ID_INPUT_GAIN,    "Input Gain"},
     {ID_INPUT_VOLUME,  "Input Volume"},
     {ID_OUTPUT_SOURCE, "Output Source"},
     {ID_OUTPUT_VOLUME, "Output Volume"},

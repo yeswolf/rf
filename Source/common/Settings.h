@@ -30,6 +30,7 @@ public:
   bool mute;
   Input inputSource = LINEIN;
   Output outputSource = HEADPHONES;
+  uint8_t inputGain = INPUT_GAIN_0DB;
   uint8_t inputVolume = INPUT_VOLUME_ZERO_DB_VALUE;
   uint8_t outputVolume = OUTPUT_VOLUME_ZERO_DB_VALUE;
   void save();

@@ -35,6 +35,13 @@ extern "C" {
 #define MGAIN1_BIT                        1 << 1
 #define MGAIN0_BIT                        1 << 0
 
+#define INPUT_GAIN_0DB                    4
+#define INPUT_GAIN_6DB                    0
+#define INPUT_GAIN_13DB                   1
+#define INPUT_GAIN_20DB                   2
+#define INPUT_GAIN_26DB                   3
+
+
 #define SIGNAL_SELECT_2_REG               0x03
 #define SLG1_BIT                          1 << 7
 #define SLG0_BIT                          1 << 6

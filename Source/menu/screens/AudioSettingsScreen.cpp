@@ -30,6 +30,39 @@ AudioSettingsScreen::AudioSettingsScreen(Adafruit_SSD1306 *graphics) : MenuScree
     }
   };
   addMenuItem(miInputSource);
+  MenuItem *miInputGain = new MenuItem(ID_INPUT_GAIN);
+  miInputGain->click = [miInputGain]()-> void {
+    miInputGain->toggle();
+  };
+  miInputGain->change = [this](bool fwd) -> void {
+    uint8_t speed = 1;
+    settings.inputGain += fwd ? (settings.inputGain < INPUT_GAIN_0DB ? speed : 0) : (settings.inputGain > INPUT_GAIN_6DB ? -speed : 0);
+    codec.SetMicGain(settings.inputGain);
+  };
+  miInputGain->render = [this]() -> void {
+    this->getGraphics()->print("=");
+    uint8_t dbValue = 0;
+    switch (settings.inputGain){
+      case INPUT_GAIN_0DB:
+        dbValue = 0;
+        break;
+      case INPUT_GAIN_6DB:
+        dbValue = 6;
+        break;
+      case INPUT_GAIN_13DB:
+        dbValue = 13;
+        break;
+      case INPUT_GAIN_20DB:
+        dbValue = 20;
+        break;
+      case INPUT_GAIN_26DB:
+        dbValue = 26;
+    }
+    this->getGraphics()->print(dbValue);
+    this->getGraphics()->print("db");
+
+  };
+  addMenuItem(miInputGain);
   MenuItem *miInputVolume = new MenuItem(ID_INPUT_VOLUME);
   miInputVolume->click = [miInputVolume]() -> void {
     miInputVolume->toggle();
