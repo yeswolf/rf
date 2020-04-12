@@ -7,7 +7,6 @@
 MenuItem::MenuItem(uint8_t id) : id(id) {
   this->editable = false;
   this->saved = [](void)->void {
-    settings.save();
   };
 }
 
@@ -17,5 +16,6 @@ void MenuItem::toggle()
   if (!this->editable)
   {
     saved();
+    settings.save();
   }
 }

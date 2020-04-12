@@ -41,6 +41,13 @@ extern "C" {
 #define INPUT_GAIN_20DB                   2
 #define INPUT_GAIN_26DB                   3
 
+enum InputGain {
+  DB0,
+  DB6,
+  DB13,
+  DB20,
+  DB26
+};
 
 #define SIGNAL_SELECT_2_REG               0x03
 #define SLG1_BIT                          1 << 7
