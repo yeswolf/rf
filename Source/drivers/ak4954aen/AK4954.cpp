@@ -254,3 +254,11 @@ void AK4954::SetAutoLevelConrol(bool on)
   bits(&result, ALC_BIT, on);
   this->i2c->Write(ALC_MODE_CONTROL_1, &result, 1);
 }
+
+void AK4954::SoftMute(bool muted)
+{
+  uint8_t result = 0;
+  this->i2c->Read(MODE_CONTROL_3_REG, &result, 1);
+  bits(&result, SMUTE_BIT, muted);
+  this->i2c->Write(MODE_CONTROL_3_REG, &result, 1);
+}

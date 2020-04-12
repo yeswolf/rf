@@ -48,6 +48,7 @@ MainMenuScreen::MainMenuScreen(Adafruit_SSD1306 *graphics) : MenuScreen(graphics
   };
   miMute->change = [this](bool fwd) -> void {
     settings.mute = fwd;
+    codec.SoftMute(settings.mute);
   };
   miMute->render = [this]() -> void {
     this->getGraphics()->print(" = ");

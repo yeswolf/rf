@@ -68,6 +68,8 @@ public:
   void SetAutoLevelConrol(bool on);
 
   void Loopback();
+
+  void SoftMute(bool muted);
 };
 #ifdef __cplusplus
 }
