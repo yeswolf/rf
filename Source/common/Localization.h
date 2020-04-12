@@ -25,7 +25,7 @@ enum LC_ID {
   ID_INPUT_VOLUME,
   ID_OUTPUT_SOURCE,
   ID_OUTPUT_VOLUME,
-  ID_EQ,
+  ID_EQUALIZER,
 
   ID_LINE_IN,
   ID_MIC_IN,
@@ -33,6 +33,12 @@ enum LC_ID {
   ID_SPEAKERS,
   ID_HEADPHONES,
   ID_LINE_OUT,
+  ID_EQ,
+  ID_RX,
+  ID_TX,
+  ID_ON,
+  ID_OFF,
+  ID_DB
 };
 
 struct LocalizedItem {

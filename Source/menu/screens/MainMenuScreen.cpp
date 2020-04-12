@@ -25,14 +25,14 @@ MainMenuScreen::MainMenuScreen(Adafruit_SSD1306 *graphics) : MenuScreen(graphics
     settings.mode = fwd ? RX : TX;
   };
   miMode->render = [this]() -> void {
-    this->getGraphics()->print(" = ");
+    this->getGraphics()->print(L(ID_EQ));
     switch (settings.mode)
     {
       case RX:
-        this->getGraphics()->print("RX");
+        this->getGraphics()->print(L(ID_RX));
         break;
       case TX:
-        this->getGraphics()->print("TX");
+        this->getGraphics()->print(L(ID_TX));
         break;
     }
   };
@@ -52,7 +52,7 @@ MainMenuScreen::MainMenuScreen(Adafruit_SSD1306 *graphics) : MenuScreen(graphics
   };
   miMute->render = [this]() -> void {
     this->getGraphics()->print(" = ");
-    this->getGraphics()->print(settings.mute ? "ON" : "OFF");
+    this->getGraphics()->print(settings.mute ? L(ID_ON) : L(ID_OFF));
   };
   addMenuItem(miMute);
   addMenuItem(new MenuItem(ID_ABOUT));

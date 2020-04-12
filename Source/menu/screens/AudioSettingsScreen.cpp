@@ -18,7 +18,7 @@ AudioSettingsScreen::AudioSettingsScreen(Adafruit_SSD1306 *graphics) : MenuScree
     settings.inputSource = fwd ? LINEIN : MIC;
   };
   miInputSource->render = [this]() -> void {
-    this->getGraphics()->print(" = ");
+    this->getGraphics()->print(L(ID_EQ));
     switch (settings.inputSource)
     {
       case LINEIN:
@@ -40,7 +40,7 @@ AudioSettingsScreen::AudioSettingsScreen(Adafruit_SSD1306 *graphics) : MenuScree
 
   };
   miInputGain->render = [this]() -> void {
-    this->getGraphics()->print("=");
+    this->getGraphics()->print(L(ID_EQ));
     uint8_t dbValue = 0;
     switch (settings.inputGain)
     {
@@ -60,7 +60,7 @@ AudioSettingsScreen::AudioSettingsScreen(Adafruit_SSD1306 *graphics) : MenuScree
         dbValue = 26;
     }
     this->getGraphics()->print(dbValue);
-    this->getGraphics()->print("db");
+    this->getGraphics()->print(L(ID_DB));
   };
   miInputGain->saved = [this]() -> void {
     uint8_t value = DB0;
@@ -97,11 +97,11 @@ AudioSettingsScreen::AudioSettingsScreen(Adafruit_SSD1306 *graphics) : MenuScree
     codec.SetInputVolume(settings.inputVolume, settings.inputVolume);
   };
   miInputVolume->render = [this]() -> void {
-    this->getGraphics()->print("=");
+    this->getGraphics()->print(L(ID_EQ));
     double dbValue =
         INPUT_VOLUME_DB_MIN + (double) (settings.inputVolume - INPUT_VOLUME_MIN_DB_VALUE) * INPUT_VOLUME_STEP;
     this->getGraphics()->print(dbValue);
-    this->getGraphics()->print("db");
+    this->getGraphics()->print(L(ID_DB));
   };
   addMenuItem(miInputVolume);
   MenuItem *miOutputSource = new MenuItem(ID_OUTPUT_SOURCE);
@@ -116,7 +116,7 @@ AudioSettingsScreen::AudioSettingsScreen(Adafruit_SSD1306 *graphics) : MenuScree
     }
   };
   miOutputSource->render = [this]() -> void {
-    this->getGraphics()->print(" = ");
+    this->getGraphics()->print(L(ID_EQ));
     switch (settings.outputSource)
     {
       case SPEAKERS:
@@ -142,13 +142,13 @@ AudioSettingsScreen::AudioSettingsScreen(Adafruit_SSD1306 *graphics) : MenuScree
     codec.SetOutputVolume(settings.outputVolume, settings.outputVolume);
   };
   miOutputVolume->render = [this]() -> void {
-    this->getGraphics()->print("=");
+    this->getGraphics()->print(L(ID_EQ));
     double dbValue = OUTPUT_VOLUME_DB_MAX - (double) settings.outputVolume * OUTPUT_VOLUME_STEP;
     this->getGraphics()->print(dbValue);
-    this->getGraphics()->print("db");
+    this->getGraphics()->print(L(ID_DB));
   };
   addMenuItem(miOutputVolume);
-  addMenuItem(new MenuItem(ID_EQ));
+  addMenuItem(new MenuItem(ID_EQUALIZER));
 
 }
 

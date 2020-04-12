@@ -129,6 +129,7 @@ TEST_CASE("Display")
         SDL_RenderPresent(m.renderer);
       }
       sys.TickInc();
+      SDL_Delay(1);
 
     }
 
