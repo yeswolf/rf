@@ -18,6 +18,10 @@
 #include <menu/screens/FreqScreen.h>
 #include <menu/screens/AudioSettingsScreen.h>
 #include <drivers/SystemDriver.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
+extern Settings settings;
 
 extern Adafruit_SSD1306 display;
 extern NavigationController nav;
@@ -36,5 +40,7 @@ extern Logger logger;
 extern AK4954 codec;
 
 extern SystemDriver sys;
-
+#ifdef __cplusplus
+}
+#endif
 #endif //MARI_GLOBALS_H

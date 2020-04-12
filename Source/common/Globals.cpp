@@ -14,6 +14,8 @@
 
 #include "Globals.h"
 
+Settings settings;
+
 Adafruit_SSD1306 display(&hspi3);
 SystemDriver sys;
 

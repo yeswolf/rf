@@ -4,7 +4,9 @@
 
 #ifndef MARI_HAL_CONFIG_H
 #define MARI_HAL_CONFIG_H
-
+#ifdef __cplusplus
+extern "C" {
+#endif
 #define DISPLAY_SPI             hspi3
 #define DISPLAY_CS_PORT         GPIOC
 #define DISPLAY_CS_PIN          GPIO_PIN_7
@@ -19,5 +21,7 @@
 
 #define AK4954_I2C_ADDR         0x24
 #define FLASH_ADDR              0xA0
-
+#ifdef __cplusplus
+}
+#endif
 #endif //MARI_HAL_CONFIG_H

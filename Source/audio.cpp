@@ -386,6 +386,7 @@ void TransmitReceiveTask(void *pvParameters)
 
 void ButtonThread(void *argument)
 {
+  settings.load();
   codec.Init();
   codec.SetClocksUp();
   codec.Loopback();
