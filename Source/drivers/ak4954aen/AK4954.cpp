@@ -262,3 +262,28 @@ void AK4954::SoftMute(bool muted)
   bits(&result, SMUTE_BIT, muted);
   this->i2c->Write(MODE_CONTROL_3_REG, &result, 1);
 }
+
+void AK4954::SetHighPassFilter(bool on)
+{
+  uint8_t result = 0;
+  this->i2c->Read(DIGITAL_FILTER_SELECT1, &result, 1);
+  bits(&result, HPFAD_BIT, on);
+  this->i2c->Write(DIGITAL_FILTER_SELECT1, &result, 1);
+}
+
+void AK4954::SetAdcSharpRollOffFilter(bool shortDelay)
+{
+  uint8_t result = 0;
+  this->i2c->Read(DIGITAL_FILTER_SELECT1, &result, 1);
+  bits(&result, SDAD_BIT, shortDelay);
+  this->i2c->Write(DIGITAL_FILTER_SELECT1, &result, 1);
+}
+
+void AK4954::SetHighPassCutOffFrequency(uint8_t cutoff)
+{
+  uint8_t result = 0;
+  this->i2c->Read(DIGITAL_FILTER_SELECT1, &result, 1);
+  bits(&result, HPFC0_BIT, bitg(cutoff, 1 << 0));
+  bits(&result, HPFC1_BIT, bitg(cutoff, 1 << 1));
+  this->i2c->Write(DIGITAL_FILTER_SELECT1, &result, 1);
+}

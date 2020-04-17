@@ -16,6 +16,7 @@ EventType DesktopKeyboardInputSource::acceptableType()
 
 void DesktopKeyboardInputSource::event(Event *event)
 {
+  SDL_Scancode lastCode = lastEvent.key.keysym.scancode;
   switch (lastCode)
   {
     case SDL_SCANCODE_RETURN:
@@ -36,5 +37,22 @@ void DesktopKeyboardInputSource::event(Event *event)
       event->setDirection(BACKWARD);
     }
       break;
+  }
+  switch (lastEvent.type)
+  {
+    case SDL_MOUSEWHEEL:
+    {
+      bool up = lastEvent.wheel.y > 0;
+      if (up)
+      {
+        event->setType(ENCODER);
+        event->setDirection(BACKWARD);
+
+      }else{
+        event->setType(ENCODER);
+        event->setDirection(FORWARD);
+      }
+    }
+    break;
   }
 }

@@ -7,10 +7,11 @@
 
 #include <menu/sources/InputSource.h>
 #include <SDL_scancode.h>
+#include <SDL_events.h>
 
 class DesktopKeyboardInputSource: public InputSource {
 public:
-  SDL_Scancode lastCode;
+  SDL_Event lastEvent;
   DesktopKeyboardInputSource();
 
   void event(Event *event) override;

@@ -130,6 +130,11 @@ enum InputGain {
 #define ADCPF_BIT                         1 << 1
 #define PFSDO_BIT                         1 << 0
 
+#define DIGITAL_FILTER_SELECT1            0x1B
+#define HPFAD_BIT                         1 << 0
+#define HPFC0_BIT                         1 << 1
+#define HPFC1_BIT                         1 << 2
+#define SDAD_BIT                          1 << 3
 
 #ifdef __cplusplus
 }

@@ -51,7 +51,18 @@ TEST_CASE("Loopback", "[AK4954]")
   codec.SetHeadphonesAmp(true, true);
   REQUIRE(codec.getI2C()->registers[POWER_MAN_2_REG][0] == 0x34);
 }
-
+TEST_CASE("Filters", "[AK4954]"){
+  codec.Init();
+  SECTION("Gain")
+  {
+    codec.SetHighPassCutOffFrequency(2);
+    REQUIRE(codec.getI2C()->registers[DIGITAL_FILTER_SELECT1][0] == 0b00000100);
+    codec.SetAdcSharpRollOffFilter(true);
+    REQUIRE(codec.getI2C()->registers[DIGITAL_FILTER_SELECT1][0] == 0b00001100);
+    codec.SetHighPassFilter(true);
+    REQUIRE(codec.getI2C()->registers[DIGITAL_FILTER_SELECT1][0] == 0b00001101);
+  }
+}
 TEST_CASE("Input volume", "[AK4954]"){
   codec.Init();
   SECTION("Gain")

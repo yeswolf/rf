@@ -149,7 +149,7 @@ void Screen::onKeyUp()
 #ifndef TESTS
   int delay = 500;
 #else
-  int delay = 30000;
+  int delay = 500;
 #endif
   if (period > delay && lastTime !=0)
   {

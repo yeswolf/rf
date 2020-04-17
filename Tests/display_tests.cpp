@@ -67,15 +67,19 @@ TEST_CASE("Display")
       while (SDL_PollEvent(&event))
       {
         SDL_PollEvent(&event);
+        kbd.lastEvent = event;
         switch (event.type)
         {
           case SDL_QUIT:
           {
             return;
           }
+          case SDL_MOUSEWHEEL: {
+            nav.itr(ENCODER);
+          }
+            break;
           case SDL_KEYUP:
           {
-            kbd.lastCode = event.key.keysym.scancode;
             switch (event.key.keysym.scancode)
             {
               case SDL_SCANCODE_RETURN:
@@ -89,7 +93,6 @@ TEST_CASE("Display")
             break;
           case SDL_KEYDOWN:
           {
-            kbd.lastCode = event.key.keysym.scancode;
             switch (event.key.keysym.scancode)
             {
               case SDL_SCANCODE_UP:

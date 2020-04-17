@@ -10,8 +10,19 @@ void MenuScreen::render()
   MenuItem *selectedItem = this->items[this->selectedIndex];
   this->getGraphics()->setTextSize(1);
   this->getGraphics()->setTextColor(WHITE);
-  uint8_t y = 2;
-  for (int i = 0; i < items.size(); i++)
+  uint8_t y = 0;
+  this->endIndex = startIndex + min((int) items.size(), DEFAULT_ITEMS_COUNT);
+  if (this->selectedIndex > endIndex - 1)
+  {
+    this->startIndex++;
+    this->endIndex++;
+  }
+  if (this->selectedIndex < startIndex)
+  {
+    this->startIndex--;
+    this->endIndex--;
+  }
+  for (int i = startIndex; i < endIndex; i++)
   {
     if (i == selectedIndex)
     {
@@ -39,6 +50,8 @@ void MenuScreen::render()
 MenuScreen::MenuScreen(Adafruit_SSD1306 *graphics) : Screen(graphics)
 {
   this->selectedIndex = 0;
+  this->endIndex = items.size();
+  this->startIndex = 0;
 }
 
 void MenuScreen::addMenuItem(MenuItem *item)

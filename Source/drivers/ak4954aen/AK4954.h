@@ -70,6 +70,12 @@ public:
   void Loopback();
 
   void SoftMute(bool muted);
+
+  void SetHighPassFilter(bool on);
+
+  void SetAdcSharpRollOffFilter(bool on);
+
+  void SetHighPassCutOffFrequency(uint8_t cutoff);
 };
 #ifdef __cplusplus
 }

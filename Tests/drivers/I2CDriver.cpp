@@ -43,12 +43,12 @@ HAL_StatusTypeDef I2CDriver::Receive(uint8_t addr, uint8_t *data, uint16_t size)
   std::cout << "receiving";
   for (int i = 0; i < size; ++i)
   {
+    data[i] = registers[addr][i];
     std::cout << " 0x"
               << setfill('0') << setw(2) << right << hex
               << ((int) data[i]) << " (0b"
               << std::bitset<8>(data[i])
               << ")";
-    data[i] = registers[addr][i];
   }
   std::cout << " from 0x"
             << setfill('0') << setw(2) << right << hex

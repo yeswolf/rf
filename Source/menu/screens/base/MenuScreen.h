@@ -8,8 +8,12 @@
 #include <menu/MenuItem.h>
 #include "Screen.h"
 
+#define DEFAULT_ITEMS_COUNT 8
+
 class MenuScreen : public Screen {
 public:
+  uint8_t startIndex = 0;
+  uint8_t endIndex = 0;
   MenuScreen(Adafruit_SSD1306 *graphics);
 
   void render() override;
