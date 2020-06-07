@@ -257,7 +257,7 @@ void DisplayTask(void *pvParameters)
   nav.push(&menuScreen);
   for (;;)
   {
-    /*display.clearDisplay();
+    display.clearDisplay();
     display.setCursor(0, 0);
     display.print("Transferred: ");
     display.println(transferred);
@@ -274,7 +274,7 @@ void DisplayTask(void *pvParameters)
     display.print("Bit per sec: ");
     display.println(bitsPerSecond);
     display.print("Errors: ");
-    display.println(errCnt);*/
+    display.println(errCnt);
     display.display();
     vTaskDelay(1000);
   }
@@ -317,6 +317,7 @@ void TransmitReceiveTask(void *pvParameters)
     unsigned int anotherSize = queue.size();
     if (mode == TX)
     {
+      size_t size = xPortGetFreeHeapSize();
       rf.StrobeCmd(CMD_TFR);
       const std::vector<AudioItem>::iterator &firstElement = queue.begin();
       if (queue.empty())
@@ -331,7 +332,9 @@ void TransmitReceiveTask(void *pvParameters)
         queue.erase(firstElement);
       }
       rf.Start();
+      size = xPortGetFreeHeapSize();
       rf.Wait();
+
     } else
     {
       rf.StrobeCmd(CMD_RFR);
@@ -412,8 +415,8 @@ void queues()
 void rtos()
 {
   xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
-  xTaskCreate(ButtonThread, "ButtonThread", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
-  xTaskCreate(DisplayTask, "DisplayTask", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
+//  xTaskCreate(ButtonThread, "ButtonThread", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
+//  xTaskCreate(DisplayTask, "DisplayTask", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
   size_t freeHeapSize = xPortGetFreeHeapSize();
 }
 void nortos()
