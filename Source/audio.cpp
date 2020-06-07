@@ -18,7 +18,7 @@ extern "C" {
 #endif
 using namespace std;
 #define BUFFER_LENGTH 125
-#define PACKET_LENGTH 125
+#define PACKET_LENGTH 128
 #define CHANNELS 2
 #define DOUBLE_BUFFER_LENGTH BUFFER_LENGTH * CHANNELS * 2
 uint32_t audioBuffer[DOUBLE_BUFFER_LENGTH] = {0};
@@ -41,8 +41,12 @@ uint32_t fhcount = 0;
 uint32_t shcount = 0;
 uint32_t totalSent = 0;
 uint32_t totalCaptured = 0;
+uint32_t lastPacketNumber = 0;
+uint32_t lostPacketsDuringSend = 0;
 struct AudioItem {
   uint32_t packet[PACKET_LENGTH];
+  uint32_t packetNumber;
+
 };
 
 std::vector<AudioItem> queue(5);
@@ -347,7 +351,11 @@ void TransmitReceiveTask(void *pvParameters)
       rf.Start();
       rf.Wait();
       AudioItem newItem{};
-      rf.ReadFIFO((uint8_t *) newItem.packet, 500);
+      rf.ReadFIFO((uint8_t *) newItem.packet, 512);
+      if(lastPacketNumber != newItem.packet[125] - 1){
+        lostPacketsDuringSend++;
+      }
+      lastPacketNumber = newItem.packet[125];
       transferred++;
       xQueueSend(audioQueue, &newItem, NULL);
 //      queue.push_back(newItem);
