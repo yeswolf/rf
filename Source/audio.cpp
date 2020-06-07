@@ -304,7 +304,7 @@ void TransmitReceiveTask(void *pvParameters)
   } else {
     codec.Playback();
   }
-
+//  codec.Loopback();
   uint32_t start1 = HAL_GetTick();
   uint32_t errors = 0;
   i2sCaptured = 0;
@@ -418,7 +418,7 @@ void rtos()
 {
   xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
 //  xTaskCreate(ButtonThread, "ButtonThread", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
-//  xTaskCreate(DisplayTask, "DisplayTask", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
+  xTaskCreate(DisplayTask, "DisplayTask", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
   size_t freeHeapSize = xPortGetFreeHeapSize();
 }
 void nortos()
