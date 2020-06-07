@@ -107,22 +107,26 @@ void HAL_I2S_RxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
 void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s)
 {
   AudioItem item {};
-  xQueueReceiveFromISR(audioQueue, &item, NULL);
-  for (uint32_t i = BUFFER_LENGTH; i < BUFFER_LENGTH * 2; ++i)
-  {
-    audioBuffer[i * 2] = item.packet[i - BUFFER_LENGTH];
-    audioBuffer[i * 2 + 1] = item.packet[i - BUFFER_LENGTH];
+  if(xQueueReceiveFromISR(audioQueue, &item, NULL) == pdTRUE){
+    for (uint32_t i = BUFFER_LENGTH; i < BUFFER_LENGTH * 2; ++i)
+    {
+      audioBuffer[i * 2] = item.packet[i - BUFFER_LENGTH];
+      audioBuffer[i * 2 + 1] = item.packet[i - BUFFER_LENGTH];
+    }
   }
 }
 
 void HAL_I2S_TxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
 {
   AudioItem item {};
-  xQueueReceiveFromISR(audioQueue, &item, NULL);
-  for (uint32_t i = 0; i < BUFFER_LENGTH; ++i)
+  if(xQueueReceiveFromISR(audioQueue, &item, NULL) == pdTRUE)
   {
-    audioBuffer[i * 2] = item.packet[i];
-    audioBuffer[i * 2 + 1] = item.packet[i];
+    xQueueReceiveFromISR(audioQueue, &item, NULL);
+    for (uint32_t i = 0; i < BUFFER_LENGTH; ++i)
+    {
+      audioBuffer[i * 2] = item.packet[i];
+      audioBuffer[i * 2 + 1] = item.packet[i];
+    }
   }
 }
 
