@@ -57,7 +57,7 @@ enum State {
 State state;
 Mode mode = RX;
 QueueHandle_t encoderQueue;
-
+QueueHandle_t audioQueue;
 void HAL_I2C_MemTxCpltCallback(I2C_HandleTypeDef *hi2c)
 {
   if (hi2c->Instance == I2C1)
@@ -106,32 +106,24 @@ void HAL_I2S_RxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
 
 void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s)
 {
-  if (queue.empty())
-  {
-    return;
-  }
-  const std::vector<AudioItem>::iterator &first = queue.begin();
+  AudioItem item {};
+  xQueueReceiveFromISR(audioQueue, &item, NULL);
   for (uint32_t i = BUFFER_LENGTH; i < BUFFER_LENGTH * 2; ++i)
   {
-    audioBuffer[i * 2] = first->packet[i - BUFFER_LENGTH];
-    audioBuffer[i * 2 + 1] = first->packet[i - BUFFER_LENGTH];
+    audioBuffer[i * 2] = item.packet[i - BUFFER_LENGTH];
+    audioBuffer[i * 2 + 1] = item.packet[i - BUFFER_LENGTH];
   }
-  queue.erase(first);
 }
 
 void HAL_I2S_TxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
 {
-  if (queue.empty())
-  {
-    return;
-  }
-  const std::vector<AudioItem>::iterator &first = queue.begin();
+  AudioItem item {};
+  xQueueReceiveFromISR(audioQueue, &item, NULL);
   for (uint32_t i = 0; i < BUFFER_LENGTH; ++i)
   {
-    audioBuffer[i * 2] = first->packet[i];
-    audioBuffer[i * 2 + 1] = first->packet[i];
+    audioBuffer[i * 2] = item.packet[i];
+    audioBuffer[i * 2 + 1] = item.packet[i];
   }
-  queue.erase(first);
 }
 
 void HAL_I2S_ErrorCallback(I2S_HandleTypeDef *hi2s)
@@ -351,7 +343,8 @@ void TransmitReceiveTask(void *pvParameters)
       AudioItem newItem{};
       rf.ReadFIFO((uint8_t *) newItem.packet, 500);
       transferred++;
-      queue.push_back(newItem);
+      xQueueSend(audioQueue, &newItem, NULL);
+//      queue.push_back(newItem);
 
       // switch (state) {
       //   case ST_FIRST_HALF_IN_PROGRESS:
@@ -411,10 +404,8 @@ void ButtonThread(void *argument)
 
 void queues()
 {
-  size_t f1 = xPortGetFreeHeapSize();
-
   encoderQueue = xQueueCreate(5, sizeof(uint8_t));
-  f1 = xPortGetFreeHeapSize();
+  audioQueue = xQueueCreate(5, sizeof(AudioItem));
 }
 
 void rtos()
