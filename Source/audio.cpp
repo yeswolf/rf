@@ -101,8 +101,8 @@ void HAL_I2S_RxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
   for (uint32_t i = 0; i < BUFFER_LENGTH; ++i)
   {
     newItem.packet[i] = audioBuffer[i * 2];
-    newItem.packet[125] = packetIndex;
   }
+  newItem.packet[125] = packetIndex;
   newItem.packetNumber = packetIndex;
   packetIndex++;
 //  totalCaptured++;
