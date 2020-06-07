@@ -18,7 +18,7 @@ extern "C" {
 #endif
 using namespace std;
 #define BUFFER_LENGTH 125
-#define PACKET_LENGTH 125
+#define PACKET_LENGTH 128
 #define CHANNELS 2
 #define DOUBLE_BUFFER_LENGTH BUFFER_LENGTH * CHANNELS * 2
 uint32_t audioBuffer[DOUBLE_BUFFER_LENGTH] = {0};
@@ -89,6 +89,7 @@ void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s)
   }
   totalCaptured++;
   newItem.packetNumber = packetIndex;
+  newItem.packet[125] = packetIndex;
   packetIndex++;
   xQueueSendFromISR(audioQueue, &newItem, NULL);
 }
@@ -100,6 +101,7 @@ void HAL_I2S_RxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
   for (uint32_t i = 0; i < BUFFER_LENGTH; ++i)
   {
     newItem.packet[i] = audioBuffer[i * 2];
+    newItem.packet[125] = packetIndex;
   }
   newItem.packetNumber = packetIndex;
   packetIndex++;
@@ -298,7 +300,7 @@ void TransmitReceiveTask(void *pvParameters)
   bool ok = rf.SelfCheck();
   rf.StrobeCmd(CMD_STBY);
   rf.SetCH(channel);
-  rf.SetFifoLen(500);
+  rf.SetFifoLen(512);
   if (mode == TX)
   {
     HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) audioBuffer, DOUBLE_BUFFER_LENGTH);
@@ -347,7 +349,7 @@ void TransmitReceiveTask(void *pvParameters)
         {
           packetsLostInRx++;
         }
-        rf.WriteFIFO((uint8_t *) (firstElement.packet), 500);
+        rf.WriteFIFO((uint8_t *) (firstElement.packet), 512);
         lastPacketIndexInQueue = firstElement.packetNumber;
         transferred++;
         rf.StrobeCmd(CMD_TX);
