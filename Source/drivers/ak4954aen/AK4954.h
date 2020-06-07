@@ -69,6 +69,10 @@ public:
 
   void Loopback();
 
+  void Record();
+
+  void Playback();
+
   void SoftMute(bool muted);
 
   void SetHighPassFilter(bool on);

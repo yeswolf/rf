@@ -12,6 +12,7 @@
 #include <usart.h>
 #include <spi.h>
 #include <i2c.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -54,8 +55,9 @@ enum State {
 };
 
 State state;
-Mode mode;
+Mode mode = TX;
 QueueHandle_t encoderQueue;
+
 void HAL_I2C_MemTxCpltCallback(I2C_HandleTypeDef *hi2c)
 {
   if (hi2c->Instance == I2C1)
@@ -280,7 +282,6 @@ void DisplayTask(void *pvParameters)
 
 void TransmitReceiveTask(void *pvParameters)
 {
-  mode = TX;
   rf.InitPeripherals(&hspi1, SPI1_SS_GPIO_Port, SPI1_SS_Pin);
   rf.Init();
   bool ok = rf.SelfCheck();
@@ -290,12 +291,9 @@ void TransmitReceiveTask(void *pvParameters)
   if (mode == TX)
   {
     HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) audioBuffer, DOUBLE_BUFFER_LENGTH);
-
-    // state = ST_SECOND_HALF_IN_PROGRESS;
   } else
   {
-    //TODO:WTF?!
-    // HAL_I2S_Transmit_DMA(&hi2s3, (uint16_t *) audioBuffer, DOUBLE_BUFFER_LENGTH);
+    HAL_I2S_Transmit_DMA(&hi2s2, (uint16_t *) audioBuffer, DOUBLE_BUFFER_LENGTH);
   }
   uint32_t start1 = HAL_GetTick();
   uint32_t errors = 0;
@@ -389,7 +387,12 @@ void ButtonThread(void *argument)
   settings.load();
   codec.Init();
   codec.SetClocksUp();
-  codec.Loopback();
+  if (mode == TX)
+  {
+    codec.Record();
+  } else {
+    codec.Playback();
+  }
   uint8_t dummy = 0;
   for (;;)
   {

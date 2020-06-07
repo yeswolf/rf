@@ -125,6 +125,32 @@ void AK4954::Loopback()
   SetHeadphonesAmp(true, true);
 }
 
+void AK4954::Record()
+{
+  SetMicSource(LINE_IN);
+  SetMicGain(0b00000001);
+  SetPath(0, 0, 1, 1);
+  SetMicAmp(true, true);
+  uint8_t volume = 0b00100000;
+  SetAutoLevelConrol(false);
+  SetAlternateInputVolume(true);
+  SetInputVolume(150, 150);
+  SetFilterPower(true);
+  SetMicPower(true, 1);
+}
+
+void AK4954::Playback()
+{
+  SetPath(0, 1, 0, 0);
+  uint8_t volume = 0b00100000;
+  SetAutoLevelConrol(false);
+  SetAlternateOutputVolume(true);
+  SetOutputVolume(90, 90);
+  SetFilterPower(true);
+  SetDacPower(true);
+  SetHeadphonesAmp(true, true);
+}
+
 I2CDriver *AK4954::getI2C() const
 {
   return i2c;
