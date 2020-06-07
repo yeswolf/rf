@@ -282,7 +282,6 @@ void DisplayTask(void *pvParameters)
 
 void TransmitReceiveTask(void *pvParameters)
 {
-  AudioItem newItem{};
 
   rf.InitPeripherals(&hspi1, SPI1_SS_GPIO_Port, SPI1_SS_Pin);
   rf.Init();
@@ -340,6 +339,7 @@ void TransmitReceiveTask(void *pvParameters)
       rf.StrobeCmd(CMD_RX);
       rf.Start();
       rf.Wait();
+      AudioItem newItem{};
       rf.ReadFIFO((uint8_t *) newItem.packet, 500);
       transferred++;
       queue.push_back(newItem);
