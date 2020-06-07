@@ -41,8 +41,12 @@ uint32_t fhcount = 0;
 uint32_t shcount = 0;
 uint32_t totalSent = 0;
 uint32_t totalCaptured = 0;
+uint32_t packetIndex = 0 ;
+uint32_t packetsLostInRx = 0;
+uint32_t lastPacketIndexInQueue = 0;
 struct AudioItem {
   uint32_t packet[PACKET_LENGTH];
+  uint32_t packetNumber;
 };
 
 std::vector<AudioItem> queue(5);
@@ -83,12 +87,9 @@ void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s)
   {
     newItem.packet[i - BUFFER_LENGTH] = audioBuffer[i * 2];
   }
-  totalCaptured++;//
-//  if (queue.size() > 4)
-//  {
-//    queue.clear();
-//  }
-//  queue.push_back(newItem);
+  totalCaptured++;
+  newItem.packetNumber = packetIndex;
+  packetIndex++;
   xQueueSendFromISR(audioQueue, &newItem, NULL);
 }
 
@@ -100,6 +101,8 @@ void HAL_I2S_RxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
   {
     newItem.packet[i] = audioBuffer[i * 2];
   }
+  newItem.packetNumber = packetIndex;
+  packetIndex++;
 //  totalCaptured++;
 //  if (queue.size() > 4)
 //  {
@@ -278,11 +281,10 @@ void DisplayTask(void *pvParameters)
     display.println(shcount / seconds);
     display.print("Bit per sec: ");
     display.println(bitsPerSecond);
-    display.print("Errors: ");
-    display.println(errCnt);
-    size_t size = xPortGetFreeHeapSize();
+    display.print("lost in rxqeue: ");
+    display.println(packetsLostInRx);
     display.print("free: ");
-    display.println(size);
+    display.println(xPortGetFreeHeapSize());
 
     display.display();
     vTaskDelay(1000);
@@ -336,20 +338,23 @@ void TransmitReceiveTask(void *pvParameters)
     unsigned int anotherSize = queue.size();
     if (mode == TX)
     {
-      if(state != ST_IDLE){
+      AudioItem firstElement{};
+      if (xQueueReceive(audioQueue, &firstElement, NULL) == pdTRUE)
+      {
         size_t size = xPortGetFreeHeapSize();
         rf.StrobeCmd(CMD_TFR);
-        AudioItem firstElement{};
-        xQueueReceive(audioQueue, &firstElement, NULL);
+        if (firstElement.packetNumber != lastPacketIndexInQueue + 1)
+        {
+          packetsLostInRx++;
+        }
         rf.WriteFIFO((uint8_t *) (firstElement.packet), 500);
+        lastPacketIndexInQueue = firstElement.packetNumber;
         transferred++;
         rf.StrobeCmd(CMD_TX);
         rf.Start();
         size = xPortGetFreeHeapSize();
         rf.Wait();
-        state = ST_IDLE;
       }
-
     } else
     {
       rf.StrobeCmd(CMD_RFR);
