@@ -57,6 +57,7 @@ enum State {
 State state;
 Mode mode = TX;
 QueueHandle_t encoderQueue;
+QueueHandle_t audioQueue;
 
 void HAL_I2C_MemTxCpltCallback(I2C_HandleTypeDef *hi2c)
 {
@@ -82,11 +83,12 @@ void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s)
     newItem.packet[i - BUFFER_LENGTH] = audioBuffer[i * 2];
   }
   totalCaptured++;//
-  if (queue.size() > 4)
-  {
-    queue.clear();
-  }
-  queue.push_back(newItem);
+//  if (queue.size() > 4)
+//  {
+//    queue.clear();
+//  }
+//  queue.push_back(newItem);
+  xQueueSendFromISR(audioQueue, &newItem, NULL);
 }
 
 void HAL_I2S_RxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
@@ -96,12 +98,13 @@ void HAL_I2S_RxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
   {
     newItem.packet[i] = audioBuffer[i * 2];
   }
-  totalCaptured++;
-  if (queue.size() > 4)
-  {
-    queue.clear();
-  }
-  queue.push_back(newItem);
+//  totalCaptured++;
+//  if (queue.size() > 4)
+//  {
+//    queue.clear();
+//  }
+//  queue.push_back(newItem);
+  xQueueSendFromISR(audioQueue, &newItem, NULL);
 }
 
 void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s)
@@ -275,6 +278,10 @@ void DisplayTask(void *pvParameters)
     display.println(bitsPerSecond);
     display.print("Errors: ");
     display.println(errCnt);
+    size_t size = xPortGetFreeHeapSize();
+    display.print("free: ");
+    display.println(size);
+
     display.display();
     vTaskDelay(1000);
   }
@@ -329,18 +336,20 @@ void TransmitReceiveTask(void *pvParameters)
     {
       size_t size = xPortGetFreeHeapSize();
       rf.StrobeCmd(CMD_TFR);
-      const std::vector<AudioItem>::iterator &firstElement = queue.begin();
-      if (queue.empty())
-      {
-        continue;
-      }
-      rf.WriteFIFO((uint8_t *) (firstElement->packet), 500);
+//      const std::vector<AudioItem>::iterator &firstElement = queue.begin();
+//      if (queue.empty())
+//      {
+//        continue;
+//      }
+      AudioItem firstElement{};
+      xQueueReceive(audioQueue, &firstElement, NULL);
+      rf.WriteFIFO((uint8_t *) (firstElement.packet), 500);
       transferred++;
       rf.StrobeCmd(CMD_TX);
-      if (!queue.empty())
-      {
-        queue.erase(firstElement);
-      }
+//      if (!queue.empty())
+//      {
+//        queue.erase(firstElement);
+//      }
       rf.Start();
       size = xPortGetFreeHeapSize();
       rf.Wait();
@@ -412,6 +421,7 @@ void ButtonThread(void *argument)
 void queues()
 {
   encoderQueue = xQueueCreate(5, sizeof(uint8_t));
+  audioQueue = xQueueCreate(10, sizeof(AudioItem));
 }
 
 void rtos()
