@@ -128,13 +128,13 @@ void AK4954::Loopback()
 void AK4954::Record()
 {
   SetMicSource(LINE_IN);
-  SetMicGain(0b00000001);
+  SetMicGain(INPUT_GAIN_0DB);
   SetPath(0, 0, 1, 1);
   SetMicAmp(true, true);
   uint8_t volume = 0b00100000;
   SetAutoLevelConrol(false);
   SetAlternateInputVolume(true);
-  SetInputVolume(150, 150);
+  SetInputVolume(0x06, 0x06);
   SetFilterPower(true);
   SetMicPower(true, 1);
 }

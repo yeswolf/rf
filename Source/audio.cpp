@@ -77,6 +77,7 @@ void HAL_I2C_MemRxCpltCallback(I2C_HandleTypeDef *hi2c)
 
 void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s)
 {
+  state = ST_FIRST_HALF_IN_PROGRESS;
   AudioItem newItem{};
   for (uint32_t i = BUFFER_LENGTH; i < BUFFER_LENGTH * 2; ++i)
   {
@@ -93,6 +94,7 @@ void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s)
 
 void HAL_I2S_RxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
 {
+  state = ST_SECOND_HALF_IN_PROGRESS;
   AudioItem newItem{};
   for (uint32_t i = 0; i < BUFFER_LENGTH; ++i)
   {
@@ -334,25 +336,19 @@ void TransmitReceiveTask(void *pvParameters)
     unsigned int anotherSize = queue.size();
     if (mode == TX)
     {
-      size_t size = xPortGetFreeHeapSize();
-      rf.StrobeCmd(CMD_TFR);
-//      const std::vector<AudioItem>::iterator &firstElement = queue.begin();
-//      if (queue.empty())
-//      {
-//        continue;
-//      }
-      AudioItem firstElement{};
-      xQueueReceive(audioQueue, &firstElement, NULL);
-      rf.WriteFIFO((uint8_t *) (firstElement.packet), 500);
-      transferred++;
-      rf.StrobeCmd(CMD_TX);
-//      if (!queue.empty())
-//      {
-//        queue.erase(firstElement);
-//      }
-      rf.Start();
-      size = xPortGetFreeHeapSize();
-      rf.Wait();
+      if(state != ST_IDLE){
+        size_t size = xPortGetFreeHeapSize();
+        rf.StrobeCmd(CMD_TFR);
+        AudioItem firstElement{};
+        xQueueReceive(audioQueue, &firstElement, NULL);
+        rf.WriteFIFO((uint8_t *) (firstElement.packet), 500);
+        transferred++;
+        rf.StrobeCmd(CMD_TX);
+        rf.Start();
+        size = xPortGetFreeHeapSize();
+        rf.Wait();
+        state = ST_IDLE;
+      }
 
     } else
     {
@@ -415,6 +411,7 @@ void ButtonThread(void *argument)
     {
       nav.itr(ENCODER);
     }
+    vTaskDelay(10);
   }
 }
 
@@ -427,7 +424,7 @@ void queues()
 void rtos()
 {
   xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
-//  xTaskCreate(ButtonThread, "ButtonThread", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
+//  xTaskCreate(ButtonThread, "ButtonThread", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
   xTaskCreate(DisplayTask, "DisplayTask", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
   size_t freeHeapSize = xPortGetFreeHeapSize();
 }
