@@ -267,6 +267,8 @@ void DisplayTask(void *pvParameters)
     display.println(bitsPerSecond);
     display.print("Errors: ");
     display.println(errCnt);
+    display.print("free: ");
+    display.println(xPortGetFreeHeapSize());
     display.display();
     vTaskDelay(1000);
   }
