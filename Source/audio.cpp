@@ -296,6 +296,15 @@ void TransmitReceiveTask(void *pvParameters)
   {
     HAL_I2S_Transmit_DMA(&hi2s2, (uint16_t *) audioBuffer, DOUBLE_BUFFER_LENGTH);
   }
+  settings.load();
+  codec.Init();
+  codec.SetClocksUp();
+  if (mode == TX)
+  {
+    codec.Record();
+  } else {
+    codec.Playback();
+  }
   uint32_t start1 = HAL_GetTick();
   uint32_t errors = 0;
   i2sCaptured = 0;
@@ -384,15 +393,8 @@ void TransmitReceiveTask(void *pvParameters)
 
 void ButtonThread(void *argument)
 {
-  settings.load();
-  codec.Init();
-  codec.SetClocksUp();
-  if (mode == TX)
-  {
-    codec.Record();
-  } else {
-    codec.Playback();
-  }
+
+//  codec.Loopback();
   uint8_t dummy = 0;
   for (;;)
   {
@@ -418,8 +420,8 @@ void queues()
 void rtos()
 {
   xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
-  xTaskCreate(ButtonThread, "ButtonThread", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
-  xTaskCreate(DisplayTask, "DisplayTask", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
+//  xTaskCreate(ButtonThread, "ButtonThread", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
+//  xTaskCreate(DisplayTask, "DisplayTask", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
 }
 void nortos()
 {
