@@ -49,8 +49,9 @@ HAL_StatusTypeDef SPIDriver::Write(uint8_t addr, uint8_t *data, uint16_t size)
 HAL_StatusTypeDef SPIDriver::Read(uint8_t addr, uint8_t *data, uint16_t size)
 {
   Driver::Write(0, &addr, 1);
-  uint8_t *dummy = new uint8_t[size];
-  return Driver::WriteRead(0, dummy, data, size);
+//  uint8_t *dummy = new uint8_t[size];
+//  return Driver::WriteRead(0, dummy, data, size);
+  return Driver::Read(0, data, size);
 }
 
 HAL_StatusTypeDef SPIDriver::WriteRead(uint8_t addr, uint8_t *txdata, uint8_t *rxdata, uint16_t size)

@@ -55,7 +55,7 @@ enum State {
 };
 
 State state;
-Mode mode = TX;
+Mode mode = RX;
 QueueHandle_t encoderQueue;
 
 void HAL_I2C_MemTxCpltCallback(I2C_HandleTypeDef *hi2c)
@@ -257,7 +257,7 @@ void DisplayTask(void *pvParameters)
   nav.push(&menuScreen);
   for (;;)
   {
-    /*display.clearDisplay();
+   display.clearDisplay();
     display.setCursor(0, 0);
     display.print("Transferred: ");
     display.println(transferred);
@@ -274,7 +274,7 @@ void DisplayTask(void *pvParameters)
     display.print("Bit per sec: ");
     display.println(bitsPerSecond);
     display.print("Errors: ");
-    display.println(errCnt);*/
+    display.println(errCnt);
     display.display();
     vTaskDelay(1000);
   }
@@ -282,6 +282,8 @@ void DisplayTask(void *pvParameters)
 
 void TransmitReceiveTask(void *pvParameters)
 {
+  AudioItem newItem{};
+
   rf.InitPeripherals(&hspi1, SPI1_SS_GPIO_Port, SPI1_SS_Pin);
   rf.Init();
   bool ok = rf.SelfCheck();
@@ -338,11 +340,9 @@ void TransmitReceiveTask(void *pvParameters)
       rf.StrobeCmd(CMD_RX);
       rf.Start();
       rf.Wait();
-      AudioItem newItem{};
       rf.ReadFIFO((uint8_t *) newItem.packet, 500);
       transferred++;
       queue.push_back(newItem);
-      size_t f1 = xPortGetFreeHeapSize();
 
       // switch (state) {
       //   case ST_FIRST_HALF_IN_PROGRESS:
@@ -401,12 +401,18 @@ void ButtonThread(void *argument)
     {
       nav.itr(ENCODER);
     }
+    size_t f1 = xPortGetFreeHeapSize();
+    f1 = xPortGetFreeHeapSize();
+
   }
 }
 
 void queues()
 {
+  size_t f1 = xPortGetFreeHeapSize();
+
   encoderQueue = xQueueCreate(5, sizeof(uint8_t));
+  f1 = xPortGetFreeHeapSize();
 }
 
 void rtos()
@@ -414,7 +420,6 @@ void rtos()
   xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
   xTaskCreate(ButtonThread, "ButtonThread", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
   xTaskCreate(DisplayTask, "DisplayTask", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
-  size_t freeHeapSize = xPortGetFreeHeapSize();
 }
 void nortos()
 {
