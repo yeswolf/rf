@@ -273,8 +273,8 @@ void DisplayTask(void *pvParameters)
     display.println(shcount / seconds);
     display.print("Bit per sec: ");
     display.println(bitsPerSecond);
-    display.print("Errors: ");
-    display.println(errCnt);
+    display.print("lost send: ");
+    display.println(lostPacketsDuringSend);
     display.print("free: ");
     display.println(xPortGetFreeHeapSize());
     display.display();
@@ -290,7 +290,7 @@ void TransmitReceiveTask(void *pvParameters)
   bool ok = rf.SelfCheck();
   rf.StrobeCmd(CMD_STBY);
   rf.SetCH(channel);
-  rf.SetFifoLen(500);
+  rf.SetFifoLen(512);
   if (mode == TX)
   {
     HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) audioBuffer, DOUBLE_BUFFER_LENGTH);
@@ -352,6 +352,9 @@ void TransmitReceiveTask(void *pvParameters)
       rf.Wait();
       AudioItem newItem{};
       rf.ReadFIFO((uint8_t *) newItem.packet, 512);
+      if(lastPacketNumber == newItem.packet[125]){
+        continue;
+      }
       if(lastPacketNumber != newItem.packet[125] - 1){
         lostPacketsDuringSend++;
       }
