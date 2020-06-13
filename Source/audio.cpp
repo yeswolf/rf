@@ -429,8 +429,8 @@ void queues()
 void rtos()
 {
   xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
-  xTaskCreate(ButtonThread, "ButtonThread", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
-  xTaskCreate(DisplayTask, "DisplayTask", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
+//  xTaskCreate(ButtonThread, "ButtonThread", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
+//  xTaskCreate(DisplayTask, "DisplayTask", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
 }
 void nortos()
 {
