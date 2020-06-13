@@ -278,7 +278,7 @@ void DisplayTask(void *pvParameters)
     display.print("free: ");
     display.println(xPortGetFreeHeapSize());
     display.display();
-    vTaskDelay(1000);
+    vTaskDelay(100);
   }
 }
 
@@ -356,7 +356,7 @@ void TransmitReceiveTask(void *pvParameters)
         continue;
       }
       if(lastPacketNumber != newItem.packet[125] - 1){
-        lostPacketsDuringSend++;
+        lostPacketsDuringSend = newItem.packet[125] - lastPacketNumber;
       }
       lastPacketNumber = newItem.packet[125];
       transferred++;
@@ -429,7 +429,7 @@ void rtos()
 {
   xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
 //  xTaskCreate(ButtonThread, "ButtonThread", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
-  xTaskCreate(DisplayTask, "DisplayTask", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
+//  xTaskCreate(DisplayTask, "DisplayTask", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
 }
 void nortos()
 {
