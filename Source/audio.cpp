@@ -346,11 +346,11 @@ void TransmitReceiveTask(void *pvParameters)
       rf.Wait();
     } else
     {
-      rf.StrobeCmd(CMD_RFR);
+//      rf.StrobeCmd(CMD_RFR);
       rf.StrobeCmd(CMD_RX);
       rf.Start();
       rf.Wait();
-      AudioItem newItem{};
+     /* AudioItem newItem{};
       rf.ReadFIFO((uint8_t *) newItem.packet, 512);
       if(lastPacketNumber == newItem.packet[125]){
         continue;
@@ -361,31 +361,8 @@ void TransmitReceiveTask(void *pvParameters)
       lastPacketNumber = newItem.packet[125];
       transferred++;
       xQueueSend(audioQueue, &newItem, NULL);
-//      queue.push_back(newItem);
-
-      // switch (state) {
-      //   case ST_FIRST_HALF_IN_PROGRESS:
-      //
-      //     memset(packetSecond, 0, sizeof(packetSecond));
-      //     rf.ReadFIFO((uint8_t *) packetSecond, sizeof(packetFirst));
-      //     if (packetSecond[1] != 107932938) {
-      //       packetSecond[1]++;
-      //     }
-      //     lastFhCount = fhcount;
-      //     // transferred = packetSecond[125];
-      //     break;
-      //   case ST_SECOND_HALF_IN_PROGRESS:
-      //
-      //     memset(packetFirst, 0, sizeof(packetSecond));
-      //     rf.ReadFIFO((uint8_t *) packetFirst, sizeof(packetFirst));
-      //     lastShCount = shcount;
-      //     // transferred = packetFirst[125];
-      //     break;
-      //   case ST_IDLE:
-      //     break;
-      // }
       uint32_t previousTransferred = transferred;
-      errCnt += (transferred - previousTransferred - 1);
+      errCnt += (transferred - previousTransferred - 1);*/
     }
     uint32_t ms = HAL_GetTick() - start1;
     seconds = ms / 1000;
