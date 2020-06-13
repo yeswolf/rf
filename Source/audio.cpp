@@ -340,23 +340,23 @@ void TransmitReceiveTask(void *pvParameters)
     unsigned int anotherSize = queue.size();
     if (mode == TX)
     {
-      AudioItem firstElement{};
-      if (xQueueReceive(audioQueue, &firstElement, NULL) == pdTRUE)
-      {
-        size_t size = xPortGetFreeHeapSize();
-        rf.StrobeCmd(CMD_TFR);
-        if (firstElement.packetNumber != lastPacketIndexInQueue + 1)
-        {
-          packetsLostInRx++;
-        }
-        rf.WriteFIFO((uint8_t *) (firstElement.packet), 512);
-        lastPacketIndexInQueue = firstElement.packetNumber;
-        transferred++;
+//      AudioItem firstElement{};
+//      if (xQueueReceive(audioQueue, &firstElement, NULL) == pdTRUE)
+//      {
+//        size_t size = xPortGetFreeHeapSize();
+//        rf.StrobeCmd(CMD_TFR);
+//        if (firstElement.packetNumber != lastPacketIndexInQueue + 1)
+//        {
+//          packetsLostInRx++;
+//        }
+//        rf.WriteFIFO((uint8_t *) (firstElement.packet), 512);
+//        lastPacketIndexInQueue = firstElement.packetNumber;
+//        transferred++;
         rf.StrobeCmd(CMD_TX);
         rf.Start();
-        size = xPortGetFreeHeapSize();
+//        size = xPortGetFreeHeapSize();
         rf.Wait();
-      }
+//      }
     } else
     {
       rf.StrobeCmd(CMD_RFR);

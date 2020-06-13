@@ -42,7 +42,7 @@ const uint8_t A7190Config[] =
         //      address   name              Descript
         //      -------   ----              ---------
         0x00,   //0x00  ; MODE_REG
-        0x62,   //0x01  ; MODECTRL_REG	FIFO mode, Enable ARSSI, Enable AIF
+        0b01100000,//direct //0x62,   //0x01  ; MODECTRL_REG	FIFO mode, Enable ARSSI, Enable AIF
         0x00,   //0x02  ; CALIBRATION_REG
         0x3F,   //0x03  ; FIFO1_REG 	FIFO end = 63+1
         0x00,   //0x04  ; FIFO2_REG
@@ -53,7 +53,7 @@ const uint8_t A7190Config[] =
         0x14,   //0x09  ; RCOSC3_REG
         0x00,   //0x0A  ; CKO_REG
         0x19,   //0x0B  ; GIO1 register,    SDO ???
-        0x01,   //0x0C  ; GIO2 register,    WTR  ??       GPIO1_REG ; GPIO2_REG
+        0b00011101, //TXRD direct mode   //0x0C  ; GIO2 register,    WTR  ??       GPIO1_REG ; GPIO2_REG
         0x5F,   //0x0D  ; DATARATE_REG ???
         0x5A,   //0x0E  ; PLL1_REG ???
         0x0E,   //0x0F  ; PLL2_REG
