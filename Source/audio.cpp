@@ -257,26 +257,26 @@ void DisplayTask(void *pvParameters)
   nav.push(&menuScreen);
   for (;;)
   {
-   display.clearDisplay();
-    display.setCursor(0, 0);
-    display.print("Transferred: ");
-    display.println(transferred);
-    display.print("Per sec: ");
-    display.println(packetsPerSecond);
-    display.print("I2S per sec: ");
-    display.println(i2sCaptured / seconds);
-    display.print("cndtr: ");
-    display.println(cndtr);
-    display.print("fh sh");
-    display.print(fhcount / seconds);
-    display.print(" ");
-    display.println(shcount / seconds);
-    display.print("Bit per sec: ");
-    display.println(bitsPerSecond);
-    display.print("lost send: ");
-    display.println(lostPacketsDuringSend);
-    display.print("free: ");
-    display.println(xPortGetFreeHeapSize());
+//   display.clearDisplay();
+//    display.setCursor(0, 0);
+//    display.print("Transferred: ");
+//    display.println(transferred);
+//    display.print("Per sec: ");
+//    display.println(packetsPerSecond);
+//    display.print("I2S per sec: ");
+//    display.println(i2sCaptured / seconds);
+//    display.print("cndtr: ");
+//    display.println(cndtr);
+//    display.print("fh sh");
+//    display.print(fhcount / seconds);
+//    display.print(" ");
+//    display.println(shcount / seconds);
+//    display.print("Bit per sec: ");
+//    display.println(bitsPerSecond);
+//    display.print("lost send: ");
+//    display.println(lostPacketsDuringSend);
+//    display.print("free: ");
+//    display.println(xPortGetFreeHeapSize());
     display.display();
     vTaskDelay(100);
   }
@@ -415,6 +415,7 @@ void ButtonThread(void *argument)
     }
     size_t f1 = xPortGetFreeHeapSize();
     f1 = xPortGetFreeHeapSize();
+    vTaskDelay(100);
 
   }
 }
@@ -428,8 +429,8 @@ void queues()
 void rtos()
 {
   xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
-//  xTaskCreate(ButtonThread, "ButtonThread", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
-//  xTaskCreate(DisplayTask, "DisplayTask", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
+  xTaskCreate(ButtonThread, "ButtonThread", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
+  xTaskCreate(DisplayTask, "DisplayTask", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
 }
 void nortos()
 {

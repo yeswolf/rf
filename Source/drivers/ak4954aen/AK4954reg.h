@@ -63,7 +63,7 @@ enum InputGain {
 
 #define MODE_CONTROL_1_REG                0x05
 
-#define PPL2_BIT                          1 << 6
+#define PLL2_BIT                          1 << 6
 #define PLL1_BIT                          1 << 5
 #define PLL0_BIT                          1 << 4
 #define BCKO_BIT                          1 << 3

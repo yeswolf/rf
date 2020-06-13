@@ -95,16 +95,27 @@ void AK4954::ResetPower1()
 
 void AK4954::SetClocksUp()
 {
-  uint8_t data = 0; //0x00
-  this->i2c->Write(POWER_MAN_1_REG, &data, 1);
-  data = DIF1_BIT | PLL0_BIT; //0x05
-  this->i2c->Write(MODE_CONTROL_1_REG, &data, 1);
-  data = FS0_BIT | FS3_BIT; //0x06
-  this->i2c->Write(MODE_CONTROL_2_REG, &data, 1);
-  data = PMVCM_BIT; //0x00
-  this->i2c->Write(POWER_MAN_1_REG, &data, 1);
-  data = PMPLL_BIT; //0x01
-  this->i2c->Write(POWER_MAN_2_REG, &data, 1);
+  uint8_t result = 0;
+  this->i2c->Write(POWER_MAN_1_REG, 0x00, 1);
+  //initial bit mode
+  this->i2c->Read(MODE_CONTROL_1_REG, &result, 1);
+  //32 bit i2s!!!
+  bits(&result, DIF0_BIT, true);
+  bits(&result, DIF1_BIT, true);
+  bits(&result, DIF2_BIT, true);
+  //12mhz??
+  this->i2c->Write(MODE_CONTROL_1_REG, &result, 1);
+
+  this->i2c->Read(MODE_CONTROL_2_REG, &result, 1);
+  this->i2c->Write(MODE_CONTROL_2_REG, &result, 1);
+
+  this->i2c->Read(POWER_MAN_1_REG, &result, 1);
+  bits(&result, PMVCM_BIT, true);
+  this->i2c->Write(POWER_MAN_1_REG, &result, 1);
+
+  this->i2c->Read(POWER_MAN_2_REG, &result, 1);
+  bits(&result, PMPLL_BIT, true);
+  this->i2c->Write(POWER_MAN_2_REG, &result, 1);
 }
 
 void AK4954::Loopback()
