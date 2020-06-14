@@ -22,43 +22,85 @@ using namespace std;
 #define CHANNELS 2
 #define DOUBLE_BUFFER_LENGTH BUFFER_LENGTH * CHANNELS * 2
 uint32_t audioBuffer[DOUBLE_BUFFER_LENGTH] = {0};
-
-
-uint32_t transferred = 0;
-uint32_t transferred_real = 0;
-uint32_t start = 0;
-uint32_t completed = 0;
-uint32_t seconds = 0;
-uint32_t packetsPerSecond = 0;
-uint32_t bytesPerSecond = 0;
-uint32_t bitsPerSecond = 0;
-uint32_t mbps = 0;
-uint32_t errCnt = 0;
 uint8_t channel = 200;
-uint8_t rssi = 0;
-uint32_t i2sCaptured = 0;
-uint32_t fhcount = 0;
-uint32_t shcount = 0;
-uint32_t totalSent = 0;
-uint32_t totalCaptured = 0;
-uint32_t packetIndex = 0 ;
-uint32_t packetsLostInRx = 0;
-uint32_t lastPacketIndexInQueue = 0;
+
+class Diags {
+private:
+  uint32_t transferred = 0;
+  uint32_t start = 0;
+  uint32_t seconds = 0;
+  uint32_t packetsPerSecond = 0;
+  uint32_t bytesPerSecond = 0;
+  uint32_t bitsPerSecond = 0;
+
+  uint32_t mbps = 0;
+public:
+  uint32_t getPacketsPerSecond() const
+  {
+    return packetsPerSecond;
+  }
+
+  void setPacketsPerSecond(uint32_t packetsPerSecond)
+  {
+    Diags::packetsPerSecond = packetsPerSecond;
+  }
+
+  uint32_t getBitsPerSecond() const
+  {
+    return bitsPerSecond;
+  }
+
+  void setBitsPerSecond(uint32_t bitsPerSecond)
+  {
+    Diags::bitsPerSecond = bitsPerSecond;
+  }
+
+  uint32_t getStart() const
+  {
+    return start;
+  }
+
+  void setStart(uint32_t start)
+  {
+    Diags::start = start;
+  }
+
+  uint32_t getTransferred() const
+  {
+    return transferred;
+  }
+
+  void setTransferred(uint32_t transferred)
+  {
+    Diags::transferred = transferred;
+  }
+
+  void incTransferred()
+  {
+    this->transferred++;
+  }
+
+  void Update(uint32_t ticks)
+  {
+    uint32_t msec = HAL_GetTick() - start;
+    seconds = msec / 1000;
+    packetsPerSecond = transferred / seconds;
+    bytesPerSecond = PACKET_LENGTH * sizeof(uint32_t) * packetsPerSecond;
+    bitsPerSecond = 8 * bytesPerSecond;
+    mbps = bitsPerSecond / 1024 / 1024;
+  }
+};
+Diags diags;
 struct AudioItem {
   uint32_t packet[PACKET_LENGTH];
-  uint32_t packetNumber;
 };
 
-std::vector<AudioItem> queue(5);
-#define MAX_NUM_QUEUE 30
-volatile uint32_t cndtr = 0;
 enum State {
   ST_FIRST_HALF_IN_PROGRESS,
   ST_SECOND_HALF_IN_PROGRESS,
   ST_IDLE
 };
 
-State state;
 Mode mode = TX;
 QueueHandle_t encoderQueue;
 QueueHandle_t audioQueue;
@@ -81,67 +123,30 @@ void HAL_I2C_MemRxCpltCallback(I2C_HandleTypeDef *hi2c)
 
 void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s)
 {
-  state = ST_FIRST_HALF_IN_PROGRESS;
   AudioItem newItem{};
   for (uint32_t i = BUFFER_LENGTH; i < BUFFER_LENGTH * 2; ++i)
   {
     newItem.packet[i - BUFFER_LENGTH] = audioBuffer[i * 2];
   }
-  totalCaptured++;
-  newItem.packetNumber = packetIndex;
-  newItem.packet[125] = packetIndex;
-  packetIndex++;
   xQueueSendFromISR(audioQueue, &newItem, NULL);
 }
 
 void HAL_I2S_RxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
 {
-  state = ST_SECOND_HALF_IN_PROGRESS;
   AudioItem newItem{};
   for (uint32_t i = 0; i < BUFFER_LENGTH; ++i)
   {
     newItem.packet[i] = audioBuffer[i * 2];
   }
-  newItem.packet[125] = packetIndex;
-  newItem.packetNumber = packetIndex;
-  packetIndex++;
-//  totalCaptured++;
-//  if (queue.size() > 4)
-//  {
-//    queue.clear();
-//  }
-//  queue.push_back(newItem);
   xQueueSendFromISR(audioQueue, &newItem, NULL);
 }
 
 void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s)
 {
-  if (queue.empty())
-  {
-    return;
-  }
-  const std::vector<AudioItem>::iterator &first = queue.begin();
-  for (uint32_t i = BUFFER_LENGTH; i < BUFFER_LENGTH * 2; ++i)
-  {
-    audioBuffer[i * 2] = first->packet[i - BUFFER_LENGTH];
-    audioBuffer[i * 2 + 1] = first->packet[i - BUFFER_LENGTH];
-  }
-  queue.erase(first);
 }
 
 void HAL_I2S_TxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
 {
-  if (queue.empty())
-  {
-    return;
-  }
-  const std::vector<AudioItem>::iterator &first = queue.begin();
-  for (uint32_t i = 0; i < BUFFER_LENGTH; ++i)
-  {
-    audioBuffer[i * 2] = first->packet[i];
-    audioBuffer[i * 2 + 1] = first->packet[i];
-  }
-  queue.erase(first);
 }
 
 void HAL_I2S_ErrorCallback(I2S_HandleTypeDef *hi2s)
@@ -180,9 +185,7 @@ void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)
   {
     display.Finish();
   }
-
 }
-
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
   rf.Finish();
@@ -206,7 +209,6 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
   {
     uint8_t dummy = 0;
     xQueueSendFromISR(encoderQueue, &dummy, NULL);
-
   }
 }
 
@@ -270,24 +272,13 @@ void DisplayTask(void *pvParameters)
     display.clearDisplay();
     display.setCursor(0, 0);
     display.print("Transferred: ");
-    display.println(transferred);
-    display.print("Per sec: ");
-    display.println(packetsPerSecond);
-    display.print("I2S per sec: ");
-    display.println(i2sCaptured / seconds);
-    display.print("cndtr: ");
-    display.println(cndtr);
-    display.print("fh sh");
-    display.print(fhcount / seconds);
-    display.print(" ");
-    display.println(shcount / seconds);
-    display.print("Bit per sec: ");
-    display.println(bitsPerSecond);
-    display.print("lost in rxqeue: ");
-    display.println(packetsLostInRx);
-    display.print("free: ");
+    display.println(diags.getTransferred());
+    display.print("Packs p/s: ");
+    display.println(diags.getPacketsPerSecond());
+    display.print("Bits p/s: ");
+    display.println(diags.getBitsPerSecond());
+    display.print("Free: ");
     display.println(xPortGetFreeHeapSize());
-
     display.display();
     vTaskDelay(1000);
   }
@@ -300,7 +291,7 @@ void TransmitReceiveTask(void *pvParameters)
   bool ok = rf.SelfCheck();
   rf.StrobeCmd(CMD_STBY);
   rf.SetCH(channel);
-  rf.SetFifoLen(512);
+  rf.SetFifoLen(PACKET_LENGTH * sizeof(uint32_t));
   if (mode == TX)
   {
     HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *) audioBuffer, DOUBLE_BUFFER_LENGTH);
@@ -314,102 +305,41 @@ void TransmitReceiveTask(void *pvParameters)
   if (mode == TX)
   {
     codec.Record();
-  } else {
+  } else
+  {
     codec.Playback();
   }
-//  codec.Loopback();
-  uint32_t start1 = HAL_GetTick();
-  uint32_t errors = 0;
-  i2sCaptured = 0;
-  uint32_t lastI2SRxCount = 0;
-  uint32_t lastState = 0;
-  uint32_t lastFhCount = 0;
-  uint32_t lastShCount = 0;
-  uint32_t cnt = 0;
-  errCnt = 0;
-  totalCaptured = 0;
-  totalSent = 0;
-  bool firstTime = true;
-  queue.clear();
+  diags.setStart(HAL_GetTick());
   while (true)
   {
-    uint32_t delta = i2sCaptured - lastI2SRxCount;
-    lastI2SRxCount = i2sCaptured;
-    lastState = state;
-    unsigned int size = queue.capacity();
-    unsigned int anotherSize = queue.size();
     if (mode == TX)
     {
-      AudioItem firstElement{};
-      if (xQueueReceive(audioQueue, &firstElement, NULL) == pdTRUE)
+      AudioItem item{};
+      if (xQueueReceive(audioQueue, &item, NULL) == pdTRUE)
       {
-        size_t size = xPortGetFreeHeapSize();
         rf.StrobeCmd(CMD_TFR);
-        if (firstElement.packetNumber != lastPacketIndexInQueue + 1)
-        {
-          packetsLostInRx++;
-        }
-        rf.WriteFIFO((uint8_t *) (firstElement.packet), 512);
-        lastPacketIndexInQueue = firstElement.packetNumber;
-        transferred++;
+        rf.WriteFIFO((uint8_t *) (item.packet), PACKET_LENGTH * sizeof(uint32_t));
         rf.StrobeCmd(CMD_TX);
         rf.Start();
-        size = xPortGetFreeHeapSize();
         rf.Wait();
+        diags.incTransferred();
       }
     } else
     {
+      AudioItem newItem{};
       rf.StrobeCmd(CMD_RFR);
       rf.StrobeCmd(CMD_RX);
       rf.Start();
       rf.Wait();
-      AudioItem newItem{};
-      rf.ReadFIFO((uint8_t *) newItem.packet, 500);
-      transferred++;
-      queue.push_back(newItem);
-      size_t f1 = xPortGetFreeHeapSize();
-
-      // switch (state) {
-      //   case ST_FIRST_HALF_IN_PROGRESS:
-      //
-      //     memset(packetSecond, 0, sizeof(packetSecond));
-      //     rf.ReadFIFO((uint8_t *) packetSecond, sizeof(packetFirst));
-      //     if (packetSecond[1] != 107932938) {
-      //       packetSecond[1]++;
-      //     }
-      //     lastFhCount = fhcount;
-      //     // transferred = packetSecond[125];
-      //     break;
-      //   case ST_SECOND_HALF_IN_PROGRESS:
-      //
-      //     memset(packetFirst, 0, sizeof(packetSecond));
-      //     rf.ReadFIFO((uint8_t *) packetFirst, sizeof(packetFirst));
-      //     lastShCount = shcount;
-      //     // transferred = packetFirst[125];
-      //     break;
-      //   case ST_IDLE:
-      //     break;
-      // }
-      uint32_t previousTransferred = transferred;
-      errCnt += (transferred - previousTransferred - 1);
+      rf.ReadFIFO((uint8_t *) newItem.packet, PACKET_LENGTH * sizeof(uint32_t));
+      diags.incTransferred();
     }
-    uint32_t ms = HAL_GetTick() - start1;
-    seconds = ms / 1000;
-    packetsPerSecond = transferred / seconds;
-    bytesPerSecond = 512 * packetsPerSecond;
-    bitsPerSecond = 8 * bytesPerSecond;
-    mbps = bitsPerSecond / 1024 / 1024;
-    if (seconds > 10)
-    {
-      uint32_t actuallErrors = errors;
-      mbps = bitsPerSecond / 1024 / 1024;
-    }
+    diags.Update(HAL_GetTick());
   }
 }
 
 void ButtonThread(void *argument)
 {
-
   uint8_t dummy = 0;
   for (;;)
   {
@@ -433,7 +363,6 @@ void rtos()
   xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
 //  xTaskCreate(ButtonThread, "ButtonThread", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
 //  xTaskCreate(DisplayTask, "DisplayTask", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
-  size_t freeHeapSize = xPortGetFreeHeapSize();
 }
 void nortos()
 {
