@@ -18,7 +18,7 @@ extern "C" {
 #endif
 using namespace std;
 #define BUFFER_LENGTH 125
-#define PACKET_LENGTH 128
+#define PACKET_LENGTH 125
 #define CHANNELS 2
 #define DOUBLE_BUFFER_LENGTH BUFFER_LENGTH * CHANNELS * 2
 uint32_t audioBuffer[DOUBLE_BUFFER_LENGTH] = {0};
@@ -101,7 +101,6 @@ enum State {
   ST_IDLE
 };
 
-Mode mode = TX;
 QueueHandle_t encoderQueue;
 QueueHandle_t audioQueue;
 

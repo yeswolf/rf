@@ -5,14 +5,10 @@
 #ifndef MARI_SETTINGS_H
 #define MARI_SETTINGS_H
 
-#include <cstdint>
 #include <drivers/ak4954aen/AK4954reg.h>
 #include <drivers/I2CDriver.h>
 #include <i2c.h>
-enum Mode {
-  TX,
-  RX
-};
+#include "Globals2.h"
 
 enum Input {
   LINEIN,
@@ -34,7 +30,7 @@ public:
   I2CDriver *getI2C() const;
 
 public:
-  Mode mode;
+  uint32_t mode;
   bool mute;
   Input inputSource = LINEIN;
   Output outputSource = HEADPHONES;

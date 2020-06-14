@@ -30,7 +30,7 @@ void Settings::load()
   uint8_t bytes[TOTAL_KEYS] ={0};
   this->i2c->Read(0x00, bytes, TOTAL_KEYS);
   uint8_t idx = 0;
-  this->mode = static_cast<Mode>(bytes[idx]);
+  this->mode = static_cast<uint32_t>(bytes[idx]);
   idx++;
   this->mute = bytes[idx];
   idx++;

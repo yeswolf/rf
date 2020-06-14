@@ -19,13 +19,9 @@ public:
 
   void onBackward() override;
 
-  Mode type;
-
-  Mode getType() const;
 
   virtual ~BootScreen() = default;
 
-  void setType(Mode type);
 };
 
 #endif //RADIO_BOOTSCREEN_H

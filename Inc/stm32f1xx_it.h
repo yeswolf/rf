@@ -68,7 +68,7 @@ void TIM7_IRQHandler(void);
 void DMA2_Channel1_IRQHandler(void);
 void DMA2_Channel2_IRQHandler(void);
 /* USER CODE BEGIN EFP */
-
+void DMA1_Channel5_IRQHandler(void);
 /* USER CODE END EFP */
 
 #ifdef __cplusplus
