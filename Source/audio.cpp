@@ -125,7 +125,6 @@ void HAL_I2S_TxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
   AudioItem item {};
   if(xQueueReceiveFromISR(audioQueue, &item, NULL) == pdTRUE)
   {
-    xQueueReceiveFromISR(audioQueue, &item, NULL);
     for (uint32_t i = 0; i < BUFFER_LENGTH; ++i)
     {
       audioBuffer[i * 2] = item.packet[i];
@@ -257,28 +256,23 @@ void DisplayTask(void *pvParameters)
   nav.push(&menuScreen);
   for (;;)
   {
-//   display.clearDisplay();
-//    display.setCursor(0, 0);
-//    display.print("Transferred: ");
-//    display.println(transferred);
-//    display.print("Per sec: ");
-//    display.println(packetsPerSecond);
-//    display.print("I2S per sec: ");
-//    display.println(i2sCaptured / seconds);
-//    display.print("cndtr: ");
-//    display.println(cndtr);
-//    display.print("fh sh");
-//    display.print(fhcount / seconds);
-//    display.print(" ");
-//    display.println(shcount / seconds);
-//    display.print("Bit per sec: ");
-//    display.println(bitsPerSecond);
-//    display.print("lost send: ");
-//    display.println(lostPacketsDuringSend);
-//    display.print("free: ");
-//    display.println(xPortGetFreeHeapSize());
+   display.clearDisplay();
+    display.setCursor(0, 0);
+    display.print("Transferred: ");
+    display.println(transferred);
+    display.print("Per sec: ");
+    display.println(packetsPerSecond);
+    display.print("I2S per sec: ");
+    display.println(i2sCaptured / seconds);
+    display.print("queue items: ");
+    display.print("Bit per sec: ");
+    display.println(bitsPerSecond);
+    display.print("lost send: ");
+    display.println(lostPacketsDuringSend);
+    display.print("free: ");
+    display.println(xPortGetFreeHeapSize());
     display.display();
-    vTaskDelay(100);
+    vTaskDelay(2000);
   }
 }
 
@@ -423,7 +417,7 @@ void ButtonThread(void *argument)
 void queues()
 {
   encoderQueue = xQueueCreate(5, sizeof(uint8_t));
-  audioQueue = xQueueCreate(5, sizeof(AudioItem));
+  audioQueue = xQueueCreate(10, sizeof(AudioItem));
 }
 
 void rtos()
