@@ -342,12 +342,13 @@ void TransmitReceiveTask(void *pvParameters)
       }
     } else
     {
-      AudioItem newItem{};
+      AudioItem item{};
       rf.StrobeCmd(CMD_RFR);
       rf.StrobeCmd(CMD_RX);
       rf.Start();
       rf.Wait();
-      rf.ReadFIFO((uint8_t *) newItem.packet, PACKET_LENGTH * sizeof(uint32_t));
+      rf.ReadFIFO((uint8_t *) item.packet, PACKET_LENGTH * sizeof(uint32_t));
+      xQueueSend(audioQueue, &item, NULL);
       diags.incTransferred();
     }
     diags.Update(HAL_GetTick());
@@ -377,8 +378,8 @@ void queues()
 void rtos()
 {
   xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
-//  xTaskCreate(ButtonThread, "ButtonThread", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
-  xTaskCreate(DisplayTask, "DisplayTask", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
+  xTaskCreate(ButtonThread, "ButtonThread", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
+  xTaskCreate(DisplayTask, "DisplayTask", 256, NULL, configMAX_PRIORITIES - 1, NULL);
 }
 void nortos()
 {

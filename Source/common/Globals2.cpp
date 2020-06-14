@@ -3,4 +3,4 @@
 //
 
 #include "Globals2.h"
-int mode = TX;
+int mode = RX;
