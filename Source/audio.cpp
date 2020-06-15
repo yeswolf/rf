@@ -32,9 +32,19 @@ private:
   uint32_t packetsPerSecond = 0;
   uint32_t bytesPerSecond = 0;
   uint32_t bitsPerSecond = 0;
-
+  uint32_t rssi = 0;
   uint32_t mbps = 0;
+
 public:
+  uint32_t getRssi() const
+  {
+    return rssi;
+  }
+
+  void setRssi(uint32_t rssi)
+  {
+    Diags::rssi = rssi;
+  }
   uint32_t getPacketsPerSecond() const
   {
     return packetsPerSecond;
@@ -293,6 +303,10 @@ void DisplayTask(void *pvParameters)
     display.println(diags.getPacketsPerSecond());
     display.print("Bits p/s: ");
     display.println(diags.getBitsPerSecond());
+    display.print("channel: ");
+    display.println(channel);
+    display.print("RSSI: ");
+    display.println(diags.getRssi());
     display.print("Free: ");
     display.println(xPortGetFreeHeapSize());
     display.display();
@@ -326,6 +340,8 @@ void TransmitReceiveTask(void *pvParameters)
     codec.Playback();
   }
   diags.setStart(HAL_GetTick());
+  uint32_t MAX_MEASUREMENTS = 100;
+  uint32_t measuremenets = 0;
   while (true)
   {
     if (mode == TX)
@@ -333,20 +349,40 @@ void TransmitReceiveTask(void *pvParameters)
       AudioItem item{};
       if (xQueueReceive(audioQueue, &item, NULL) == pdTRUE)
       {
+//        if(measuremenets == MAX_MEASUREMENTS){
+//          channel++;
+//          rf.SetCH(channel);
+//          measuremenets = 0;
+//        }
+//        if(channel == 255){
+//          channel = 0;
+//        }
         rf.StrobeCmd(CMD_TFR);
         rf.WriteFIFO((uint8_t *) (item.packet), PACKET_LENGTH * sizeof(uint32_t));
         rf.StrobeCmd(CMD_TX);
         rf.Start();
         rf.Wait();
+//        measuremenets++;
         diags.incTransferred();
       }
     } else
     {
       AudioItem item{};
+//      if(measuremenets == MAX_MEASUREMENTS){
+//        channel++;
+//        rf.SetCH(channel);
+//        measuremenets = 0;
+//      }
+//      if (channel == 255)
+//      {
+//        channel = 0;
+//      }
       rf.StrobeCmd(CMD_RFR);
       rf.StrobeCmd(CMD_RX);
       rf.Start();
       rf.Wait();
+      diags.setRssi(rf.ReadRSSI());
+//      measuremenets++;
       rf.ReadFIFO((uint8_t *) item.packet, PACKET_LENGTH * sizeof(uint32_t));
       xQueueSend(audioQueue, &item, NULL);
       diags.incTransferred();
