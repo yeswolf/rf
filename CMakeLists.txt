@@ -23,7 +23,7 @@ if (NOT CMAKE_CROSSCOMPILING)
             )
     include_directories(
             ${SDL2_INCLUDE_DIRS}
-            /usr/local/Cellar/sdl2/2.0.10/include
+            /usr/local/Cellar/sdl2/2.0.12_1/include
             Tests
             Tests/drivers
             Tests/drivers/common

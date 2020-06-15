@@ -69,7 +69,7 @@ SET(SDL2_SEARCH_PATHS
         ~/Library/Frameworks
         /Library/Frameworks
         /usr/local
-        /usr/local/Cellar/sdl2/2.0.10/include
+        /usr/local/Cellar/sdl2/2.0.12_1/include/
         /usr
         /sw # Fink
         /opt/local # DarwinPorts
