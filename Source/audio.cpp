@@ -12,6 +12,7 @@
 #include <usart.h>
 #include <spi.h>
 #include <i2c.h>
+#include <Diags.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -24,82 +25,6 @@ using namespace std;
 uint32_t audioBuffer[DOUBLE_BUFFER_LENGTH] = {0};
 uint8_t channel = 200;
 
-class Diags {
-private:
-  uint32_t transferred = 0;
-  uint32_t start = 0;
-  uint32_t seconds = 0;
-  uint32_t packetsPerSecond = 0;
-  uint32_t bytesPerSecond = 0;
-  uint32_t bitsPerSecond = 0;
-  uint32_t rssi = 0;
-  uint32_t mbps = 0;
-
-public:
-  uint32_t getRssi() const
-  {
-    return rssi;
-  }
-
-  void setRssi(uint32_t rssi)
-  {
-    Diags::rssi = rssi;
-  }
-  uint32_t getPacketsPerSecond() const
-  {
-    return packetsPerSecond;
-  }
-
-  void setPacketsPerSecond(uint32_t packetsPerSecond)
-  {
-    Diags::packetsPerSecond = packetsPerSecond;
-  }
-
-  uint32_t getBitsPerSecond() const
-  {
-    return bitsPerSecond;
-  }
-
-  void setBitsPerSecond(uint32_t bitsPerSecond)
-  {
-    Diags::bitsPerSecond = bitsPerSecond;
-  }
-
-  uint32_t getStart() const
-  {
-    return start;
-  }
-
-  void setStart(uint32_t start)
-  {
-    Diags::start = start;
-  }
-
-  uint32_t getTransferred() const
-  {
-    return transferred;
-  }
-
-  void setTransferred(uint32_t transferred)
-  {
-    Diags::transferred = transferred;
-  }
-
-  void incTransferred()
-  {
-    this->transferred++;
-  }
-
-  void Update(uint32_t ticks)
-  {
-    uint32_t msec = HAL_GetTick() - start;
-    seconds = msec / 1000;
-    packetsPerSecond = transferred / seconds;
-    bytesPerSecond = PACKET_LENGTH * sizeof(uint32_t) * packetsPerSecond;
-    bitsPerSecond = 8 * bytesPerSecond;
-    mbps = bitsPerSecond / 1024 / 1024;
-  }
-};
 Diags diags;
 struct AudioItem {
   uint32_t packet[PACKET_LENGTH];
@@ -340,6 +265,7 @@ void TransmitReceiveTask(void *pvParameters)
     codec.Playback();
   }
   diags.setStart(HAL_GetTick());
+  diags.setPacketLength(PACKET_LENGTH);
   uint32_t MAX_MEASUREMENTS = 100;
   uint32_t measuremenets = 0;
   while (true)
@@ -347,7 +273,7 @@ void TransmitReceiveTask(void *pvParameters)
     if (mode == TX)
     {
       AudioItem item{};
-      if (xQueueReceive(audioQueue, &item, NULL) == pdTRUE)
+      if (xQueueReceive(audioQueue, &item, 0) == pdTRUE)
       {
 //        if(measuremenets == MAX_MEASUREMENTS){
 //          channel++;
@@ -384,7 +310,7 @@ void TransmitReceiveTask(void *pvParameters)
       diags.setRssi(rf.ReadRSSI());
 //      measuremenets++;
       rf.ReadFIFO((uint8_t *) item.packet, PACKET_LENGTH * sizeof(uint32_t));
-      xQueueSend(audioQueue, &item, NULL);
+      xQueueSend(audioQueue, &item, 0);
       diags.incTransferred();
     }
     diags.Update(HAL_GetTick());
@@ -397,7 +323,7 @@ void ButtonThread(void *argument)
   for (;;)
   {
     nav.itr(KEYBOARD);
-    if (xQueueReceive(encoderQueue, &dummy, NULL) == pdTRUE)
+    if (xQueueReceive(encoderQueue, &dummy, 0) == pdTRUE)
     {
       nav.itr(ENCODER);
     }
