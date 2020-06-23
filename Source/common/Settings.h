@@ -8,7 +8,7 @@
 #include <drivers/ak4954aen/AK4954reg.h>
 #include <drivers/I2CDriver.h>
 #include <i2c.h>
-#include "Globals2.h"
+#include "Globals_C.h"
 
 enum Input {
   LINEIN,

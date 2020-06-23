@@ -14,30 +14,9 @@
 #include <i2c.h>
 #include <Diags.h>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 using namespace std;
-#define BUFFER_LENGTH 125
-#define PACKET_LENGTH 125
-#define CHANNELS 2
-#define DOUBLE_BUFFER_LENGTH BUFFER_LENGTH * CHANNELS * 2
-uint32_t audioBuffer[DOUBLE_BUFFER_LENGTH] = {0};
-uint8_t channel = 200;
 
 Diags diags;
-struct AudioItem {
-  uint32_t packet[PACKET_LENGTH];
-};
-
-enum State {
-  ST_FIRST_HALF_IN_PROGRESS,
-  ST_SECOND_HALF_IN_PROGRESS,
-  ST_IDLE
-};
-
-QueueHandle_t encoderQueue;
-QueueHandle_t audioQueue;
 
 void HAL_I2C_MemTxCpltCallback(I2C_HandleTypeDef *hi2c)
 {
@@ -331,23 +310,9 @@ void ButtonThread(void *argument)
   }
 }
 
-void queues()
-{
-  encoderQueue = xQueueCreate(5, sizeof(uint8_t));
-  audioQueue = xQueueCreate(10, sizeof(AudioItem));
-}
-
 void rtos()
 {
   xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
   xTaskCreate(ButtonThread, "ButtonThread", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
   xTaskCreate(DisplayTask, "DisplayTask", 256, NULL, configMAX_PRIORITIES - 1, NULL);
 }
-void nortos()
-{
-  // TransmitReceiveTask(NULL);
-  xTaskCreate(DisplayTask, "DisplayTask", 128, NULL, configMAX_PRIORITIES - 1, NULL);
-}
-#ifdef __cplusplus
-}
-#endif

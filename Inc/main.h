@@ -37,7 +37,7 @@ extern "C" {
 
 /* Exported types ------------------------------------------------------------*/
 /* USER CODE BEGIN ET */
-
+extern void MX_USB_DEVICE_Init(void);
 /* USER CODE END ET */
 
 /* Exported constants --------------------------------------------------------*/

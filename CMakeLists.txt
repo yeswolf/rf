@@ -76,7 +76,19 @@ if (CMAKE_CROSSCOMPILING)
 
     file(GLOB_RECURSE SOURCES "Middlewares/*.*" "startup/*.*" "Drivers/*.*" "Src/*.*" "Source/*.*")
 
-    include_directories(Inc Drivers/STM32F1xx_HAL_Driver/Inc Drivers/STM32F1xx_HAL_Driver/Inc/Legacy Drivers/CMSIS/Device/ST/STM32F1xx/Include Drivers/CMSIS/Include Middlewares/Third_Party/FreeRTOS/Source/include Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2 Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM3 Source)
+    include_directories(Inc
+            Drivers/STM32F1xx_HAL_Driver/Inc
+            Drivers/STM32F1xx_HAL_Driver/Inc/Legacy
+            Drivers/CMSIS/Device/ST/STM32F1xx/Include
+            Drivers/CMSIS/Include
+            Middlewares/Third_Party/FreeRTOS/Source/include
+            Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2
+            Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM3
+            Middlewares/ST/STM32_USB_Device_Library/
+            Middlewares/ST/STM32_USB_Device_Library/Class
+            Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc
+            Middlewares/ST/STM32_USB_Device_Library/Core/Inc
+            Source)
 
     add_executable(${PROJECT_NAME}.elf ${SOURCES} ${LINKER_SCRIPT})
 

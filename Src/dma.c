@@ -21,7 +21,7 @@
 #include "dma.h"
 
 /* USER CODE BEGIN 0 */
-#include <common/Globals2.h>
+#include <common/Globals_C.h>
 /* USER CODE END 0 */
 
 /*----------------------------------------------------------------------------*/
