@@ -93,6 +93,7 @@ void MX_FREERTOS_Init(void) {
   /* add queues, ... */
   encoderQueue = xQueueCreate(5, sizeof(uint8_t));
   audioQueue = xQueueCreate(10, sizeof(AudioItem));
+  usbQueue = xQueueCreate(5, sizeof(UsbItem));
   /* USER CODE END RTOS_QUEUES */
 
   /* Create the thread(s) */
@@ -104,6 +105,7 @@ void MX_FREERTOS_Init(void) {
   xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
   xTaskCreate(ButtonThread, "ButtonThread", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
   xTaskCreate(DisplayTask, "DisplayTask", 256, NULL, configMAX_PRIORITIES - 1, NULL);
+  xTaskCreate(UsbTask, "UsbTask", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
   /* USER CODE END RTOS_THREADS */
 
 }

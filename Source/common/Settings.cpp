@@ -3,8 +3,8 @@
 //
 
 #include <drivers/common/hal_config.h>
+#include <audio.h>
 #include "Settings.h"
-
 
 Settings::Settings()
 {
@@ -23,11 +23,17 @@ void Settings::save()
       this->outputVolume,
   };
   this->i2c->Write(0x00, bytes, TOTAL_KEYS);
+  uint8_t address = 0x00 + TOTAL_KEYS + 1;
+  this->name += "\0";
+  uint8_t length = name.length();
+  this->i2c->Write(address, &length, 1);
+  address++;
+  this->i2c->Write(address, (uint8_t *) name.c_str(), name.length());
 }
 
 void Settings::load()
 {
-  uint8_t bytes[TOTAL_KEYS] ={0};
+  uint8_t bytes[TOTAL_KEYS] = {0};
   this->i2c->Read(0x00, bytes, TOTAL_KEYS);
   uint8_t idx = 0;
   this->mode = static_cast<uint32_t>(bytes[idx]);
@@ -43,6 +49,13 @@ void Settings::load()
   this->inputVolume = bytes[idx];
   idx++;
   this->outputVolume = bytes[idx];
+  uint8_t address = 0x00 + TOTAL_KEYS + 1;
+  uint8_t nameLength = 0;
+  this->i2c->Read(address, &nameLength, 1);
+  address++;
+  uint8_t nameBuffer[MAX_NAME_LENGTH] ={0};
+  this->i2c->Read(address, nameBuffer, MAX_NAME_LENGTH);
+  this->name = std::string(nameBuffer, nameBuffer+nameLength);
 }
 
 I2CDriver *Settings::getI2C() const

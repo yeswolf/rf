@@ -14,10 +14,6 @@ extern I2C_HandleTypeDef hi2c1;
 extern SPI_HandleTypeDef hspi3;
 extern SPI_HandleTypeDef hspi1;
 extern UART_HandleTypeDef huart2;
-#define SPI1_SS_Pin 0
-#define SPI1_SS_GPIO_Port 0
-#define BTN_ENCODER_GPIO_Port 0
-#define BTN_ENCODER_Pin 0
 #include <drivers/common/hal_config.h>
 #ifdef __cplusplus
 }

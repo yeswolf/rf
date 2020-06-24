@@ -96,7 +96,7 @@ void AK4954::ResetPower1()
 void AK4954::SetClocksUp()
 {
   uint8_t result = 0;
-  this->i2c->Write(POWER_MAN_1_REG, 0x00, 1);
+  this->i2c->Write(POWER_MAN_1_REG, &result, 1);
   //initial bit mode
   this->i2c->Read(MODE_CONTROL_1_REG, &result, 1);
   //32 bit i2s!!!

@@ -9,7 +9,7 @@
 #include <drivers/I2CDriver.h>
 #include <i2c.h>
 #include "Globals_C.h"
-
+#include <string>
 enum Input {
   LINEIN,
   MIC,
@@ -22,7 +22,7 @@ enum Output {
 };
 
 #define TOTAL_KEYS 7
-
+#define MAX_NAME_LENGTH 20
 class Settings {
 private:
   I2CDriver* i2c;
@@ -37,7 +37,7 @@ public:
   uint8_t inputGain = INPUT_GAIN_0DB;
   uint8_t inputVolume = INPUT_VOLUME_ZERO_DB_VALUE;
   uint8_t outputVolume = OUTPUT_VOLUME_ZERO_DB_VALUE;
-
+  std::string name = "Name";
   Settings();
 
   void save();

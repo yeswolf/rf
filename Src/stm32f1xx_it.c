@@ -19,6 +19,7 @@
 /* USER CODE END Header */
 
 /* Includes ------------------------------------------------------------------*/
+#include <usart.h>
 #include "main.h"
 #include "stm32f1xx_it.h"
 #include "FreeRTOS.h"
@@ -96,6 +97,7 @@ void NMI_Handler(void)
 void HardFault_Handler(void)
 {
   /* USER CODE BEGIN HardFault_IRQn 0 */
+  HAL_UART_Transmit(&huart2, "FAULT\n", 6, HAL_MAX_DELAY);
 
   /* USER CODE END HardFault_IRQn 0 */
   while (1)

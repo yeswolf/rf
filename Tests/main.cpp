@@ -4,7 +4,4 @@
 #include <drivers/SystemDriver.h>
 #include "catch.hpp"
 
-I2C_HandleTypeDef hi2c1;
-SPI_HandleTypeDef hspi3;
-SPI_HandleTypeDef hspi1;
-UART_HandleTypeDef huart2;
+

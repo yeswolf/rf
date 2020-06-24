@@ -81,8 +81,8 @@ TEST_CASE("Clocks", "[AK4954]")
   {
     codec.SetClocksUp();
     REQUIRE(codec.getI2C()->registers[POWER_MAN_1_REG][0] == 0x40);
-    REQUIRE(codec.getI2C()->registers[MODE_CONTROL_1_REG][0] == 0x12);
-    REQUIRE(codec.getI2C()->registers[MODE_CONTROL_2_REG][0] == 0x09);
+    REQUIRE(codec.getI2C()->registers[MODE_CONTROL_1_REG][0] == 0x07);
+    REQUIRE(codec.getI2C()->registers[MODE_CONTROL_2_REG][0] == 0x00);
     REQUIRE(codec.getI2C()->registers[POWER_MAN_2_REG][0] == 0x04);
   }
 }

@@ -9,3 +9,4 @@ uint8_t channel = 200;
 
 QueueHandle_t encoderQueue;
 QueueHandle_t audioQueue;
+QueueHandle_t usbQueue;

@@ -10,7 +10,7 @@ if (NOT CMAKE_CROSSCOMPILING)
     include(cmake/FindSDL2.cmake)
     find_package(SDL2 REQUIRED SDL2)
 
-    file(GLOB_RECURSE SOURCES
+    file(GLOB_RECURSE TEST_SOURCES
             "Tests/*.*"
             "Tests/drivers/*.*"
             "Source/drivers/a7190/*.*"
@@ -19,7 +19,16 @@ if (NOT CMAKE_CROSSCOMPILING)
             "Source/drivers/common/*.*"
             "Source/menu/*.*"
             "Source/common/*.*"
-#            "Drivers/STM32F1xx_HAL_Driver/Src/*.*"
+            )
+    file(GLOB_RECURSE SIM_SOURCES
+            "Simulator/*.*"
+            "Tests/drivers/*.*"
+            "Source/drivers/a7190/*.*"
+            "Source/drivers/ak4954aen/*.*"
+            "Source/drivers/adafruit/*.*"
+            "Source/drivers/common/*.*"
+            "Source/menu/*.*"
+            "Source/common/*.*"
             )
     include_directories(
             ${SDL2_INCLUDE_DIRS}
@@ -32,10 +41,15 @@ if (NOT CMAKE_CROSSCOMPILING)
             Drivers/STM32F1xx_HAL_Driver/Inc/Legacy
             Drivers/CMSIS/Device/ST/STM32F1xx/Include
             Drivers/CMSIS/Include
+            Middlewares/Third_Party/FreeRTOS/Source/include
+            Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM3
             Source)
 
-    add_executable(Tests ${SOURCES} )
+    add_executable(Tests ${TEST_SOURCES} )
+    add_executable(Simulator ${SIM_SOURCES} Simulator/main.cpp)
+
     target_link_libraries(Tests PRIVATE ${SDL2_LIBRARY})
+    target_link_libraries(Simulator PRIVATE ${SDL2_LIBRARY})
 endif ()
 if (CMAKE_CROSSCOMPILING)
     SET(CMAKE_SYSTEM_NAME Generic)
@@ -51,7 +65,7 @@ if (CMAKE_CROSSCOMPILING)
     set(CMAKE_OBJDUMP arm-none-eabi-objdump)
     set(SIZE arm-none-eabi-size)
 
-    SET(LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/STM32F103RCTx_FLASH.ld)
+    SET(LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/STM32F103RCTx_FLASH.ld Tests/drivers/common/fake_config.cpp)
 
     #Uncomment for hardware floating point
     #SET(FPU_FLAGS "-mfloat-abi=hard -mfpu=fpv4-sp-d16")

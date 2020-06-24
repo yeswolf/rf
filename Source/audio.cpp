@@ -15,7 +15,6 @@
 #include <Diags.h>
 
 using namespace std;
-
 Diags diags;
 
 void HAL_I2C_MemTxCpltCallback(I2C_HandleTypeDef *hi2c)
@@ -56,8 +55,9 @@ void HAL_I2S_RxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
 
 void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s)
 {
-  AudioItem item {};
-  if(xQueueReceiveFromISR(audioQueue, &item, NULL) == pdTRUE){
+  AudioItem item{};
+  if (xQueueReceiveFromISR(audioQueue, &item, NULL) == pdTRUE)
+  {
     for (uint32_t i = BUFFER_LENGTH; i < BUFFER_LENGTH * 2; ++i)
     {
       audioBuffer[i * 2] = item.packet[i - BUFFER_LENGTH];
@@ -68,8 +68,8 @@ void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s)
 
 void HAL_I2S_TxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
 {
-  AudioItem item {};
-  if(xQueueReceiveFromISR(audioQueue, &item, NULL) == pdTRUE)
+  AudioItem item{};
+  if (xQueueReceiveFromISR(audioQueue, &item, NULL) == pdTRUE)
   {
     for (uint32_t i = 0; i < BUFFER_LENGTH; ++i)
     {
@@ -116,10 +116,12 @@ void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)
     display.Finish();
   }
 }
+
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
   rf.Finish();
 }
+
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
   /* USER CODE BEGIN Callback 0 */
@@ -133,6 +135,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 
   /* USER CODE END Callback 1 */
 }
+
 void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
 {
   if (htim->Instance == TIM1)
@@ -310,9 +313,26 @@ void ButtonThread(void *argument)
   }
 }
 
-void rtos()
+/* USER CODE BEGIN PRIVATE_FUNCTIONS_IMPLEMENTATION */
+void UsbTask(void *params)
 {
-  xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
-  xTaskCreate(ButtonThread, "ButtonThread", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
-  xTaskCreate(DisplayTask, "DisplayTask", 256, NULL, configMAX_PRIORITIES - 1, NULL);
+  while (pdTRUE)
+  {
+    UsbItem item;
+    if (xQueueReceive(usbQueue, &item, portMAX_DELAY))
+    {
+      switch (item.id)
+      {
+        case USB_INIT:
+          logger.log("USB init");
+          break;
+        case USB_DEINIT:
+          logger.log("USB deinit");
+          break;
+        case USB_RECV:
+          logger.log("USB message: " + std::string(item.buffer, item.buffer + item.length));
+          break;
+      }
+    }
+  }
 }
