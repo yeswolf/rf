@@ -7,43 +7,43 @@ if (NOT CMAKE_CROSSCOMPILING)
     add_definitions(-DTESTS)
     add_definitions(-DUSE_HAL_DRIVER -DSTM32F103xE)
 
-    include(cmake/FindSDL2.cmake)
+    include(Firmware/cmake/FindSDL2.cmake)
     find_package(SDL2 REQUIRED SDL2)
 
     file(GLOB_RECURSE TEST_SOURCES
-            "Tests/*.*"
-            "Tests/drivers/*.*"
-            "Source/drivers/a7190/*.*"
-            "Source/drivers/ak4954aen/*.*"
-            "Source/drivers/adafruit/*.*"
-            "Source/drivers/common/*.*"
-            "Source/menu/*.*"
-            "Source/common/*.*"
+            "Firmware/Tests/*.*"
+            "Firmware/Tests/drivers/*.*"
+            "Firmware/Source/drivers/a7190/*.*"
+            "Firmware/Source/drivers/ak4954aen/*.*"
+            "Firmware/Source/drivers/adafruit/*.*"
+            "Firmware/Source/drivers/common/*.*"
+            "Firmware/Source/menu/*.*"
+            "Firmware/Source/common/*.*"
             )
     file(GLOB_RECURSE SIM_SOURCES
             "Simulator/*.*"
-            "Tests/drivers/*.*"
-            "Source/drivers/a7190/*.*"
-            "Source/drivers/ak4954aen/*.*"
-            "Source/drivers/adafruit/*.*"
-            "Source/drivers/common/*.*"
-            "Source/menu/*.*"
-            "Source/common/*.*"
+            "Firmware/Tests/drivers/*.*"
+            "Firmware/Source/drivers/a7190/*.*"
+            "Firmware/Source/drivers/ak4954aen/*.*"
+            "Firmware/Source/drivers/adafruit/*.*"
+            "Firmware/Source/drivers/common/*.*"
+            "Firmware/Source/menu/*.*"
+            "Firmware/Source/common/*.*"
             )
     include_directories(
             ${SDL2_INCLUDE_DIRS}
             /usr/local/Cellar/sdl2/2.0.12_1/include
-            Tests
-            Tests/drivers
-            Tests/drivers/common
-            Inc
-            Drivers/STM32F1xx_HAL_Driver/Inc
-            Drivers/STM32F1xx_HAL_Driver/Inc/Legacy
-            Drivers/CMSIS/Device/ST/STM32F1xx/Include
-            Drivers/CMSIS/Include
-            Middlewares/Third_Party/FreeRTOS/Source/include
-            Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM3
-            Source)
+            Firmware/Tests
+            Firmware/Tests/drivers
+            Firmware/Tests/drivers/common
+            Firmware/Inc
+            Firmware/Drivers/STM32F1xx_HAL_Driver/Inc
+            Firmware/Drivers/STM32F1xx_HAL_Driver/Inc/Legacy
+            Firmware/Drivers/CMSIS/Device/ST/STM32F1xx/Include
+            Firmware/Drivers/CMSIS/Include
+            Firmware/Middlewares/Third_Party/FreeRTOS/Source/include
+            Firmware/Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM3
+            Firmware/Source)
 
     add_executable(Tests ${TEST_SOURCES} )
     add_executable(Simulator ${SIM_SOURCES} Simulator/main.cpp)
@@ -65,7 +65,7 @@ if (CMAKE_CROSSCOMPILING)
     set(CMAKE_OBJDUMP arm-none-eabi-objdump)
     set(SIZE arm-none-eabi-size)
 
-    SET(LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/STM32F103RCTx_FLASH.ld Tests/drivers/common/fake_config.cpp)
+    SET(LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/Firmware/STM32F103RCTx_FLASH.ld)
 
     #Uncomment for hardware floating point
     #SET(FPU_FLAGS "-mfloat-abi=hard -mfpu=fpv4-sp-d16")
@@ -88,21 +88,27 @@ if (CMAKE_CROSSCOMPILING)
     #add_definitions(-DARM_MATH_CM4 -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING -D__FPU_PRESENT=1)
     add_definitions(-DUSE_HAL_DRIVER -DSTM32F103xE)
 
-    file(GLOB_RECURSE SOURCES "Middlewares/*.*" "startup/*.*" "Drivers/*.*" "Src/*.*" "Source/*.*")
+    file(GLOB_RECURSE SOURCES
+            "Firmware/Middlewares/*.*"
+            "Firmware/startup/*.*"
+            "Firmware/Drivers/*.*"
+            "Firmware/Src/*.*"
+            "Firmware/Source/*.*")
 
-    include_directories(Inc
-            Drivers/STM32F1xx_HAL_Driver/Inc
-            Drivers/STM32F1xx_HAL_Driver/Inc/Legacy
-            Drivers/CMSIS/Device/ST/STM32F1xx/Include
-            Drivers/CMSIS/Include
-            Middlewares/Third_Party/FreeRTOS/Source/include
-            Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2
-            Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM3
-            Middlewares/ST/STM32_USB_Device_Library/
-            Middlewares/ST/STM32_USB_Device_Library/Class
-            Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc
-            Middlewares/ST/STM32_USB_Device_Library/Core/Inc
-            Source)
+    include_directories(
+            Firmware/Inc
+            Firmware/Drivers/STM32F1xx_HAL_Driver/Inc
+            Firmware/Drivers/STM32F1xx_HAL_Driver/Inc/Legacy
+            Firmware/Drivers/CMSIS/Device/ST/STM32F1xx/Include
+            Firmware/Drivers/CMSIS/Include
+            Firmware/Middlewares/Third_Party/FreeRTOS/Source/include
+            Firmware/Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2
+            Firmware/Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM3
+            Firmware/Middlewares/ST/STM32_USB_Device_Library/
+            Firmware/Middlewares/ST/STM32_USB_Device_Library/Class
+            Firmware/Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc
+            Firmware/Middlewares/ST/STM32_USB_Device_Library/Core/Inc
+            Firmware/Source)
 
     add_executable(${PROJECT_NAME}.elf ${SOURCES} ${LINKER_SCRIPT})
 
