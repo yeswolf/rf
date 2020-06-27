@@ -11,6 +11,29 @@ Settings::Settings()
   this->i2c = new I2CDriver(&MAIN_I2C, FLASH_ADDR, false);
 }
 
+void Settings::bytes(uint8_t *bytes)
+{
+  uint8_t idx = 0;
+  bytes[idx] = this->mode;
+  idx++;
+  bytes[idx] = this->mute;
+  idx++;
+  bytes[idx] = this->inputSource;
+  idx++;
+  bytes[idx] = this->outputSource;
+  idx++;
+  bytes[idx] = this->inputGain;
+  idx++;
+  bytes[idx] = this->inputVolume;
+  idx++;
+  bytes[idx] = this->outputVolume;
+  idx++;
+  bytes[idx] = this->name.length();
+  idx++;
+  std::copy(this->name.c_str(), this->name.c_str() + this->name.length(), bytes + idx);
+  bytes[TOTAL_SERIALIZE_LENGTH - 1] = '\n';
+}
+
 void Settings::save()
 {
   uint8_t bytes[TOTAL_KEYS] = {
@@ -53,9 +76,9 @@ void Settings::load()
   uint8_t nameLength = 0;
   this->i2c->Read(address, &nameLength, 1);
   address++;
-  uint8_t nameBuffer[MAX_NAME_LENGTH] ={0};
+  uint8_t nameBuffer[MAX_NAME_LENGTH] = {0};
   this->i2c->Read(address, nameBuffer, MAX_NAME_LENGTH);
-  this->name = std::string(nameBuffer, nameBuffer+nameLength);
+  this->name = std::string(nameBuffer, nameBuffer + nameLength);
 }
 
 I2CDriver *Settings::getI2C() const

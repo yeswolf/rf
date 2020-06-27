@@ -291,8 +291,15 @@ uint8_t CDC_Transmit_FS(uint8_t *Buf, uint16_t Len)
   }
   USBD_CDC_SetTxBuffer(&hUsbDeviceFS, Buf, Len);
   result = USBD_CDC_TransmitPacket(&hUsbDeviceFS);
+  while(CDC_GetTxState_FS() == USBD_BUSY){}
   /* USER CODE END 7 */
   return result;
+}
+
+uint8_t CDC_GetTxState_FS()
+{
+  USBD_CDC_HandleTypeDef *hcdc = (USBD_CDC_HandleTypeDef *) hUsbDeviceFS.pClassData;
+  return hcdc->TxState;
 }
 
 /* USER CODE BEGIN PRIVATE_FUNCTIONS_IMPLEMENTATION */

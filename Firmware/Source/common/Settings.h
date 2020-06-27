@@ -23,6 +23,7 @@ enum Output {
 
 #define TOTAL_KEYS 7
 #define MAX_NAME_LENGTH 20
+#define TOTAL_SERIALIZE_LENGTH (TOTAL_KEYS + MAX_NAME_LENGTH + 1 + 1)
 class Settings {
 private:
   I2CDriver* i2c;
@@ -42,6 +43,7 @@ public:
 
   void save();
   void load();
+  void bytes(uint8_t* bytes);
 };
 
 #endif //MARI_SETTINGS_H
