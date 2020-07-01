@@ -296,6 +296,7 @@ void UsbTask(void *params) {
                         cJSON_AddItemToObject(device, "type", cJSON_CreateString("master"));
                         cJSON_AddItemToArray(devices, device);
                         char *string = cJSON_Print(devices);
+                        strcat(string, "\r\n");
                         uint8_t result = CDC_Transmit_FS((uint8_t *) string, strlen(string));
                         logger.log(string);
                         delete string;
