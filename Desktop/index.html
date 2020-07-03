@@ -4,22 +4,30 @@
 <head>
     <meta charset="UTF-8">
     <title>Mari - 001</title>
-    <style>
-        table { border-collapse: collapse; }
-        table, th, td { border: 1px solid black; }
-    </style>
+    <script src="lib/jquery-3.5.1.js"></script>
+    <link rel="stylesheet" href="css/bootstrap.css">
+
 </head>
 
 <body>
-    <h1>Mari - 001</h1>
-    <div id="error"></div>
-    <div id="status"></div>
-    <div id="devices">
-        <div id=""></div>
+<div class="container-fluid">
+    <div id="statusrow" class="row alert alert-danger align-items-left align-items-center"
+         style="min-height: 60px;">
+        <div class="col-sm-2">
+            <strong><span>Status: </span></strong><span id="status"></span>
+        </div>
+        <div class="col-sm-2">
+            <button class="btn btn-primary ml-5">Synchronize</button>
+        </div>
     </div>
-    <div id="ports"></div>
+    <div class="row justify-content-around" id="devices">
+        <div class="m-4 border border-primary rounded col-sm-3">
+        </div>
+    </div>
+</div>
 </body>
 
 <script src="./renderer.js"></script>
+<script src="lib/bootstrap.js"></script>
 
 </html>

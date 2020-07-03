@@ -23,10 +23,13 @@ SerialPort.list((err, ports) => {
             $('#error').text("");
         }
         $('#status').text("Not connected");
+
         for (let index in ports) {
             let port = ports[index]
             if (port.vendorId === Constants.Device.Vid && port.productId === Constants.Device.Pid) {
                 $('#status').text("Connected");
+                $('#statusrow').addClass("alert-success");
+                $('#statusrow').removeClass("alert-danger");
                 const serialPort = new SerialPort(port.comName, {baudRate: 115200})
                 const parser = serialPort.pipe(new Readline({ delimiter: '\r\n' }))
                 parser.on('data', processMessage)
@@ -53,16 +56,9 @@ function processMessage(buffer) {
         for (let index in devices) {
             let device = devices[index];
             let rendered = Mustache.render(template, device);
-            console.log(rendered);
             deviceUI.html(rendered);
-            // deviceUI.html(
-            //     '<div id="device-' + device.deviceId0 + '">' +
-            //     '<div id="serial">' + device.deviceId0 + '</div>' +
-            //     '<div id="type">' + device.type + '</div>' +
-            //     '<div id="name">' + device.name + '</div>' +
-            //     '<div id="mute">' + device.mute + '</div>' +
-            //     '</div>'
-            // )
+            let deviceId = device.deviceId0;
+            $("#inputGain-" + deviceId).val(device.inputGain);
         }
     });
 

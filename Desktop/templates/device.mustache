@@ -1,9 +1,48 @@
-<form id="{{deviceId0}}">
-    <label>{{deviceId0}}</label><br>
-    <label for="name">Name:</label>
-    <input type="text" id="name" name="name" value="{{name}}" /><br>
-    <label for="inputSource">Input source:</label>
-    <input type="text" id="inputSource" name="inputSource" value="{{inputSource}}" /><br>
-    <label for="outputSource">Output source:</label>
-    <input type="text" id="outputSource" name="outputSource" value="{{outputSource}}" />
-</form>
+<div class="m-4 border border-primary rounded col-sm-3">
+    <form id="{{deviceId0}}">
+        <div class="form-group">
+            <label class="form-text">Id: {{deviceId0}}</label>
+        </div>
+        <div class="form-group">
+            <label class="form-text">Type: {{type}}</label>
+        </div>
+        <div class="form-group">
+            <label class="form-text" for="name">Name:</label>
+            <input class="form-control" type="text" id="name" name="name" value="{{name}}"/>
+        </div>
+        <div class="form-group">
+            <label class="form-text" for="inputSource">Input source:</label>
+            <select class="form-control" name="inputSource" id="inputSource">
+                <option value="0">Microphone</option>
+                <option value="1">Line In</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="inputGain">Input gain:</label>
+            <select class="form-control" name="inputGain" id="inputGain-{{deviceId0}}" >
+                <option value="0">0 db</option>
+                <option value="1">1 db</option>
+                <option value="2">2 db</option>
+                <option value="3">3 db</option>
+                <option value="4">4 db</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="inputVolume">Input volume:</label>
+            <input class="custom-range form-control-range" type="range" id="inputVolume" name="inputVolume"
+                   value="{{inputVolume}}"/>
+        </div>
+        <div class="form-group">
+            <label for="outputSource">Output source:</label>
+            <select class="form-control" name="outputSource" id="outputSource">
+                <option value="0">Line Out</option>
+                <option value="1">Speaker Out</option>
+                <option value="2">Headphones</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="outputVolume">Output volume:</label>
+            <input class="custom-range" type="range" id="outputVolume" name="outputVolume" value="{{outputVolume}}"/>
+        </div>
+    </form>
+</div>
