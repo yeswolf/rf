@@ -69,8 +69,9 @@
 /* USER CODE BEGIN PRIVATE_DEFINES */
 /* Define size for the receive and transmit buffer over CDC */
 /* It's up to user to redefine and/or remove those define */
-#define APP_RX_DATA_SIZE  1000
-#define APP_TX_DATA_SIZE  1000
+#define APP_RX_DATA_SIZE  100
+#define APP_TX_DATA_SIZE  100
+#define QUEUE_BUFFER_SIZE 512
 /* USER CODE END PRIVATE_DEFINES */
 
 /**
@@ -255,16 +256,34 @@ static int8_t CDC_Control_FS(uint8_t cmd, uint8_t *pbuf, uint16_t length)
   * @param  Len: Number of data received (in bytes)
   * @retval Result of the operation: USBD_OK if all operations are OK else USBD_FAIL
   */
+uint32_t lastIndex = 0;
+uint8_t queueBuffer[QUEUE_BUFFER_SIZE];
+
 static int8_t CDC_Receive_FS(uint8_t *Buf, uint32_t *Len)
 {
   /* USER CODE BEGIN 6 */
+  if (lastIndex == 0)
+  {
+    memset(queueBuffer, 0, QUEUE_BUFFER_SIZE);
+  }
+
   USBD_CDC_SetRxBuffer(&hUsbDeviceFS, &Buf[0]);
   USBD_CDC_ReceivePacket(&hUsbDeviceFS);
-  UsbItem item;
-  item.id = USB_RECV;
-  item.buffer = Buf;
-  item.length = *Len;
-  xQueueSendFromISR(usbQueue, &item, 0);
+  //Remember: packet size should not be multiple of 64 whatever you want.
+  for (int i = 0; i < *Len; i++)
+  {
+    queueBuffer[i+lastIndex] = Buf[i];
+  }
+  lastIndex += *Len;
+  if (*Len < CDC_DATA_FS_MAX_PACKET_SIZE)
+  {
+    UsbItem item;
+    item.id = USB_RECV;
+    item.buffer = queueBuffer;
+    item.length = lastIndex;
+    xQueueSendFromISR(usbQueue, &item, 0);
+    lastIndex = 0;
+  }
   return USBD_OK;
   /* USER CODE END 6 */
 }

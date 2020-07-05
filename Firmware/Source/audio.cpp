@@ -165,20 +165,20 @@ void DisplayTask(void *pvParameters) {
     nav.push(&bootScreen);
     nav.push(&menuScreen);
     for (;;) {
-        display.clearDisplay();
-        display.setCursor(0, 0);
-        display.print("Transferred: ");
-        display.println(diags.getTransferred());
-        display.print("Packs p/s: ");
-        display.println(diags.getPacketsPerSecond());
-        display.print("Bits p/s: ");
-        display.println(diags.getBitsPerSecond());
-        display.print("channel: ");
-        display.println(channel);
-        display.print("RSSI: ");
-        display.println(diags.getRssi());
-        display.print("Free: ");
-        display.println(xPortGetFreeHeapSize());
+//        display.clearDisplay();
+//        display.setCursor(0, 0);
+//        display.print("Transferred: ");
+//        display.println(diags.getTransferred());
+//        display.print("Packs p/s: ");
+//        display.println(diags.getPacketsPerSecond());
+//        display.print("Bits p/s: ");
+//        display.println(diags.getBitsPerSecond());
+//        display.print("channel: ");
+//        display.println(channel);
+//        display.print("RSSI: ");
+//        display.println(diags.getRssi());
+//        display.print("Free: ");
+//        display.println(xPortGetFreeHeapSize());
         display.display();
         vTaskDelay(1000);
     }
@@ -260,51 +260,6 @@ void ButtonThread(void *argument) {
         if (xQueueReceive(encoderQueue, &dummy, 0) == pdTRUE) {
             nav.itr(ENCODER);
         }
-        vTaskDelay(1000);
-    }
-}
-
-/* USER CODE BEGIN PRIVATE_FUNCTIONS_IMPLEMENTATION */
-void UsbTask(void *params) {
-    while (pdTRUE) {
-        UsbItem item;
-        if (xQueueReceive(usbQueue, &item, portMAX_DELAY)) {
-            switch (item.id) {
-                case USB_INIT: {
-                    logger.log("USB init");
-                }
-                    break;
-                case USB_DEINIT:
-                    logger.log("USB deinit");
-                    break;
-                case USB_RECV: {
-                    std::string command = std::string(item.buffer, item.buffer + item.length);
-                    if (command == "settings") {
-                        cJSON *devices = cJSON_CreateArray();
-                        cJSON *device = cJSON_CreateObject();
-                        cJSON_AddItemToObject(device, "name", cJSON_CreateString(settings.name.c_str()));
-                        cJSON_AddItemToObject(device, "mute", cJSON_CreateBool(settings.mute));
-                        cJSON_AddItemToObject(device, "inputSource", cJSON_CreateNumber(settings.inputSource));
-                        cJSON_AddItemToObject(device, "outputSource", cJSON_CreateNumber(settings.outputSource));
-                        cJSON_AddItemToObject(device, "outputSource", cJSON_CreateNumber(settings.outputSource));
-                        cJSON_AddItemToObject(device, "inputGain", cJSON_CreateNumber(settings.inputGain));
-                        cJSON_AddItemToObject(device, "inputVolume", cJSON_CreateNumber(settings.inputVolume));
-                        cJSON_AddItemToObject(device, "outputVolume", cJSON_CreateNumber(settings.outputVolume));
-                        cJSON_AddItemToObject(device, "deviceId0", cJSON_CreateNumber(HAL_GetUIDw0()));
-                        cJSON_AddItemToObject(device, "deviceId1", cJSON_CreateNumber(HAL_GetUIDw1()));
-                        cJSON_AddItemToObject(device, "deviceId2", cJSON_CreateNumber(HAL_GetUIDw2()));
-                        cJSON_AddItemToObject(device, "type", cJSON_CreateString("master"));
-                        cJSON_AddItemToArray(devices, device);
-                        char *string = cJSON_Print(devices);
-                        strcat(string, "\r\n");
-                        uint8_t result = CDC_Transmit_FS((uint8_t *) string, strlen(string));
-                        logger.log(string);
-                        delete string;
-                        cJSON_Delete(devices);
-                    }
-                }
-                    break;
-            }
-        }
+        vTaskDelay(10);
     }
 }

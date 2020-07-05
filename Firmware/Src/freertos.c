@@ -105,8 +105,8 @@ void MX_FREERTOS_Init(void)
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
   xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", 512 * 2, NULL, configMAX_PRIORITIES - 1, NULL);
-  xTaskCreate(ButtonThread, "ButtonThread", configMINIMAL_STACK_SIZE, NULL, configMAX_PRIORITIES - 1, NULL);
-  xTaskCreate(DisplayTask, "DisplayTask", configMINIMAL_STACK_SIZE*3, NULL, configMAX_PRIORITIES - 1, NULL);
+  xTaskCreate(ButtonThread, "ButtonThread", configMINIMAL_STACK_SIZE*2, NULL, configMAX_PRIORITIES - 1, NULL);
+  xTaskCreate(DisplayTask, "DisplayTask", configMINIMAL_STACK_SIZE*2, NULL, configMAX_PRIORITIES - 1, NULL);
   xTaskCreate(UsbTask, "UsbTask", configMINIMAL_STACK_SIZE*3, NULL, configMAX_PRIORITIES - 1, NULL);
   /* USER CODE END RTOS_THREADS */
 
