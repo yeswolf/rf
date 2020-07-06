@@ -108,6 +108,7 @@ void MX_FREERTOS_Init(void)
   xTaskCreate(ButtonThread, "ButtonThread", configMINIMAL_STACK_SIZE*2, NULL, configMAX_PRIORITIES - 1, NULL);
   xTaskCreate(DisplayTask, "DisplayTask", configMINIMAL_STACK_SIZE*2, NULL, configMAX_PRIORITIES - 1, NULL);
   xTaskCreate(UsbTask, "UsbTask", configMINIMAL_STACK_SIZE*3, NULL, configMAX_PRIORITIES - 1, NULL);
+  xTaskCreate(I2CCommTask, "I2CCommTask", configMINIMAL_STACK_SIZE*3, NULL, configMAX_PRIORITIES - 1, &i2cCommTask);
   /* USER CODE END RTOS_THREADS */
 
 }

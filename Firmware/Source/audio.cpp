@@ -15,6 +15,7 @@
 #include <Diags.h>
 #include <usbd_cdc_if.h>
 #include <json/cJSON.h>
+#include "drivers/i2c_err.h"
 
 using namespace std;
 Diags diags;
