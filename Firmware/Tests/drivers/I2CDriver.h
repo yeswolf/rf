@@ -7,6 +7,7 @@
 
 #include <drivers/common/Driver.h>
 
+
 class I2CDriver: public Driver {
 public:
   uint16_t registers[512][512] = {0x00};

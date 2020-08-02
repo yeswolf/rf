@@ -6,6 +6,7 @@
 #include <iostream>
 #include <iomanip>
 #include <bitset>
+#include <drivers/I2CDriver.h>
 
 using namespace std;
 
