@@ -8,8 +8,9 @@
 #include <json/cJSON.h>
 #include <usbd_cdc_if.h>
 #include <task.h>
+#include <drivers/RequestManager.h>
 #include "task_usb.h"
-
+#include <drivers/common/hal_config.h>
 /* USER CODE BEGIN PRIVATE_FUNCTIONS_IMPLEMENTATION */
 void UsbTask(void *params)
 {
@@ -26,25 +27,9 @@ void UsbTask(void *params)
           logger.log("deleting slave i2c task...");
           i2cTaskRunning = false;
           logger.log("deleted slave i2c task.");
-          uint16_t command = 8;
-          uint16_t length = 1;
-          uint16_t newAddress = 9;
-          uint16_t newLength = 123;
-          while (HAL_OK != HAL_I2C_Master_Transmit(&hi2c2, 7 << 1, (uint8_t *) &length, 2, HAL_MAX_DELAY))
-          {
-//            logger.log("sending length");
-          }
-          logger.log("length sent");
-          while (HAL_OK != HAL_I2C_Master_Transmit(&hi2c2, 7 << 1, (uint8_t*)&newAddress, length, HAL_MAX_DELAY))
-          {
-//            logger.log("sending message");
-          }
-          logger.log("message sent");
-          while (HAL_OK != HAL_I2C_Master_Transmit(&hi2c2, newAddress << 1, (uint8_t*)&newLength, 2, HAL_MAX_DELAY))
-          {
-//            logger.log("sending length to new address");
-          }
-          logger.log("new length sent");
+          cJSON *pingRequest = RequestManager::CreatePingRequest();
+          uint8_t result = RequestManager::SendRequest(pingRequest, HAL_MAX_DELAY, BUS_I2C); //query default address
+
         }
           break;
         case USB_DEINIT:
