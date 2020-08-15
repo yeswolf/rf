@@ -1,0 +1,3 @@
+(sym_lib_table
+  (lib (name ak4954aen-eval-rescue)(type Legacy)(uri ${KIPRJMOD}/ak4954aen-eval-rescue.lib)(options "")(descr ""))
+)
