@@ -6904,6 +6904,7 @@ static HAL_StatusTypeDef I2C_WaitOnFlagUntilTimeout(I2C_HandleTypeDef *hi2c, uin
       }
     }
   }
+
   return HAL_OK;
 }
 
