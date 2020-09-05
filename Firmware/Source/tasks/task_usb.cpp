@@ -28,7 +28,9 @@ void UsbTask(void *params)
           i2cTaskRunning = false;
           logger.log("deleted slave i2c task.");
           cJSON *pingRequest = RequestManager::CreatePingRequest();
+          while(!i2cTaskExited){}
           uint8_t result = RequestManager::SendRequest(pingRequest, HAL_MAX_DELAY, BUS_I2C); //query default address
+          logger.log("result "+std::to_string(result));
 
         }
           break;

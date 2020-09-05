@@ -8,7 +8,7 @@
 #include <drivers/common/Driver.h>
 #include "stm32f1xx_hal.h"
 
-#define MAX_ERRORS_PER_SEND 10
+#define MAX_ERRORS_PER_REQUEST 100
 
 #ifdef __cplusplus
 extern "C" {

@@ -37,7 +37,7 @@ HAL_StatusTypeDef I2CDriver::SendReceiveDma(uint8_t addr, uint8_t *txdata, uint8
 
 HAL_StatusTypeDef I2CDriver::MasterSend(uint8_t addr, uint8_t *data, uint16_t size, uint32_t timeout)
 {
-  uint8_t errors = 0;
+  uint32_t errors = 0;
   HAL_StatusTypeDef result = HAL_ERROR;
   while (true)
   {
@@ -47,7 +47,7 @@ HAL_StatusTypeDef I2CDriver::MasterSend(uint8_t addr, uint8_t *data, uint16_t si
       return result;
     }
     errors++;
-    if (errors > MAX_ERRORS_PER_SEND)
+    if (errors > MAX_ERRORS_PER_REQUEST)
     {
       result = HAL_ERROR;
       break;
@@ -58,7 +58,7 @@ HAL_StatusTypeDef I2CDriver::MasterSend(uint8_t addr, uint8_t *data, uint16_t si
 
 HAL_StatusTypeDef I2CDriver::SlaveReceive(uint8_t *data, uint16_t size, uint32_t timeout)
 {
-  uint8_t errors = 0;
+  uint32_t errors = 0;
   HAL_StatusTypeDef result = HAL_ERROR;
   while (true)
   {
@@ -68,7 +68,7 @@ HAL_StatusTypeDef I2CDriver::SlaveReceive(uint8_t *data, uint16_t size, uint32_t
       return result;
     }
     errors++;
-    if (errors > MAX_ERRORS_PER_SEND)
+    if (errors > MAX_ERRORS_PER_REQUEST)
     {
       result = HAL_ERROR;
       break;
@@ -79,7 +79,7 @@ HAL_StatusTypeDef I2CDriver::SlaveReceive(uint8_t *data, uint16_t size, uint32_t
 
 HAL_StatusTypeDef I2CDriver::MasterReceive(uint8_t addr, uint8_t *data, uint16_t size, uint32_t timeout)
 {
-  uint8_t errors = 0;
+  uint32_t errors = 0;
   HAL_StatusTypeDef result = HAL_ERROR;
   while (true)
   {
@@ -89,7 +89,7 @@ HAL_StatusTypeDef I2CDriver::MasterReceive(uint8_t addr, uint8_t *data, uint16_t
       return result;
     }
     errors++;
-    if (errors > MAX_ERRORS_PER_SEND)
+    if (errors > MAX_ERRORS_PER_REQUEST)
     {
       result = HAL_ERROR;
       break;
@@ -100,7 +100,7 @@ HAL_StatusTypeDef I2CDriver::MasterReceive(uint8_t addr, uint8_t *data, uint16_t
 
 HAL_StatusTypeDef I2CDriver::SlaveSend(uint8_t *data, uint16_t size, uint32_t timeout)
 {
-  uint8_t errors = 0;
+  uint32_t errors = 0;
   HAL_StatusTypeDef result = HAL_ERROR;
   while (true)
   {
@@ -110,7 +110,7 @@ HAL_StatusTypeDef I2CDriver::SlaveSend(uint8_t *data, uint16_t size, uint32_t ti
       return result;
     }
     errors++;
-    if (errors > MAX_ERRORS_PER_SEND)
+    if (errors > MAX_ERRORS_PER_REQUEST)
     {
       result = HAL_ERROR;
       break;

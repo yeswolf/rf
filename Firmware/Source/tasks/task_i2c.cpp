@@ -26,16 +26,17 @@ void I2CCommTask(void *params)
       logger.log("slave recv");
     }
     logger.log("got message: " + std::to_string(message[0]) + " of length " + std::to_string(length));
-    if (i2cTaskRunning)
-    {
-      i2cOwnAddress = message[0] << 1;
-      HAL_I2C_DeInit(&hi2c2);
-      logger.log("deinit i2c2");
-      MX_I2C2_Init();
-      logger.log("init i2c2 with addr " + std::to_string(hi2c2.Init.OwnAddress1));
-    }
+//    if (i2cTaskRunning)
+//    {
+//      i2cOwnAddress = message[0] << 1;
+//      HAL_I2C_DeInit(&hi2c2);
+//      logger.log("deinit i2c2");
+//      MX_I2C2_Init();
+//      logger.log("init i2c2 with addr " + std::to_string(hi2c2.Init.OwnAddress1));
+//    }
     delete[] message;
   }
   logger.log("i2c task deleted");
+  i2cTaskExited = true;
   vTaskDelete(i2cCommTask);
 }

@@ -13,3 +13,4 @@ QueueHandle_t usbQueue;
 
 TaskHandle_t i2cCommTask;
 uint8_t i2cTaskRunning = true;
+uint8_t i2cTaskExited = false;
