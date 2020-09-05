@@ -25,7 +25,7 @@ int main() {
   DesktopKeyboardInputSource kbd;
   KeyboardInputSource skbd(GPIOA, GPIO_PIN_1);
   display.clearDisplay();
-
+  codec.Init();
   std::vector <InputSource*> inputSources;
   inputSources.push_back(&kbd);
   inputSources.push_back(&skbd);

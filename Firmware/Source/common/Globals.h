@@ -40,6 +40,7 @@ extern Logger logger;
 extern AK4954 codec;
 
 extern SystemDriver sys;
+extern I2CDriver devicesBus;
 #ifdef __cplusplus
 }
 #endif

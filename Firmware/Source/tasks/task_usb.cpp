@@ -2,37 +2,56 @@
 // Created by jetbrains on 7/5/20.
 //
 
+#include "FreeRTOS.h"
 #include <common/Globals_C.h>
 #include <common/Globals.h>
 #include <json/cJSON.h>
 #include <usbd_cdc_if.h>
-#include "usb.h"
-#include "FreeRTOS.h"
-
+#include <task.h>
+#include <drivers/RequestManager.h>
+#include "task_usb.h"
+#include <drivers/common/hal_config.h>
 /* USER CODE BEGIN PRIVATE_FUNCTIONS_IMPLEMENTATION */
-void UsbTask(void *params) {
-  while (pdTRUE) {
+void UsbTask(void *params)
+{
+  while (pdTRUE)
+  {
     UsbItem item;
-    if (xQueueReceive(usbQueue, &item, portMAX_DELAY)) {
-      switch (item.id) {
-        case USB_INIT: {
+    if (xQueueReceive(usbQueue, &item, portMAX_DELAY))
+    {
+      switch (item.id)
+      {
+        case USB_INIT:
+        {
           logger.log("USB init");
+          logger.log("deleting slave i2c task...");
+          i2cTaskRunning = false;
+          logger.log("deleted slave i2c task.");
+          cJSON *pingRequest = RequestManager::CreatePingRequest();
+          while(!i2cTaskExited){}
+          uint8_t result = RequestManager::SendRequest(pingRequest, HAL_MAX_DELAY, BUS_I2C); //query default address
+          logger.log("result "+std::to_string(result));
+
         }
           break;
         case USB_DEINIT:
           logger.log("USB deinit");
+          i2cTaskRunning = true;
+          xTaskCreate(I2CCommTask, "I2CCommTask", configMINIMAL_STACK_SIZE * 3, NULL, configMAX_PRIORITIES - 1,
+                      &i2cCommTask);
           break;
-        case USB_RECV: {
+        case USB_RECV:
+        {
           cJSON *commandJSON = cJSON_ParseWithLength((char *) item.buffer, item.length);
           cJSON *cmdJSON = cJSON_GetObjectItemCaseSensitive(commandJSON, "command");
           std::string command = std::string(cmdJSON->valuestring);
-          logger.log(std::string(item.buffer, item.buffer+item.length));
-          if (command == "getSettings") {
+          logger.log(std::string(item.buffer, item.buffer + item.length));
+          if (command == "getSettings")
+          {
             cJSON *response = cJSON_CreateObject();
 
             cJSON *commandField = cJSON_CreateString(command.c_str());
             cJSON_AddItemToObject(response, "command", commandField);
-
             cJSON *devicesField = cJSON_CreateArray();
             cJSON *device = cJSON_CreateObject();
             cJSON_AddItemToObject(device, "name", cJSON_CreateString(settings.name.c_str()));
@@ -52,7 +71,6 @@ void UsbTask(void *params) {
             char *string = cJSON_Print(response);
             strcat(string, "\r\n");
             uint8_t result = CDC_Transmit_FS((uint8_t *) string, strlen(string));
-
             delete string;
             cJSON_Delete(response);
           }

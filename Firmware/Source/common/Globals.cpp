@@ -33,3 +33,4 @@ SerialKeyboardInputSource serialKbd;
 A7190 rf;
 Logger logger(&huart2);
 AK4954 codec;
+I2CDriver devicesBus(&DEVICES_I2C, DEVICES_I2C_DEFAULT_ADDR, false);

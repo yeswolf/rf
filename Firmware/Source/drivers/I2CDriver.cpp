@@ -34,3 +34,87 @@ HAL_StatusTypeDef I2CDriver::ReceiveDma(uint8_t addr, uint8_t *data, uint16_t si
 HAL_StatusTypeDef I2CDriver::SendReceive(uint8_t addr, uint8_t *txdata, uint8_t *rxdata, uint16_t size){}
 
 HAL_StatusTypeDef I2CDriver::SendReceiveDma(uint8_t addr, uint8_t *txdata, uint8_t *rxdata, uint16_t size){}
+
+HAL_StatusTypeDef I2CDriver::MasterSend(uint8_t addr, uint8_t *data, uint16_t size, uint32_t timeout)
+{
+  uint32_t errors = 0;
+  HAL_StatusTypeDef result = HAL_ERROR;
+  while (true)
+  {
+    result = HAL_I2C_Master_Transmit(this->hi2c, addr, data, size, timeout);
+    if (result == HAL_OK)
+    {
+      return result;
+    }
+    errors++;
+    if (errors > MAX_ERRORS_PER_REQUEST)
+    {
+      result = HAL_ERROR;
+      break;
+    }
+  }
+  return result;
+}
+
+HAL_StatusTypeDef I2CDriver::SlaveReceive(uint8_t *data, uint16_t size, uint32_t timeout)
+{
+  uint32_t errors = 0;
+  HAL_StatusTypeDef result = HAL_ERROR;
+  while (true)
+  {
+    result = HAL_I2C_Slave_Receive(this->hi2c, data, size, timeout);
+    if (result == HAL_OK)
+    {
+      return result;
+    }
+    errors++;
+    if (errors > MAX_ERRORS_PER_REQUEST)
+    {
+      result = HAL_ERROR;
+      break;
+    }
+  }
+  return result;
+}
+
+HAL_StatusTypeDef I2CDriver::MasterReceive(uint8_t addr, uint8_t *data, uint16_t size, uint32_t timeout)
+{
+  uint32_t errors = 0;
+  HAL_StatusTypeDef result = HAL_ERROR;
+  while (true)
+  {
+    result = HAL_I2C_Master_Receive(this->hi2c, addr, data, size, timeout);
+    if (result == HAL_OK)
+    {
+      return result;
+    }
+    errors++;
+    if (errors > MAX_ERRORS_PER_REQUEST)
+    {
+      result = HAL_ERROR;
+      break;
+    }
+  }
+  return result;
+}
+
+HAL_StatusTypeDef I2CDriver::SlaveSend(uint8_t *data, uint16_t size, uint32_t timeout)
+{
+  uint32_t errors = 0;
+  HAL_StatusTypeDef result = HAL_ERROR;
+  while (true)
+  {
+    result = HAL_I2C_Slave_Transmit(this->hi2c, data, size, timeout);
+    if (result == HAL_OK)
+    {
+      return result;
+    }
+    errors++;
+    if (errors > MAX_ERRORS_PER_REQUEST)
+    {
+      result = HAL_ERROR;
+      break;
+    }
+  }
+  return result;
+}
