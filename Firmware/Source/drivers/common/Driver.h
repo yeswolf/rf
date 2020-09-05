@@ -2,8 +2,8 @@
 // Created by jetbrains on 07.03.2020.
 //
 
-#ifndef MARI_DRIVER_H
-#define MARI_DRIVER_H
+#ifndef RF_DRIVER_H
+#define RF_DRIVER_H
 #include "ISignal.h"
 
 #ifdef TESTS
@@ -43,4 +43,4 @@ public:
 #ifdef __cplusplus
 }
 #endif
-#endif //MARI_DRIVER_H
+#endif //RF_DRIVER_H

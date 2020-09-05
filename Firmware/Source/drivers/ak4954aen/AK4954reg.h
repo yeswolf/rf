@@ -2,8 +2,8 @@
 // Created by jetbrains on 03.03.2020.
 //
 
-#ifndef MARI_AK4954REG_H
-#define MARI_AK4954REG_H
+#ifndef RF_AK4954REG_H
+#define RF_AK4954REG_H
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -139,4 +139,4 @@ enum InputGain {
 #ifdef __cplusplus
 }
 #endif
-#endif //MARI_AK4954REG_H
+#endif //RF_AK4954REG_H

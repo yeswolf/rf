@@ -2,8 +2,8 @@
 // Created by jetbrains on 19.03.2020.
 //
 
-#ifndef MARI_AUDIOSETTINGSSCREEN_H
-#define MARI_AUDIOSETTINGSSCREEN_H
+#ifndef RF_AUDIOSETTINGSSCREEN_H
+#define RF_AUDIOSETTINGSSCREEN_H
 
 #include <menu/screens/base/MenuScreen.h>
 
@@ -14,4 +14,4 @@ public:
   void onLongClick() override;
 };
 
-#endif //MARI_AUDIOSETTINGSSCREEN_H
+#endif //RF_AUDIOSETTINGSSCREEN_H

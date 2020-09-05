@@ -2,8 +2,8 @@
 // Created by jetbrains on 7/15/20.
 //
 
-#ifndef MARI_REQUESTMANAGER_H
-#define MARI_REQUESTMANAGER_H
+#ifndef RF_REQUESTMANAGER_H
+#define RF_REQUESTMANAGER_H
 
 #include "stm32f1xx_hal.h"
 #include "I2CDriver.h"
@@ -35,4 +35,4 @@ public:
   static uint8_t SendRequest(cJSON *request, uint32_t timeout, BusId busId, uint8_t addr = DEVICES_I2C_DEFAULT_ADDR);
 };
 
-#endif //MARI_REQUESTMANAGER_H
+#endif //RF_REQUESTMANAGER_H

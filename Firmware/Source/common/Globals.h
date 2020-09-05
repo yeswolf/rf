@@ -2,8 +2,8 @@
 // Created by jetbrains on 21.03.2020.
 //
 
-#ifndef MARI_GLOBALS_H
-#define MARI_GLOBALS_H
+#ifndef RF_GLOBALS_H
+#define RF_GLOBALS_H
 
 #include <menu/screens/base/NavigationController.h>
 #include <menu/screens/BootScreen.h>
@@ -44,4 +44,4 @@ extern I2CDriver devicesBus;
 #ifdef __cplusplus
 }
 #endif
-#endif //MARI_GLOBALS_H
+#endif //RF_GLOBALS_H

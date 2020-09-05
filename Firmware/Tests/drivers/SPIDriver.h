@@ -2,8 +2,8 @@
 // Created by jetbrains on 07.03.2020.
 //
 
-#ifndef MARI_SPIDRIVER_H
-#define MARI_SPIDRIVER_H
+#ifndef RF_SPIDRIVER_H
+#define RF_SPIDRIVER_H
 
 #include <drivers/common/Driver.h>
 
@@ -44,4 +44,4 @@ protected:
 }
 #endif
 
-#endif //MARI_SPIDRIVER_H
+#endif //RF_SPIDRIVER_H

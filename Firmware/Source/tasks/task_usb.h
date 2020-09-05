@@ -2,7 +2,7 @@
 // Created by jetbrains on 7/5/20.
 //
 
-#ifndef MARI_TASK_USB_H
-#define MARI_TASK_USB_H
+#ifndef RF_TASK_USB_H
+#define RF_TASK_USB_H
 void UsbTask(void *params);
-#endif //MARI_TASK_USB_H
+#endif //RF_TASK_USB_H

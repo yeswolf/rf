@@ -2,8 +2,8 @@
 // Created by jetbrains on 04.03.2020.
 //
 
-#ifndef MARI_I2CDRIVER_H
-#define MARI_I2CDRIVER_H
+#ifndef RF_I2CDRIVER_H
+#define RF_I2CDRIVER_H
 
 #include <drivers/common/Driver.h>
 
@@ -28,4 +28,4 @@ protected:
 
 };
 
-#endif //MARI_I2CDRIVER_H
+#endif //RF_I2CDRIVER_H

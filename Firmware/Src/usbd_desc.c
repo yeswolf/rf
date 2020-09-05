@@ -65,9 +65,9 @@
 
 #define USBD_VID     1160
 #define USBD_LANGID_STRING     1033
-#define USBD_MANUFACTURER_STRING     "Mari Inc."
+#define USBD_MANUFACTURER_STRING     "RF Inc."
 #define USBD_PID_FS     22336
-#define USBD_PRODUCT_STRING_FS     "Mari Virtual ComPort"
+#define USBD_PRODUCT_STRING_FS     "RF Virtual ComPort"
 #define USBD_CONFIGURATION_STRING_FS     "CDC Config"
 #define USBD_INTERFACE_STRING_FS     "CDC Interface"
 

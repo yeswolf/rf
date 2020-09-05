@@ -2,8 +2,8 @@
 // Created by jetbrains on 01.02.2020.
 //
 
-#ifndef MARI_LOGGER_H
-#define MARI_LOGGER_H
+#ifndef RF_LOGGER_H
+#define RF_LOGGER_H
 
 #include <string>
 #include "stm32f1xx_hal.h"
@@ -17,4 +17,4 @@ public:
   void log(std::string message);
 };
 
-#endif //MARI_LOGGER_H
+#endif //RF_LOGGER_H

@@ -2,8 +2,8 @@
 // Created by jetbrains on 01.02.2020.
 //
 
-#ifndef MARI_GPIO_H
-#define MARI_GPIO_H
+#ifndef RF_GPIO_H
+#define RF_GPIO_H
 
 #include "stm32f1xx_hal.h"
 
@@ -26,4 +26,4 @@ public:
 #ifdef __cplusplus
 }
 #endif
-#endif //MARI_GPIO_H
+#endif //RF_GPIO_H

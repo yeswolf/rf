@@ -2,8 +2,8 @@
 // Created by jetbrains on 01.02.2020.
 //
 
-#ifndef MARI_HAL_CONFIG_H
-#define MARI_HAL_CONFIG_H
+#ifndef RF_HAL_CONFIG_H
+#define RF_HAL_CONFIG_H
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -26,4 +26,4 @@ extern "C" {
 #ifdef __cplusplus
 }
 #endif
-#endif //MARI_HAL_CONFIG_H
+#endif //RF_HAL_CONFIG_H

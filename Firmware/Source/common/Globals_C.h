@@ -2,8 +2,8 @@
 // Created by jetbrains on 14.06.2020.
 //
 
-#ifndef MARI_GLOBALS_C_H
-#define MARI_GLOBALS_C_H
+#ifndef RF_GLOBALS_C_H
+#define RF_GLOBALS_C_H
 
 #include <FreeRTOS.h>
 #include <queue.h>
@@ -57,4 +57,4 @@ typedef struct UsbItem {
 #ifdef __cplusplus
 }
 #endif
-#endif //MARI_GLOBALS_C_H
+#endif //RF_GLOBALS_C_H

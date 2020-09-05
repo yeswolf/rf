@@ -2,8 +2,8 @@
 // Created by jetbrains on 09.03.2020.
 //
 
-#ifndef MARI_SYSTEMDRIVER_H
-#define MARI_SYSTEMDRIVER_H
+#ifndef RF_SYSTEMDRIVER_H
+#define RF_SYSTEMDRIVER_H
 
 #include <stdio.h>
 
@@ -19,4 +19,4 @@ public:
 #ifdef __cplusplus
 }
 #endif
-#endif //MARI_SYSTEMDRIVER_H
+#endif //RF_SYSTEMDRIVER_H

@@ -2,8 +2,8 @@
 // Created by jetbrains on 01.02.2020.
 //
 
-#ifndef MARI_SERIALENCODERINPUTSOURCE_H
-#define MARI_SERIALENCODERINPUTSOURCE_H
+#ifndef RF_SERIALENCODERINPUTSOURCE_H
+#define RF_SERIALENCODERINPUTSOURCE_H
 
 #include <string>
 #include "InputSource.h"
@@ -24,4 +24,4 @@ public:
   void event(Event *event) override;
 };
 
-#endif //MARI_SERIALENCODERINPUTSOURCE_H
+#endif //RF_SERIALENCODERINPUTSOURCE_H

@@ -2,8 +2,8 @@
 // Created by jetbrains on 03.03.2020.
 //
 
-#ifndef MARI_I2CDRIVER_H
-#define MARI_I2CDRIVER_H
+#ifndef RF_I2CDRIVER_H
+#define RF_I2CDRIVER_H
 
 #include <drivers/common/Driver.h>
 #include "stm32f1xx_hal.h"
@@ -45,4 +45,4 @@ private:
 #ifdef __cplusplus
 }
 #endif
-#endif //MARI_I2CDRIVER_H
+#endif //RF_I2CDRIVER_H

@@ -2,8 +2,8 @@
 // Created by jetbrains on 18.03.2020.
 //
 
-#ifndef MARI_SETTINGS_H
-#define MARI_SETTINGS_H
+#ifndef RF_SETTINGS_H
+#define RF_SETTINGS_H
 
 #include <drivers/ak4954aen/AK4954reg.h>
 #include <drivers/I2CDriver.h>
@@ -46,4 +46,4 @@ public:
   void bytes(uint8_t* bytes);
 };
 
-#endif //MARI_SETTINGS_H
+#endif //RF_SETTINGS_H

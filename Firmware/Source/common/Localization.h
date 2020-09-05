@@ -2,8 +2,8 @@
 // Created by jetbrains on 11.03.2020.
 //
 
-#ifndef MARI_LOCALIZATION_H
-#define MARI_LOCALIZATION_H
+#ifndef RF_LOCALIZATION_H
+#define RF_LOCALIZATION_H
 
 #include <cstdint>
 
@@ -53,4 +53,4 @@ extern LocalizedItem en[];
 extern LocalizedItem *locales[];
 
 #define L(ID) locales[currentLocale][ID].message
-#endif //MARI_LOCALIZATION_H
+#endif //RF_LOCALIZATION_H

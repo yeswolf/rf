@@ -2,8 +2,8 @@
 // Created by jetbrains on 04.03.2020.
 //
 
-#ifndef MARI_FAKE_CONFIG_H
-#define MARI_FAKE_CONFIG_H
+#ifndef RF_FAKE_CONFIG_H
+#define RF_FAKE_CONFIG_H
 
 #include <cstdint>
 #include "stm32f1xx_hal.h"
@@ -19,4 +19,4 @@ extern UART_HandleTypeDef huart2;
 #ifdef __cplusplus
 }
 #endif
-#endif //MARI_FAKE_CONFIG_H
+#endif //RF_FAKE_CONFIG_H

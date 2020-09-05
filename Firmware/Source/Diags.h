@@ -2,8 +2,8 @@
 // Created by jetbrains on 15.06.2020.
 //
 
-#ifndef MARI_DIAGS_H
-#define MARI_DIAGS_H
+#ifndef RF_DIAGS_H
+#define RF_DIAGS_H
 
 class Diags {
 private:
@@ -93,4 +93,4 @@ public:
   }
 };
 
-#endif //MARI_DIAGS_H
+#endif //RF_DIAGS_H

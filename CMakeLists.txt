@@ -3,7 +3,7 @@
 cmake_minimum_required(VERSION 3.7)
 if (NOT CMAKE_CROSSCOMPILING)
     set(CMAKE_CXX_STANDARD 11)
-    PROJECT(Mari C CXX)
+    PROJECT(RF C CXX)
     add_definitions(-DTESTS)
     add_definitions(-DUSE_HAL_DRIVER -DSTM32F103xE)
 
@@ -82,7 +82,7 @@ if (CMAKE_CROSSCOMPILING)
     SET(CMAKE_C_FLAGS_INIT "${COMMON_FLAGS} -std=gnu99")
     SET(CMAKE_EXE_LINKER_FLAGS_INIT "-Wl,-gc-sections,--print-memory-usage -T ${LINKER_SCRIPT}")
 
-    PROJECT(Mari C CXX ASM)
+    PROJECT(RF C CXX ASM)
     set(CMAKE_CXX_STANDARD 11)
 
     #add_definitions(-DARM_MATH_CM4 -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING -D__FPU_PRESENT=1)

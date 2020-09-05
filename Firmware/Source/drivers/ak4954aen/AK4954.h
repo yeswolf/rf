@@ -2,8 +2,8 @@
 // Created by jetbrains on 03.03.2020.
 //
 
-#ifndef MARI_AK4954_H
-#define MARI_AK4954_H
+#ifndef RF_AK4954_H
+#define RF_AK4954_H
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -84,4 +84,4 @@ public:
 #ifdef __cplusplus
 }
 #endif
-#endif //MARI_AK4954_H
+#endif //RF_AK4954_H

@@ -2,8 +2,8 @@
 // Created by jetbrains on 01.02.2020.
 //
 
-#ifndef MARI_SERIALKEYBOARDINPUTSOURCE_H
-#define MARI_SERIALKEYBOARDINPUTSOURCE_H
+#ifndef RF_SERIALKEYBOARDINPUTSOURCE_H
+#define RF_SERIALKEYBOARDINPUTSOURCE_H
 
 #include <string>
 #include "InputSource.h"
@@ -22,4 +22,4 @@ public:
   void event(Event *event) override;
 };
 
-#endif //MARI_SERIALKEYBOARDINPUTSOURCE_H
+#endif //RF_SERIALKEYBOARDINPUTSOURCE_H
