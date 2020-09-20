@@ -39,6 +39,8 @@ extern void DisplayTask(void *params);
 
 extern void UsbTask(void *params);
 
+extern void TestTask(void *params);
+
 extern void RequestReceiveTask(void *params);
 
 extern void RequestSendTask(void *params);
@@ -55,12 +57,13 @@ typedef enum UsbMessageID {
 
 typedef struct UsbItem {
   UsbMessageID id;
-  uint8_t* buffer;
+  uint8_t *buffer;
   uint32_t length;
 } UsbItem;
 
+#define MAX_REQUEST_RESPONSE_LENGTH 300
 typedef struct RequestResponseItem {
-  uint8_t* buffer;
+  uint8_t buffer[MAX_REQUEST_RESPONSE_LENGTH];
   uint32_t length;
 } RequestResponseItem;
 

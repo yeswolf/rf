@@ -110,52 +110,47 @@ uint8_t RequestManager::SendRequest(cJSON *request, uint32_t timeout, BusId busI
   return result;
 }
 
-std::string RequestManager::GetResponse(uint32_t timeout, bool slave, uint8_t addr)
+void RequestManager::SendRequestToQueue(cJSON *request, QueueHandle_t queue)
 {
-  uint16_t command = 0;
-  uint8_t character = 0;
-  uint8_t START = 137;
-  uint8_t END = 138;
-  uint32_t length = 0;
-  uint32_t errors = 0;
-  uint32_t MAX_ERRORS = 2;
-  uint8_t message[MAX_I2C_PAYLOAD_LENGTH] = {0};
-  uint32_t startCount = 0;
-  while (true)
+  char *string = cJSON_Print(request);
+  size_t length = strlen(string);
+
+  RequestResponseItem it;
+  memset(it.buffer, 0, MAX_REQUEST_RESPONSE_LENGTH);
+  memcpy(it.buffer, string, length);
+  it.length = length;
+
+  xQueueSend(queue, &it, portMAX_DELAY);
+  delete string;
+
+}
+
+void RequestManager::SendMasterToSlaveRequest(cJSON *request)
+{
+  SendRequestToQueue(request, masterToSlaveRequestQueue);
+}
+
+void RequestManager::SendSlaveToMasterRequest(cJSON *request)
+{
+  SendRequestToQueue(request, slaveToMasterRequestQueue);
+}
+
+cJSON * RequestManager::GetResponseFromQueue(QueueHandle_t queue)
+{
+  RequestResponseItem response;
+  if (xQueueReceive(queue, &response, portMAX_DELAY))
   {
-    while ((slave ? devicesBus.SlaveReceive(&character, 1, timeout) : devicesBus.MasterReceive(addr, &character, 1, timeout)) != HAL_OK)
-    {
-      errors++;
-      if (errors > MAX_ERRORS)
-      {
-        errors = 0;
-        return "";
-      }
-    }
-    while (HAL_I2C_GetState(&hi2c2) != HAL_I2C_STATE_READY)
-    {
-      logger.log("state not ready");
-    }
-    if (character == START)
-    {
-      length = 0;
-      for (int j = 0; j < MAX_I2C_PAYLOAD_LENGTH; j++)
-      {
-        message[j] = 0;
-      }
-      logger.log("start");
-      startCount++;
-    } else if (character == END)
-    {
-      std::string result = std::string(message, message + length);
-      logger.log("message: " + result);
-      return result;
-      startCount = 0;
-    } else
-    {
-      startCount = 0;
-      message[length] = character;
-      length++;
-    }
+    return cJSON_Parse(reinterpret_cast<const char *>(response.buffer));
   }
+  return nullptr;
+}
+
+cJSON *RequestManager::GetMasterToSlaveResponse()
+{
+  return GetResponseFromQueue(masterToSlaveResponseQueue);
+}
+
+cJSON *RequestManager::GetSlaveToMasterResponse()
+{
+  return nullptr;
 }

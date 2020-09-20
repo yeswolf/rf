@@ -13,6 +13,30 @@
 #include <drivers/common/hal_config.h>
 #include <usart.h>
 
+void TestTask(void *params){
+  uint32_t requestCount = 0;
+
+  while (true)
+  {
+    RequestResponseItem it;
+    cJSON *pingRequest = RequestManager::CreatePingRequest();
+    RequestManager::SendMasterToSlaveRequest(pingRequest);
+    cJSON_Delete(pingRequest);
+    cJSON *response = RequestManager::GetMasterToSlaveResponse();
+    if (response != nullptr)
+    {
+      char *string = cJSON_PrintUnformatted(response);
+      logger.log("#"+std::to_string(requestCount)+" response received: "+std::string(string, string+strlen(string)));
+      uint32_t command = cJSON_GetNumberValue(cJSON_GetObjectItem(response, "command"));
+      logger.log("cmd: " + std::to_string(command));
+      delete string;
+      requestCount++;
+      cJSON_Delete(response);
+    }
+    logger.log("free heap size: " + std::to_string(xPortGetFreeHeapSize()));
+  }
+}
+
 void UsbTask(void *params)
 {
   while (pdTRUE)
@@ -25,20 +49,7 @@ void UsbTask(void *params)
         case USB_INIT:
         {
           logger.log("USB init");
-          RequestResponseItem it;
-          it.buffer = (uint8_t *) "padabum";
-          it.length = 7;
-          while (true)
-          {
-            xQueueSend(masterToSlaveRequestQueue, &it, portMAX_DELAY);
-            RequestResponseItem resp;
-            if (xQueueReceive(masterToSlaveResponseQueue, &resp, portMAX_DELAY))
-            {
-              const std::basic_string<char> &response = std::string(resp.buffer,
-                                                                    resp.buffer + resp.length);
-              logger.log("master receive: " + response);
-            }
-          }
+
           //uart4 is out, uart5 is in
         }
           break;

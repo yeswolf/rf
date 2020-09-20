@@ -10,6 +10,7 @@
 #include <string>
 #include <json/cJSON.h>
 #include <drivers/common/hal_config.h>
+#include <common/Globals_C.h>
 
 #define MAX_I2C_PAYLOAD_LENGTH 300
 #define REQUEST_START 137
@@ -39,7 +40,17 @@ public:
 
   static uint8_t SendRequest(cJSON *request, uint32_t timeout, BusId busId, bool slave = false, uint8_t addr = DEVICES_I2C_DEFAULT_ADDR);
 
-  static std::string GetResponse(uint32_t timeout, bool slave = false, uint8_t addr = DEVICES_I2C_DEFAULT_ADDR);
+  static void SendRequestToQueue(cJSON *request, QueueHandle_t queue);
+
+  static void SendMasterToSlaveRequest(cJSON *request);
+
+  static void SendSlaveToMasterRequest(cJSON *request);
+
+  static cJSON *GetResponseFromQueue(QueueHandle_t queue);
+
+  static cJSON *GetMasterToSlaveResponse();
+
+  static cJSON *GetSlaveToMasterResponse();
 };
 
 #endif //RF_REQUESTMANAGER_H
