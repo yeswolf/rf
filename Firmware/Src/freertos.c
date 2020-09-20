@@ -113,7 +113,7 @@ void MX_FREERTOS_Init(void)
   xTaskCreate(UsbTask, "UsbTask", configMINIMAL_STACK_SIZE*3, NULL, configMAX_PRIORITIES - 1, NULL);
   xTaskCreate(RequestReceiveTask, "RequestReceiveTask", configMINIMAL_STACK_SIZE * 4, NULL, configMAX_PRIORITIES - 1,NULL);
   xTaskCreate(RequestSendTask, "RequestSendTask", configMINIMAL_STACK_SIZE * 4, NULL, configMAX_PRIORITIES - 1, NULL);
-  xTaskCreate(TestTask, "TestTask", configMINIMAL_STACK_SIZE*3, NULL, configMAX_PRIORITIES - 1, NULL);
+  xTaskCreate(TestTask, "TestTask", configMINIMAL_STACK_SIZE*6, NULL, configMAX_PRIORITIES - 1, NULL);
 
   /* USER CODE END RTOS_THREADS */
 

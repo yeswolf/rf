@@ -86,6 +86,11 @@ void RequestReceiveTask(void *params)
           cJSON *reponse = RequestManager::CreatePingResponse();
           RequestManager::SendSlaveToMasterRequest(reponse);
           cJSON_Delete(reponse);
+        } else if (cmd == REQUEST_GET_SETTINGS)
+        {
+          cJSON* response = RequestManager::CreateGetSettingsResponse();
+          RequestManager::SendSlaveToMasterRequest(response);
+          cJSON_Delete(response);
         }
         cJSON_Delete(request);
       }

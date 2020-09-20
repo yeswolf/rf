@@ -38,6 +38,10 @@ public:
 
   static cJSON *CreatePingResponse();
 
+  static cJSON* CreateSettingsRequest();
+
+  static cJSON* CreateGetSettingsResponse();
+
   static uint8_t SendRequest(cJSON *request, uint32_t timeout, BusId busId, bool slave = false, uint8_t addr = DEVICES_I2C_DEFAULT_ADDR);
 
   static void SendRequestToQueue(cJSON *request, QueueHandle_t queue);

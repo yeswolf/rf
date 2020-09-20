@@ -19,7 +19,7 @@ void TestTask(void *params){
   while (true)
   {
     RequestResponseItem it;
-    cJSON *pingRequest = RequestManager::CreatePingRequest();
+    cJSON *pingRequest = RequestManager::CreateSettingsRequest();
     RequestManager::SendMasterToSlaveRequest(pingRequest);
     cJSON_Delete(pingRequest);
     cJSON *response = RequestManager::GetMasterToSlaveResponse();

@@ -37,9 +37,33 @@ cJSON *RequestManager::CreatePingResponse()
   return CreateCommand(REQUEST_PING, "ping", ping);
 }
 
+cJSON *RequestManager::CreateSettingsRequest()
+{
+  return CreateCommand(REQUEST_GET_SETTINGS);
+}
+
+cJSON *RequestManager::CreateGetSettingsResponse()
+{
+  cJSON *devicesField = cJSON_CreateArray();
+  cJSON *device = cJSON_CreateObject();
+  cJSON_AddItemToObject(device, "n", cJSON_CreateString(settings.name.c_str()));
+  cJSON_AddItemToObject(device, "m", cJSON_CreateBool(settings.mute));
+  cJSON_AddItemToObject(device, "is", cJSON_CreateNumber(settings.inputSource));
+  cJSON_AddItemToObject(device, "os", cJSON_CreateNumber(settings.outputSource));
+  cJSON_AddItemToObject(device, "ig", cJSON_CreateNumber(settings.inputGain));
+  cJSON_AddItemToObject(device, "iv", cJSON_CreateNumber(settings.inputVolume));
+  cJSON_AddItemToObject(device, "ov", cJSON_CreateNumber(settings.outputVolume));
+  cJSON_AddItemToObject(device, "d0", cJSON_CreateNumber(HAL_GetUIDw0()));
+  cJSON_AddItemToObject(device, "d1", cJSON_CreateNumber(HAL_GetUIDw1()));
+  cJSON_AddItemToObject(device, "d2", cJSON_CreateNumber(HAL_GetUIDw2()));
+  cJSON_AddItemToObject(device, "t", cJSON_CreateString("master"));
+  cJSON_AddItemToArray(devicesField, device);
+  return CreateCommand(REQUEST_GET_SETTINGS, "devices", devicesField);
+}
+
 uint8_t RequestManager::SendRequest(cJSON *request, uint32_t timeout, BusId busId, bool slave, uint8_t addr)
 {
-  char *payload = cJSON_Print(request);
+  char *payload = cJSON_PrintUnformatted(request);
   strcat(payload, "\r\n");
   size_t length = strlen(payload);
   uint8_t result = HAL_OK;
@@ -112,7 +136,7 @@ uint8_t RequestManager::SendRequest(cJSON *request, uint32_t timeout, BusId busI
 
 void RequestManager::SendRequestToQueue(cJSON *request, QueueHandle_t queue)
 {
-  char *string = cJSON_Print(request);
+  char *string = cJSON_PrintUnformatted(request);
   size_t length = strlen(string);
 
   RequestResponseItem it;
