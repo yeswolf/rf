@@ -25,8 +25,10 @@ extern uint16_t i2cOwnAddress;
 extern QueueHandle_t encoderQueue;
 extern QueueHandle_t audioQueue;
 extern QueueHandle_t usbQueue;
+extern QueueHandle_t masterToSlaveRequestQueue;
+extern QueueHandle_t masterToSlaveResponseQueue;
+extern QueueHandle_t slaveToMasterRequestQueue;
 
-extern TaskHandle_t i2cCommTask;
 extern uint8_t i2cTaskRunning;
 extern uint8_t i2cTaskExited;
 extern void TransmitReceiveTask(void *params);
@@ -37,7 +39,9 @@ extern void DisplayTask(void *params);
 
 extern void UsbTask(void *params);
 
-extern void I2CCommTask(void *params);
+extern void RequestReceiveTask(void *params);
+
+extern void RequestSendTask(void *params);
 
 typedef struct AudioItem {
   uint32_t packet[PACKET_LENGTH];
@@ -54,6 +58,12 @@ typedef struct UsbItem {
   uint8_t* buffer;
   uint32_t length;
 } UsbItem;
+
+typedef struct RequestResponseItem {
+  uint8_t* buffer;
+  uint32_t length;
+} RequestResponseItem;
+
 #ifdef __cplusplus
 }
 #endif

@@ -11,6 +11,11 @@
 #include <json/cJSON.h>
 #include <drivers/common/hal_config.h>
 
+#define MAX_I2C_PAYLOAD_LENGTH 300
+#define REQUEST_START 137
+#define REQUEST_END 138
+#define MAX_ERRORS_PER_REQUEST 1000
+
 typedef enum RequestCommand {
   REQUEST_GET_SETTINGS,
   REQUEST_CHANGE_DEVICE_ADDRESS,
@@ -32,7 +37,9 @@ public:
 
   static cJSON *CreatePingResponse();
 
-  static uint8_t SendRequest(cJSON *request, uint32_t timeout, BusId busId, uint8_t addr = DEVICES_I2C_DEFAULT_ADDR);
+  static uint8_t SendRequest(cJSON *request, uint32_t timeout, BusId busId, bool slave = false, uint8_t addr = DEVICES_I2C_DEFAULT_ADDR);
+
+  static std::string GetResponse(uint32_t timeout, bool slave = false, uint8_t addr = DEVICES_I2C_DEFAULT_ADDR);
 };
 
 #endif //RF_REQUESTMANAGER_H

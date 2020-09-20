@@ -7,36 +7,108 @@
 #include <json/cJSON.h>
 #include <usbd_cdc_if.h>
 #include <task.h>
+#include <drivers/RequestManager.h>
+#include <drivers/i2c_err.h>
+#include <usart.h>
 #include "task_i2c.h"
 #include "FreeRTOS.h"
 
-void I2CCommTask(void *params)
+#define LENGTH 100
+const uint8_t START = 138;
+const uint8_t END = 137;
+
+void RequestSendTask(void *params)
 {
-  while (i2cTaskRunning)
+  uint8_t bufferSend[LENGTH] = {0};
+  uint32_t bufferSendPosition = 0;
+  uint8_t bufferReceive[LENGTH] = {0};
+  uint32_t bufferReceivePosition = 0;
+  std::string messageRequest = "{A                      ping                        }";
+//  memcpy(bufferSend, messageRequest.c_str(), messageRequest.length());
+  RequestResponseItem requestItem;
+  RequestResponseItem responseItem;
+  while (true)
   {
-    logger.log("i2c comm running");
-    uint16_t command = 0;
-    uint16_t length = 0;
-    while (i2cTaskRunning && HAL_I2C_Slave_Receive(&hi2c2, (uint8_t *) &length, 2, 1000) != HAL_OK)
-    {}
-    logger.log("prepare for length: " + std::to_string(length));
-    uint8_t *message = new uint8_t[length];
-    while (i2cTaskRunning && HAL_I2C_Slave_Receive(&hi2c2, message, length, 1000) != HAL_OK)
+    HAL_StatusTypeDef result = HAL_UART_Transmit(&huart4, bufferSend + bufferSendPosition, 1, 1000);
+    bufferSendPosition++;
+    if (bufferSendPosition > LENGTH)
     {
-      logger.log("slave recv");
+      bufferSendPosition = 0;
+      memset(bufferSend, 0, LENGTH);
+      if (xQueueReceive(masterToSlaveRequestQueue, &requestItem, 1))
+      {
+//        logger.log("got new request");
+        memcpy(bufferSend, &START, 1);
+        memcpy(bufferSend + 1, requestItem.buffer, requestItem.length);
+        memcpy(bufferSend + requestItem.length + 2, &END, 1);
+      }
     }
-    logger.log("got message: " + std::to_string(message[0]) + " of length " + std::to_string(length));
-//    if (i2cTaskRunning)
-//    {
-//      i2cOwnAddress = message[0] << 1;
-//      HAL_I2C_DeInit(&hi2c2);
-//      logger.log("deinit i2c2");
-//      MX_I2C2_Init();
-//      logger.log("init i2c2 with addr " + std::to_string(hi2c2.Init.OwnAddress1));
-//    }
-    delete[] message;
+    uint8_t character = 0;
+    HAL_StatusTypeDef result1 = HAL_UART_Receive(&huart4, &character, 1, 1000);
+    if (character == START)
+    {
+      bufferReceivePosition = 0;
+    } else if (character == END || bufferReceivePosition > LENGTH)
+    {
+      const std::basic_string<char> &response = std::string(bufferReceive, bufferReceive + bufferReceivePosition);
+      logger.log("1master receive: " + response);
+      responseItem.buffer = bufferReceive;
+      responseItem.length = bufferReceivePosition;
+      xQueueSend(masterToSlaveResponseQueue, &responseItem, portMAX_DELAY);
+      bufferReceivePosition = 0;
+    } else
+    {
+      bufferReceive[bufferReceivePosition] = character;
+      bufferReceivePosition++;
+    }
   }
-  logger.log("i2c task deleted");
-  i2cTaskExited = true;
-  vTaskDelete(i2cCommTask);
+}
+
+void RequestReceiveTask(void *params)
+{
+  uint8_t master = 1;
+  uint8_t bufferSend[LENGTH] = {0};
+  uint32_t bufferSendPostion = 0;
+  uint8_t bufferReceive[LENGTH] = {0};
+  uint32_t bufferReceivePosition = 0;
+  RequestResponseItem requestItem;
+  while (true)
+  {
+    uint8_t character = 0;
+    HAL_StatusTypeDef result1 = HAL_UART_Receive(&huart5, &character, 1, 1000);
+    if (character == START)
+    {
+      bufferReceivePosition = 0;
+    } else if (character == END || bufferReceivePosition > LENGTH)
+    {
+      const std::basic_string<char> &response = std::string(bufferReceive, bufferReceive + bufferReceivePosition);
+//      if (response == "padabum"){
+        RequestResponseItem it;
+        it.buffer = (uint8_t *) "{A                      pong                        }";
+        it.length = 53;
+        xQueueSend(slaveToMasterRequestQueue, &it, portMAX_DELAY);
+//      }
+      logger.log("slave receive: " + response);
+      bufferReceivePosition = 0;
+    } else
+    {
+      bufferReceive[bufferReceivePosition] = character;
+      bufferReceivePosition++;
+    }
+    HAL_StatusTypeDef result = HAL_UART_Transmit(&huart5, bufferSend + bufferSendPostion, 1, 1000);
+//    logger.log("slave sent message");
+    bufferSendPostion++;
+    if (bufferSendPostion > LENGTH)
+    {
+      bufferSendPostion = 0;
+      memset(bufferSend, 0, LENGTH);
+      if (xQueueReceive(slaveToMasterRequestQueue, &requestItem, 1))
+      {
+        logger.log("got new request");
+        memcpy(bufferSend, &START, 1);
+        memcpy(bufferSend + 1, requestItem.buffer, requestItem.length);
+        memcpy(bufferSend + requestItem.length + 2, &END, 1);
+      }
+    }
+  }
 }

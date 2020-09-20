@@ -96,6 +96,9 @@ void MX_FREERTOS_Init(void)
   encoderQueue = xQueueCreate(5, sizeof(uint8_t));
   audioQueue = xQueueCreate(10, sizeof(AudioItem));
   usbQueue = xQueueCreate(5, sizeof(UsbItem));
+  masterToSlaveRequestQueue = xQueueCreate(5, sizeof(RequestResponseItem));
+  slaveToMasterRequestQueue = xQueueCreate(5, sizeof(RequestResponseItem));
+  masterToSlaveResponseQueue = xQueueCreate(5, sizeof(RequestResponseItem));
   /* USER CODE END RTOS_QUEUES */
 
   /* Create the thread(s) */
@@ -108,7 +111,8 @@ void MX_FREERTOS_Init(void)
   xTaskCreate(ButtonThread, "ButtonThread", configMINIMAL_STACK_SIZE*2, NULL, configMAX_PRIORITIES - 1, NULL);
   xTaskCreate(DisplayTask, "DisplayTask", configMINIMAL_STACK_SIZE*2, NULL, configMAX_PRIORITIES - 1, NULL);
   xTaskCreate(UsbTask, "UsbTask", configMINIMAL_STACK_SIZE*3, NULL, configMAX_PRIORITIES - 1, NULL);
-  xTaskCreate(I2CCommTask, "I2CCommTask", configMINIMAL_STACK_SIZE*3, NULL, configMAX_PRIORITIES - 1, &i2cCommTask);
+  xTaskCreate(RequestReceiveTask, "RequestReceiveTask", configMINIMAL_STACK_SIZE * 3, NULL, configMAX_PRIORITIES - 1,NULL);
+  xTaskCreate(RequestSendTask, "RequestSendTask", configMINIMAL_STACK_SIZE * 3, NULL, configMAX_PRIORITIES - 1, NULL);
   /* USER CODE END RTOS_THREADS */
 
 }

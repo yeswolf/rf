@@ -10,6 +10,9 @@ uint16_t i2cOwnAddress = 14;
 QueueHandle_t encoderQueue;
 QueueHandle_t audioQueue;
 QueueHandle_t usbQueue;
+QueueHandle_t masterToSlaveRequestQueue;
+QueueHandle_t slaveToMasterRequestQueue;
+QueueHandle_t masterToSlaveResponseQueue;
 
 TaskHandle_t i2cCommTask;
 uint8_t i2cTaskRunning = true;

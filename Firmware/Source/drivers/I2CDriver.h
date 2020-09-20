@@ -8,8 +8,6 @@
 #include <drivers/common/Driver.h>
 #include "stm32f1xx_hal.h"
 
-#define MAX_ERRORS_PER_REQUEST 100
-
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -19,6 +17,11 @@ public:
 
   HAL_StatusTypeDef MasterSend(uint8_t addr, uint8_t *data, uint16_t size, uint32_t timeout);
 
+  HAL_StatusTypeDef MasterReceive(uint8_t addr, uint8_t *data, uint16_t size, uint32_t timeout);
+
+  HAL_StatusTypeDef SlaveReceive(uint8_t *data, uint16_t size, uint32_t timeout);
+
+  HAL_StatusTypeDef SlaveSend(uint8_t *data, uint16_t size, uint32_t timeout);
 protected:
   HAL_StatusTypeDef Send(uint8_t addr, uint8_t *data, uint16_t size);
 
@@ -32,11 +35,7 @@ protected:
 
   HAL_StatusTypeDef SendReceiveDma(uint8_t addr, uint8_t *txdata, uint8_t *rxdata, uint16_t size);
 
-  HAL_StatusTypeDef MasterReceive(uint8_t addr, uint8_t *data, uint16_t size, uint32_t timeout);
 
-  HAL_StatusTypeDef SlaveReceive(uint8_t *data, uint16_t size, uint32_t timeout);
-
-  HAL_StatusTypeDef SlaveSend(uint8_t *data, uint16_t size, uint32_t timeout);
 
 private:
   I2C_HandleTypeDef* hi2c;

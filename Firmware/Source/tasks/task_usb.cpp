@@ -11,7 +11,8 @@
 #include <drivers/RequestManager.h>
 #include "task_usb.h"
 #include <drivers/common/hal_config.h>
-/* USER CODE BEGIN PRIVATE_FUNCTIONS_IMPLEMENTATION */
+#include <usart.h>
+
 void UsbTask(void *params)
 {
   while (pdTRUE)
@@ -24,21 +25,25 @@ void UsbTask(void *params)
         case USB_INIT:
         {
           logger.log("USB init");
-          logger.log("deleting slave i2c task...");
-          i2cTaskRunning = false;
-          logger.log("deleted slave i2c task.");
-          cJSON *pingRequest = RequestManager::CreatePingRequest();
-          while(!i2cTaskExited){}
-          uint8_t result = RequestManager::SendRequest(pingRequest, HAL_MAX_DELAY, BUS_I2C); //query default address
-          logger.log("result "+std::to_string(result));
-
+          RequestResponseItem it;
+          it.buffer = (uint8_t *) "padabum";
+          it.length = 7;
+          while (true)
+          {
+            xQueueSend(masterToSlaveRequestQueue, &it, portMAX_DELAY);
+            RequestResponseItem resp;
+            if (xQueueReceive(masterToSlaveResponseQueue, &resp, portMAX_DELAY))
+            {
+              const std::basic_string<char> &response = std::string(resp.buffer,
+                                                                    resp.buffer + resp.length);
+              logger.log("master receive: " + response);
+            }
+          }
+          //uart4 is out, uart5 is in
         }
           break;
         case USB_DEINIT:
           logger.log("USB deinit");
-          i2cTaskRunning = true;
-          xTaskCreate(I2CCommTask, "I2CCommTask", configMINIMAL_STACK_SIZE * 3, NULL, configMAX_PRIORITIES - 1,
-                      &i2cCommTask);
           break;
         case USB_RECV:
         {
@@ -80,4 +85,5 @@ void UsbTask(void *params)
       }
     }
   }
+
 }
