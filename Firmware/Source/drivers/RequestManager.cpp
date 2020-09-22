@@ -144,7 +144,7 @@ void RequestManager::SendRequestToQueue(cJSON *request, QueueHandle_t queue)
   memcpy(it.buffer, string, length);
   it.length = length;
 
-  xQueueSend(queue, &it, portMAX_DELAY);
+  xQueueSend(queue, &it, 1);
   delete string;
 
 }
@@ -162,7 +162,7 @@ void RequestManager::SendSlaveToMasterRequest(cJSON *request)
 cJSON * RequestManager::GetResponseFromQueue(QueueHandle_t queue)
 {
   RequestResponseItem response;
-  if (xQueueReceive(queue, &response, portMAX_DELAY))
+  if (xQueueReceive(queue, &response, 1))
   {
     return cJSON_Parse(reinterpret_cast<const char *>(response.buffer));
   }

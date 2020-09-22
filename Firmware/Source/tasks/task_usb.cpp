@@ -33,7 +33,7 @@ void TestTask(void *params){
       requestCount++;
       cJSON_Delete(response);
     }
-    logger.log("free heap size: " + std::to_string(xPortGetFreeHeapSize()));
+//    logger.log("free heap size: " + std::to_string(xPortGetFreeHeapSize()));
   }
 }
 
