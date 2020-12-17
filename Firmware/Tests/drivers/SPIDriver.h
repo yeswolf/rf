@@ -5,17 +5,17 @@
 #ifndef RF_SPIDRIVER_H
 #define RF_SPIDRIVER_H
 
-#include <drivers/common/Driver.h>
+#include <common/data/IByteSource.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-class SPIDriver : public Driver {
+class SPISource : public IByteSource {
 private:
   uint8_t registers[512][512] = {0};
   SPI_HandleTypeDef *hspi;
 public:
-  SPIDriver(SPI_HandleTypeDef *hspi, bool dma);
+  SPISource(SPI_HandleTypeDef *hspi, bool dma);
 
   HAL_StatusTypeDef Write(uint8_t addr, uint8_t *data, uint16_t size) override;
 

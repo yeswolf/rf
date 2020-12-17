@@ -10,12 +10,12 @@
 
 using namespace std;
 
-I2CDriver::I2CDriver(I2C_HandleTypeDef *hi2c, uint16_t address, bool dma)
+I2CSource::I2CSource(I2C_HandleTypeDef *hi2c, uint16_t address, bool dma)
 {
   setDma(dma);
 }
 
-HAL_StatusTypeDef I2CDriver::Send(uint8_t addr, uint8_t *data, uint16_t size)
+HAL_StatusTypeDef I2CSource::Send(uint8_t addr, uint8_t *data, uint16_t size)
 {
   std::cout << "sending";
   for (int i = 0; i < size; ++i)
@@ -34,12 +34,12 @@ HAL_StatusTypeDef I2CDriver::Send(uint8_t addr, uint8_t *data, uint16_t size)
   return HAL_OK;
 };
 
-HAL_StatusTypeDef I2CDriver::SendDma(uint8_t addr, uint8_t *data, uint16_t size)
+HAL_StatusTypeDef I2CSource::SendDma(uint8_t addr, uint8_t *data, uint16_t size)
 {
   return Send(addr, data, size);
 }
 
-HAL_StatusTypeDef I2CDriver::Receive(uint8_t addr, uint8_t *data, uint16_t size)
+HAL_StatusTypeDef I2CSource::Receive(uint8_t addr, uint8_t *data, uint16_t size)
 {
   std::cout << "receiving";
   for (int i = 0; i < size; ++i)
@@ -58,18 +58,18 @@ HAL_StatusTypeDef I2CDriver::Receive(uint8_t addr, uint8_t *data, uint16_t size)
   return HAL_OK;
 }
 
-HAL_StatusTypeDef I2CDriver::ReceiveDma(uint8_t addr, uint8_t *data, uint16_t size)
+HAL_StatusTypeDef I2CSource::ReceiveDma(uint8_t addr, uint8_t *data, uint16_t size)
 {
   return Receive(addr, data, size);
 }
 
-HAL_StatusTypeDef I2CDriver::SendReceive(uint8_t addr, uint8_t *txdata, uint8_t *rxdata, uint16_t size)
+HAL_StatusTypeDef I2CSource::SendReceive(uint8_t addr, uint8_t *txdata, uint8_t *rxdata, uint16_t size)
 {
   Send(addr, txdata, size);
   return Receive(addr, rxdata, size);
 }
 
-HAL_StatusTypeDef I2CDriver::SendReceiveDma(uint8_t addr, uint8_t *txdata, uint8_t *rxdata, uint16_t size)
+HAL_StatusTypeDef I2CSource::SendReceiveDma(uint8_t addr, uint8_t *txdata, uint8_t *rxdata, uint16_t size)
 {
   return SendReceive(addr, txdata, txdata, size);
 }

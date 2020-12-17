@@ -162,7 +162,7 @@ void A7190::WriteReg(uint8_t addr, uint8_t dataByte)
 {
   cs->Low();
   addr |= 0x00; //bit cmd=0,r/w=0
-  spi->Write(addr, &dataByte, 1);
+  spi->Write(&dataByte, 1, addr);
   cs->High();
 }
 
@@ -175,7 +175,7 @@ uint8_t A7190::ReadReg(uint8_t addr)
   uint8_t result;
   cs->Low();
   addr |= 0x40; //bit cmd=0,r/w=1
-  spi->Read(addr, &result, 1);
+  spi->Read(&result, 1, addr);
   cs->High();
   return result;
 }
@@ -196,14 +196,14 @@ void A7190::StrobeCmd(uint8_t src)
 void A7190::WriteID(void)
 {
   cs->Low();
-  spi->Write(IDCODE_REG, ID_Tab, 8);
+  spi->Write(ID_Tab, 8, IDCODE_REG);
   cs->High();
 }
 
 void A7190::ReadID(uint8_t *ID)
 {
   cs->Low();
-  spi->Read(IDCODE_REG | 0x40, ID, 8);
+  spi->Read(ID, 8, IDCODE_REG | 0x40);
   cs->High();
 }
 
@@ -327,7 +327,7 @@ void A7190::KeyData(void)
 {
   //send address 0x06, bit cmd=0, r/w=0
   cs->Low();
-  spi->Write(KEYDATA_REG, KeyData_Tab, 16);
+  spi->Write(KeyData_Tab, 16, KEYDATA_REG);
   cs->High();
 }
 
@@ -338,7 +338,7 @@ void A7190::FCB(void)
 {
   //send address 0x06, bit cmd=0, r/w=0
   cs->Low();
-  spi->Write(FCB_REG, FCB_Tab, 20);
+  spi->Write(FCB_Tab, 20, FCB_REG);
   cs->High();
 }
 
@@ -370,7 +370,7 @@ void A7190::Init(void)
 void A7190::WriteFIFO(uint8_t *txbuf, uint16_t length)
 {
   cs->Low();
-  spi->Write(FIFO_REG, txbuf, length);
+  spi->Write(txbuf, length,FIFO_REG);
   cs->High();
 }
 
@@ -384,14 +384,14 @@ void A7190::SetFifoLen(uint8_t length_low, uint8_t length_high)
 {
   cs->Low();
   uint8_t bytes[2] = {length_low, length_high};
-  spi->Write(FIFO1_REG, bytes, 2);
+  spi->Write(bytes, 2, FIFO1_REG);
   cs->High();
 }
 
 void A7190::ReadFIFO(uint8_t *bf, uint16_t length)
 {
   cs->Low();
-  spi->Read(FIFO_REG | 0x40, bf, length);
+  spi->Read(bf, length, FIFO_REG | 0x40);
   cs->High();
 }
 
@@ -402,7 +402,7 @@ void A7190::SetFrequency(uint8_t channel)
 }
 
 
-A7190::A7190()
+A7190::A7190():IDMASource(true)
 {
 }
 
@@ -411,7 +411,7 @@ void A7190::InitPeripherals(SPI_HandleTypeDef *phspi, GPIO_TypeDef *pssPort, uin
 
   this->Start();
   setDma(true);
-  this->spi = new SPIDriver(phspi, true);
+  this->spi = new SPISource(phspi, true);
   this->cs = new Gpio(pssPort, pssPin);
 }
 
@@ -430,7 +430,7 @@ bool A7190::SelfCheck()
   return true;
 }
 
-SPIDriver *A7190::getSpi() const
+SPISource *A7190::getSpi() const
 {
   return spi;
 }

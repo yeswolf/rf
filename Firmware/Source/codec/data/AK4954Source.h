@@ -2,24 +2,21 @@
 // Created by jetbrains on 03.03.2020.
 //
 
-#ifndef RF_AK4954_H
-#define RF_AK4954_H
+#ifndef RF_AK4954SOURCE_H
+#define RF_AK4954SOURCE_H
+
+#include <codec/data/ICodecSource.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
-#include <drivers/I2CDriver.h>
+#include <common/data/I2CSource.h>
 #include <drivers/Gpio.h>
 
-class AK4954 {
-private:
-  I2CDriver* i2c;
-public:
-  I2CDriver *getI2C() const;
+class AK4954Source: public ICodecSource {
 
 public:
-  AK4954();
-
-  void Init();
+  AK4954Source();
 
   void SetBeepFrequency(uint8_t freq);
 
@@ -84,4 +81,4 @@ public:
 #ifdef __cplusplus
 }
 #endif
-#endif //RF_AK4954_H
+#endif //RF_AK4954SOURCE_H

@@ -10,11 +10,13 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-class ISignal {
+class IDMASource {
 private:
   bool dma;
   bool finished;
 public:
+  IDMASource(bool dma);
+
   bool isDma() const;
 
   void setDma(bool dma);

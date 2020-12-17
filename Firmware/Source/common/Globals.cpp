@@ -31,6 +31,5 @@ KeyboardInputSource realKeyboard(BTN_ENCODER_GPIO_Port, BTN_ENCODER_Pin);
 SerialKeyboardInputSource serialKbd;
 
 A7190 rf;
-Logger logger(&huart2);
-AK4954 codec;
-I2CDriver devicesBus(&DEVICES_I2C, DEVICES_I2C_DEFAULT_ADDR, false);
+AK4954Source codec;
+I2CSource devicesBus(&DEVICES_I2C, DEVICES_I2C_DEFAULT_ADDR, false);

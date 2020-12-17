@@ -1,5 +1,5 @@
-#include <drivers/ak4954aen/AK4954.h>
-#include <drivers/ak4954aen/AK4954reg.h>
+#include <codec/data/AK4954Source.h>
+#include <codec/data/AK4954reg.h>
 #include "catch.hpp"
 #include <drivers/common/BitUtils.h>
 #include <common/Globals.h>

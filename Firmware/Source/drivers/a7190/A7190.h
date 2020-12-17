@@ -3,24 +3,24 @@
 #ifdef TESTS
   #include <fake_config.h>
 #else
-#include <drivers/common/ISignal.h>
+#include <common/data/IDMASource.h>
 #include "stm32f1xx_hal.h"
 #endif
 
-#include <drivers/SPIDriver.h>
+#include <common/data/SPISource.h>
 #include <drivers/Gpio.h>
 #include "A7190reg.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-class A7190 : public ISignal {
+class A7190 : public IDMASource {
 private:
   Gpio *cs;
   uint32_t packets;
-  SPIDriver *spi;
+  SPISource *spi;
 public:
-  SPIDriver *getSpi() const;
+  SPISource *getSpi() const;
 
   A7190();
 

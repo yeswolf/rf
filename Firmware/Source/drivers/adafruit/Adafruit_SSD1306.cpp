@@ -67,9 +67,9 @@ void Adafruit_SSD1306::drawPixel(int16_t x, int16_t y, uint16_t color)
 }
 
 Adafruit_SSD1306::Adafruit_SSD1306(SPI_HandleTypeDef *spi) : Adafruit_GFX(SSD1306_LCDWIDTH,
-                                                                          SSD1306_LCDHEIGHT)
+                                                                          SSD1306_LCDHEIGHT), IDMASource(true)
 {
-  this->spiDriver = new SPIDriver(spi, true);
+  this->spiDriver = new SPISource(spi, true);
   this->cs = new Gpio(DISPLAY_CS_PORT, DISPLAY_CS_PIN);
   this->dc = new Gpio(DISPLAY_DC_PORT, DISPLAY_DC_PIN);
   this->reset = new Gpio(DISPLAY_RESET_PORT, DISPLAY_RESET_PIN);
@@ -567,13 +567,13 @@ void Adafruit_SSD1306::drawFastVLineInternal(int16_t x, int16_t __y, int16_t __h
 void Adafruit_SSD1306::setSpi(SPI_HandleTypeDef *spiHandleTypeDef)
 {
 
-  this->spiDriver = new SPIDriver(spiHandleTypeDef, true);
+  this->spiDriver = new SPISource(spiHandleTypeDef, true);
 }
 
 void Adafruit_SSD1306::Finish()
 {
   this->spiDriver->Finish();
-  return ISignal::Finish();
+  return IDMASource::Finish();
 }
 
 const uint8_t *Adafruit_SSD1306::getBuffer() const

@@ -2,16 +2,16 @@
 // Created by jetbrains on 04.03.2020.
 //
 
-#ifndef RF_I2CDRIVER_H
+#ifndef RF_I2CSOURCE_H
 #define RF_I2CDRIVER_H
 
-#include <drivers/common/Driver.h>
+#include <common/data/IByteSource.h>
 
 
-class I2CDriver: public Driver {
+class I2CSource: public IByteSource {
 public:
   uint16_t registers[512][512] = {0x00};
-  I2CDriver(I2C_HandleTypeDef *hi2c, uint16_t address, bool dma);
+  I2CSource(I2C_HandleTypeDef *hi2c, uint16_t address, bool dma);
 
 protected:
   HAL_StatusTypeDef Send(uint8_t addr, uint8_t *data, uint16_t size) ;
@@ -28,4 +28,4 @@ protected:
 
 };
 
-#endif //RF_I2CDRIVER_H
+#endif //RF_I2CSOURCE_H

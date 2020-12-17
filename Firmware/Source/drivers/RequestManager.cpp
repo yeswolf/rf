@@ -64,16 +64,16 @@ uint8_t RequestManager::SendRequest(cJSON *request, uint32_t timeout, BusId busI
       break;
     case BUS_I2C:
     {
-      result = devicesBus.MasterSend(addr, (uint8_t *) &length, 2, timeout);
-      if (result != HAL_OK)
-      {
-        return result;
-      }
-      result = devicesBus.MasterSend(addr, (uint8_t *) payload, length, timeout);
-      if (result != HAL_OK)
-      {
-        return result;
-      }
+//      result = devicesBus.MasterSend(addr, (uint8_t *) &length, 2, timeout);
+//      if (result != HAL_OK)
+//      {
+//        return result;
+//      }
+//      result = devicesBus.MasterSend(addr, (uint8_t *) payload, length, timeout);
+//      if (result != HAL_OK)
+//      {
+//        return result;
+//      }
     }
       break;
   }

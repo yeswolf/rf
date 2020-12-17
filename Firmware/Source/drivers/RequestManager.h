@@ -6,7 +6,7 @@
 #define RF_REQUESTMANAGER_H
 
 #include "stm32f1xx_hal.h"
-#include "I2CDriver.h"
+#include "common/data/I2CSource.h"
 #include <string>
 #include <json/cJSON.h>
 #include <drivers/common/hal_config.h>

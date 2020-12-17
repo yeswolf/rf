@@ -13,8 +13,7 @@
 #include <menu/sources/KeyboardInputSource.h>
 #include <menu/sources/SerialKeyboardInputSource.h>
 #include <drivers/a7190/A7190.h>
-#include <drivers/Logger.h>
-#include <drivers/ak4954aen/AK4954.h>
+#include <codec/data/AK4954Source.h>
 #include <menu/screens/FreqScreen.h>
 #include <menu/screens/AudioSettingsScreen.h>
 #include <drivers/SystemDriver.h>
@@ -36,11 +35,10 @@ extern KeyboardInputSource realKeyboard;
 extern SerialKeyboardInputSource serialKbd;
 
 extern A7190 rf;
-extern Logger logger;
-extern AK4954 codec;
+extern AK4954Source codec;
 
 extern SystemDriver sys;
-extern I2CDriver devicesBus;
+extern I2CSource devicesBus;
 #ifdef __cplusplus
 }
 #endif

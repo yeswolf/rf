@@ -11,9 +11,13 @@
 #include <drivers/RequestManager.h>
 #include "task_usb.h"
 #include <drivers/common/hal_config.h>
+#include <logging/LoggerRepository.h>
+#include <logging/Loggers.h>
+
 /* USER CODE BEGIN PRIVATE_FUNCTIONS_IMPLEMENTATION */
 void UsbTask(void *params)
 {
+  LoggerRepository* logger = Loggers::main;
   while (pdTRUE)
   {
     UsbItem item;
@@ -23,19 +27,19 @@ void UsbTask(void *params)
       {
         case USB_INIT:
         {
-          logger.log("USB init");
-          logger.log("deleting slave i2c task...");
+          logger->log("USB init");
+          logger->log("deleting slave i2c task...");
           i2cTaskRunning = false;
-          logger.log("deleted slave i2c task.");
+          logger->log("deleted slave i2c task.");
           cJSON *pingRequest = RequestManager::CreatePingRequest();
           while(!i2cTaskExited){}
           uint8_t result = RequestManager::SendRequest(pingRequest, HAL_MAX_DELAY, BUS_I2C); //query default address
-          logger.log("result "+std::to_string(result));
+          logger->log("result "+std::to_string(result));
 
         }
           break;
         case USB_DEINIT:
-          logger.log("USB deinit");
+          logger->log("USB deinit");
           i2cTaskRunning = true;
           xTaskCreate(I2CCommTask, "I2CCommTask", configMINIMAL_STACK_SIZE * 3, NULL, configMAX_PRIORITIES - 1,
                       &i2cCommTask);
@@ -45,7 +49,7 @@ void UsbTask(void *params)
           cJSON *commandJSON = cJSON_ParseWithLength((char *) item.buffer, item.length);
           cJSON *cmdJSON = cJSON_GetObjectItemCaseSensitive(commandJSON, "command");
           std::string command = std::string(cmdJSON->valuestring);
-          logger.log(std::string(item.buffer, item.buffer + item.length));
+          logger->log(std::string(item.buffer, item.buffer + item.length));
           if (command == "getSettings")
           {
             cJSON *response = cJSON_CreateObject();

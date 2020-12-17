@@ -18,7 +18,7 @@ All text above, and the splash screen must be included in any redistribution
 #ifndef _Adafruit_SSD1306_H_
 #define _Adafruit_SSD1306_H_
 
-#include <drivers/SPIDriver.h>
+#include <common/data/SPISource.h>
 #include <Gpio.h>
 #include <drivers/Gpio.h>
 
@@ -117,12 +117,12 @@ All text above, and the splash screen must be included in any redistribution
 #define SSD1306_VERTICAL_AND_RIGHT_HORIZONTAL_SCROLL 0x29
 #define SSD1306_VERTICAL_AND_LEFT_HORIZONTAL_SCROLL 0x2A
 
-class Adafruit_SSD1306 : public Adafruit_GFX, public ISignal {
+class Adafruit_SSD1306 : public Adafruit_GFX, public IDMASource {
 private:
     Gpio* cs;
     Gpio* dc;
     Gpio* reset;
-    SPIDriver* spiDriver;
+    SPISource* spiDriver;
     uint8_t* buffer;
 public:
   void setBuffer(uint8_t *buffer);

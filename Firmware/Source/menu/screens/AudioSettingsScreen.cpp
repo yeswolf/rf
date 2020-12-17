@@ -5,7 +5,7 @@
 #include <common/Localization.h>
 #include <common/Settings.h>
 #include <common/Globals.h>
-#include <drivers/ak4954aen/AK4954reg.h>
+#include <codec/data/AK4954reg.h>
 #include "AudioSettingsScreen.h"
 
 AudioSettingsScreen::AudioSettingsScreen(Adafruit_SSD1306 *graphics) : MenuScreen(graphics)

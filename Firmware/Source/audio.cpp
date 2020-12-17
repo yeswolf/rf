@@ -15,6 +15,8 @@
 #include <Diags.h>
 #include <usbd_cdc_if.h>
 #include <json/cJSON.h>
+#include <logging/LoggerRepository.h>
+#include <logging/Loggers.h>
 #include "drivers/i2c_err.h"
 
 using namespace std;
@@ -22,13 +24,13 @@ Diags diags;
 
 void HAL_I2C_MemTxCpltCallback(I2C_HandleTypeDef *hi2c) {
     if (hi2c->Instance == I2C1) {
-        codec.getI2C()->Finish();
+        codec.Finish();
     }
 }
 
 void HAL_I2C_MemRxCpltCallback(I2C_HandleTypeDef *hi2c) {
     if (hi2c->Instance == I2C1) {
-        codec.getI2C()->Finish();
+        codec.Finish();
     }
 }
 
@@ -120,16 +122,17 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim) {
 }
 
 void SerialTask(void *pvParameters) {
-    for (;;) {
+  LoggerRepository* logger = Loggers::main;
+  for (;;) {
         serialKbd.setCommand("");
         serialEncoder.setCommand("");
         uint8_t buffer[2] = {0};
-        logger.log("Enter command:");
+        logger->log("Enter command:");
         HAL_UART_Receive(&huart2, buffer, 2, HAL_MAX_DELAY);
         string reply(buffer, buffer + 2);
         serialEncoder.setCommand(reply);
         serialKbd.setCommand(reply);
-        logger.log(reply);
+        logger->log(reply);
         if (reply == "re") {
             HAL_NVIC_SystemReset();
         } else if (reply == "me") {
@@ -198,7 +201,6 @@ void TransmitReceiveTask(void *pvParameters) {
         HAL_I2S_Transmit_DMA(&hi2s2, (uint16_t *) audioBuffer, DOUBLE_BUFFER_LENGTH);
     }
     settings.load();
-    codec.Init();
     codec.SetClocksUp();
     if (mode == TX) {
         codec.Record();

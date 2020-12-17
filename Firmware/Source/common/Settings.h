@@ -5,8 +5,8 @@
 #ifndef RF_SETTINGS_H
 #define RF_SETTINGS_H
 
-#include <drivers/ak4954aen/AK4954reg.h>
-#include <drivers/I2CDriver.h>
+#include <codec/data/AK4954reg.h>
+#include <common/data/I2CSource.h>
 #include <i2c.h>
 #include "Globals_C.h"
 #include <string>
@@ -26,9 +26,9 @@ enum Output {
 #define TOTAL_SERIALIZE_LENGTH (TOTAL_KEYS + MAX_NAME_LENGTH + 1 + 1)
 class Settings {
 private:
-  I2CDriver* i2c;
+  I2CSource* i2c;
 public:
-  I2CDriver *getI2C() const;
+  I2CSource *getI2C() const;
 
 public:
   uint32_t mode;
