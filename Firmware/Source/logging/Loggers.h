@@ -10,6 +10,7 @@
 class Loggers {
 private:
   static LoggerRepository* usartLogger;
+  static LoggerRepository* rttLogger;
 public:
   static LoggerRepository* main;
 };

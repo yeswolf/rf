@@ -93,7 +93,9 @@ if (CMAKE_CROSSCOMPILING)
             "Firmware/startup/*.*"
             "Firmware/Drivers/*.*"
             "Firmware/Src/*.*"
-            "Firmware/Source/*.*")
+            "Firmware/Source/*.*"
+            "Firmware/segger/*.*"
+            )
 
     include_directories(
             Firmware/Inc
@@ -108,7 +110,9 @@ if (CMAKE_CROSSCOMPILING)
             Firmware/Middlewares/ST/STM32_USB_Device_Library/Class
             Firmware/Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc
             Firmware/Middlewares/ST/STM32_USB_Device_Library/Core/Inc
-            Firmware/Source)
+            Firmware/Source
+            Firmware/segger
+    )
 
     add_executable(${PROJECT_NAME}.elf ${SOURCES} ${LINKER_SCRIPT})
 
