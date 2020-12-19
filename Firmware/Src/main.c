@@ -19,6 +19,7 @@
 /* USER CODE END Header */
 
 /* Includes ------------------------------------------------------------------*/
+#include <SEGGER_RTT.h>
 #include "main.h"
 #include "cmsis_os.h"
 #include "dma.h"
@@ -74,14 +75,16 @@ void MX_FREERTOS_Init(void);
 int main(void)
 {
   /* USER CODE BEGIN 1 */
+    SEGGER_RTT_printf(0, "%s", "main start\n");
 
-  /* USER CODE END 1 */
+    /* USER CODE END 1 */
   
 
   /* MCU Configuration--------------------------------------------------------*/
 
   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
   HAL_Init();
+    SEGGER_RTT_printf(0, "%s", "HAL_Init\n");
 
   /* USER CODE BEGIN Init */
 
@@ -89,6 +92,7 @@ int main(void)
 
   /* Configure the system clock */
   SystemClock_Config();
+    SEGGER_RTT_printf(0, "%s", "SystemClock_Config\n");
 
   /* USER CODE BEGIN SysInit */
 
@@ -96,27 +100,41 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
-  MX_DMA_Init();
+    SEGGER_RTT_printf(0, "%s", "MX_GPIO_Init\n");
+
+    MX_DMA_Init();
+    SEGGER_RTT_printf(0, "%s", "MX_DMA_Init\n");
   MX_I2S2_Init();
+    SEGGER_RTT_printf(0, "%s", "MX_I2S2_Init\n");
   MX_SPI1_Init();
+    SEGGER_RTT_printf(0, "%s", "MX_SPI1_Init\n");
   MX_SPI3_Init();
+    SEGGER_RTT_printf(0, "%s", "MX_SPI3_Init\n");
   MX_I2C1_Init();
+    SEGGER_RTT_printf(0, "%s", "MX_I2C1_Init\n");
   MX_TIM1_Init();
+    SEGGER_RTT_printf(0, "%s", "MX_TIM1_Init\n");
   MX_USART2_UART_Init();
+    SEGGER_RTT_printf(0, "%s", "MX_USART2_UART_Init\n");
   MX_I2C2_Init();
+    SEGGER_RTT_printf(0, "%s", "MX_I2C2_Init\n");
   /* USER CODE BEGIN 2 */
   HAL_TIM_Encoder_Start_IT(&htim1, TIM_CHANNEL_ALL);
+    SEGGER_RTT_printf(0, "%s", "HAL_TIM_Encoder_Start_IT\n");
   MX_USB_DEVICE_Init();
+    SEGGER_RTT_printf(0, "%s", "MX_USB_DEVICE_Init\n");
   /* USER CODE END 2 */
   /* Init scheduler */
   osKernelInitialize();
- 
+    SEGGER_RTT_printf(0, "%s", "osKernelInitialize\n");
+
   /* Call init function for freertos objects (in freertos.c) */
-  MX_FREERTOS_Init(); 
- 
+  MX_FREERTOS_Init();
+    SEGGER_RTT_printf(0, "%s", "MX_FREERTOS_Init\n");
+
   /* Start scheduler */
   osKernelStart();
- 
+
   /* We should never get here as control is now taken by the scheduler */
 
   /* Infinite loop */
