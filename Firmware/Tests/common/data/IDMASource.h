@@ -19,7 +19,7 @@ public:
 
   bool isDma() const;
 
-  virtual void setDma(bool dma);
+  void setDma(bool dma);
 
   bool isFinished() const;
 

@@ -165,7 +165,7 @@ public:
 
     void Finish();
 
-  void setDma(bool dma) override;
+    void setDma(bool dma) ;
 
 private:
 
