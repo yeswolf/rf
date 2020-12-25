@@ -6,8 +6,9 @@
 #include <SDL2/SDL.h>
 #include <menu/screens/BootScreen.h>
 #include <drivers/DesktopKeyboardInputSource.h>
-#include <audio.h>
 #include <drivers/common/BitUtils.h>
+#include <menu/sources/KeyboardInputSource.h>
+#include <common/Globals.h>
 
 #define HOR_RES   128
 #define VERT_RES  64
@@ -25,13 +26,15 @@ int main() {
   DesktopKeyboardInputSource kbd;
   KeyboardInputSource skbd(GPIOA, GPIO_PIN_1);
   display.clearDisplay();
-  codec.Init();
+  display.setDma(false);
   std::vector <InputSource*> inputSources;
   inputSources.push_back(&kbd);
   inputSources.push_back(&skbd);
   nav.setInputSources(inputSources);
 
-  nav.push(&menuScreen);
+  MainMenuScreen menu = MainMenuScreen(&display);
+
+  nav.push(&menu);
   SDL_Init(SDL_INIT_VIDEO);              // Initialize SDL2
 
   m.window = SDL_CreateWindow("sim",

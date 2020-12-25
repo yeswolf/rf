@@ -77,6 +77,12 @@ Adafruit_SSD1306::Adafruit_SSD1306(SPI_HandleTypeDef *spi) : Adafruit_GFX(SSD130
   setDma(true);
 }
 
+void Adafruit_SSD1306::setDma(bool dma)
+{
+  this->spiDriver->setDma(dma);
+  IDMASource::setDma(dma);
+}
+
 void Adafruit_SSD1306::begin(uint8_t vccstate, uint8_t i2caddr, bool reset)
 {
   this->cs->High();

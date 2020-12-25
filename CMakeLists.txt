@@ -29,16 +29,23 @@ if (NOT CMAKE_CROSSCOMPILING)
     file(GLOB_RECURSE SIM_SOURCES
             "Simulator/*.*"
             "Firmware/Tests/drivers/*.*"
+            "Firmware/Tests/common/data/*.*"
             "Firmware/Source/drivers/a7190/*.*"
             "Firmware/Source/drivers/ak4954aen/*.*"
             "Firmware/Source/drivers/adafruit/*.*"
             "Firmware/Source/drivers/common/*.*"
             "Firmware/Source/menu/*.*"
-            "Firmware/Source/common/*.*"
+            "Firmware/Source/common"
+            "Firmware/Source/common/Settings.cpp"
+            "Firmware/Source/common/Settings.cpp"
+            "Firmware/Source/common/Globals.cpp"
+            "Firmware/Source/common/Globals_C.cpp"
+            "Firmware/Source/common/Localization.cpp"
+            "Firmware/Source/codec/*.*"
             )
     include_directories(
             ${SDL2_INCLUDE_DIRS}
-            /usr/local/Cellar/sdl2/2.0.12_1/include
+            /usr/local/Cellar/sdl2/2.0.14/include
             Firmware/Tests
             Firmware/Tests/common
             Firmware/Source/codec
@@ -65,6 +72,7 @@ if (NOT CMAKE_CROSSCOMPILING)
     add_executable(Tests ${TEST_SOURCES} )
     add_executable(Simulator ${SIM_SOURCES} Simulator/main.cpp)
     target_compile_definitions(Tests PRIVATE MODE=0)
+    target_compile_definitions(Simulator PRIVATE MODE=0)
 
     target_link_libraries(Tests PRIVATE ${SDL2_LIBRARY})
     target_link_libraries(Simulator PRIVATE ${SDL2_LIBRARY})
