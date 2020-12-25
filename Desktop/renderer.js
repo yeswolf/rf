@@ -14,38 +14,41 @@ const Mustache = global.Mustache = require('./lib/mustache')
 var serialPortInstance;
 var devices;
 
-SerialPort.list((err, ports) => {
+SerialPort.list().then(ports => {
     console.log('ports', ports);
-    if (err) {
-        $('#error').text(err.message);
+    if (ports.length === 0) {
+        $('#error').text("No ports discovered");
     } else {
-        if (ports.length === 0) {
-            $('#error').text("No ports discovered");
-        } else {
-            $('#error').text("");
-        }
-        $('#status').text("Not connected");
-        $('#syncBtn').hide();
-        for (let index in ports) {
-            let port = ports[index]
-            if (port.vendorId === Constants.Device.Vid && port.productId === Constants.Device.Pid) {
-                $('#status').text("Connected");
-                $('#statusrow').addClass("alert-success");
-                $('#statusrow').removeClass("alert-danger");
-                $('#syncBtn').show();
-                serialPortInstance = new SerialPort(port.comName, {baudRate: 115200})
-                const parser = serialPortInstance.pipe(new Readline({delimiter: '\r\n'}))
-                parser.on('data', processMessage)
-                serialPortInstance.write(getSettingsRequest());
-                break
-            }
+        $('#error').text("");
+    }
+    $('#status').text("Not connected");
+    $('#syncBtn').hide();
+    for (let index in ports) {
+        let port = ports[index]
+        if (port.vendorId === Constants.Device.Vid && port.productId === Constants.Device.Pid) {
+            $('#status').text("Connected");
+            $('#statusrow').addClass("alert-success");
+            $('#statusrow').removeClass("alert-danger");
+            $('#syncBtn').show();
+            serialPortInstance = new SerialPort(port.path, {baudRate: 115200})
+            const parser = serialPortInstance.pipe(new Readline({delimiter: '\r\n'}))
+            parser.on('data', processMessage)
+            serialPortInstance.write(getSettingsRequest());
+            break
         }
     }
-})
+}, err => {
+    $('#error').text(err.message);
+});
 
 $("#syncBtn").click(function () {
     console.log(saveSettingsRequest());
-    serialPortInstance.write(saveSettingsRequest());
+    serialPortInstance.write(saveSettingsRequest(), function(err) {
+        if (err) {
+            return console.log('Error on write: ', err.message)
+        }
+        console.log('message written')
+    });
 });
 
 function getSettingsRequest() {

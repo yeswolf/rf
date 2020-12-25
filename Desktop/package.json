@@ -21,12 +21,12 @@
     "author": "GitHub",
     "license": "CC0-1.0",
     "devDependencies": {
-        "@serialport/parser-readline": "^9.0.0",
+        "@serialport/parser-readline": "^9.0.1",
         "electron": "^5.0.5",
         "electron-rebuild": "^1.8.5"
     },
     "dependencies": {
-        "serialport": "^7.1.5",
+        "serialport": "^9.0.4",
         "tableify": "^1.1.0"
     }
 }
