@@ -408,11 +408,10 @@ A7190::A7190():IDMASource(true)
 
 void A7190::InitPeripherals(SPI_HandleTypeDef *phspi, GPIO_TypeDef *pssPort, uint16_t pssPin)
 {
-
   this->Start();
-  setDma(true);
   this->spi = new SPISource(phspi, true);
   this->cs = new Gpio(pssPort, pssPin);
+  setDma(true);
 }
 
 
@@ -433,6 +432,12 @@ bool A7190::SelfCheck()
 SPISource *A7190::getSpi() const
 {
   return spi;
+}
+
+void A7190::setDma(bool dma)
+{
+  IDMASource::setDma(dma);
+  this->spi->setDma(dma);
 }
 
 

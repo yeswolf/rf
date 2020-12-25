@@ -2,8 +2,8 @@
 // Created by jetbrains on 03.03.2020.
 //
 
-#ifndef RF_I2CSOURCE_H
-#define RF_I2CSOURCE_H
+#ifndef DIGIRADIO_I2CSOURCE_H
+#define DIGIRADIO_I2CSOURCE_H
 
 #include <common/data/IByteSource.h>
 #include "stm32f1xx_hal.h"

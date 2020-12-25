@@ -2,20 +2,18 @@
 // Created by jetbrains on 2019-06-13.
 //
 
-#include "drivers/SPIDriver.h"
+#include "SPISource.h"
 #include <iostream>
 #include <iomanip>
 #include <bitset>
 
 using namespace std;
 
-SPISource::SPISource(SPI_HandleTypeDef *hspi, bool dma)
+SPISource::SPISource(SPI_HandleTypeDef *hspi, bool dma): IByteSource(dma), hspi(hspi)
 {
-  this->hspi = hspi;
-  setDma(false);
 }
 
-HAL_StatusTypeDef SPISource::Send(uint8_t addr, uint8_t *data, uint16_t size)
+HAL_StatusTypeDef SPISource::Send(uint8_t *data, uint16_t size, uint8_t addr, uint32_t timeout)
 {
   for (int i = 0; i < size; ++i)
   {
@@ -24,12 +22,12 @@ HAL_StatusTypeDef SPISource::Send(uint8_t addr, uint8_t *data, uint16_t size)
   return HAL_OK;
 }
 
-HAL_StatusTypeDef SPISource::SendDma(uint8_t addr, uint8_t *data, uint16_t size)
+HAL_StatusTypeDef SPISource::SendDma(uint8_t *data, uint16_t size, uint8_t addr)
 {
-  return Send(addr, data, size);
+  return Send (data, size, addr);
 }
 
-HAL_StatusTypeDef SPISource::Receive(uint8_t addr, uint8_t *data, uint16_t size)
+HAL_StatusTypeDef SPISource::Receive(uint8_t *data, uint16_t size, uint8_t addr, uint32_t timeout)
 {
   for (int i = 0; i < size; ++i)
   {
@@ -38,25 +36,25 @@ HAL_StatusTypeDef SPISource::Receive(uint8_t addr, uint8_t *data, uint16_t size)
   return HAL_OK;
 }
 
-HAL_StatusTypeDef SPISource::ReceiveDma(uint8_t addr, uint8_t *data, uint16_t size)
+HAL_StatusTypeDef SPISource::ReceiveDma(uint8_t *data, uint16_t size, uint8_t addr)
 {
-  return Receive(addr, data, size);
+  return Receive(data, size, addr);
 }
 
-HAL_StatusTypeDef SPISource::SendReceive(uint8_t addr, uint8_t *txdata, uint8_t *rxdata, uint16_t size)
+HAL_StatusTypeDef SPISource::SendReceive(uint8_t *txdata, uint8_t *rxdata, uint16_t size, uint8_t addr, uint32_t timeout)
 {
-  Send(addr, txdata, size);
-  return Receive(addr, rxdata, size);
+  Send(txdata, size, addr);
+  return Receive(rxdata, size, addr);
 }
 
-HAL_StatusTypeDef SPISource::SendReceiveDma(uint8_t addr, uint8_t *txdata, uint8_t *rxdata, uint16_t size)
+HAL_StatusTypeDef SPISource::SendReceiveDma(uint8_t *txdata, uint8_t *rxdata, uint16_t size, uint8_t addr)
 {
-  return SendReceive(addr, txdata, txdata, size);
+  return SendReceive(txdata, txdata, size, addr);
 }
 
-HAL_StatusTypeDef SPISource::Write(uint8_t addr, uint8_t *data, uint16_t size)
+HAL_StatusTypeDef SPISource::Write(uint8_t *data, uint16_t size, uint8_t addr, uint32_t timeout )
 {
-  IByteSource::Write(0, &addr, 1);
+  IByteSource::Write(&addr, 1);
   std::cout << "sending";
   for (int i = 0; i < size; ++i)
   {
@@ -71,12 +69,12 @@ HAL_StatusTypeDef SPISource::Write(uint8_t addr, uint8_t *data, uint16_t size)
       << setfill('0') << setw(2) << right << hex
       << (int) addr
       << std::endl;
-  return IByteSource::Write(0, data, size);
+  return IByteSource::Write(data, size);
 }
 
-HAL_StatusTypeDef SPISource::Read(uint8_t addr, uint8_t *data, uint16_t size)
+HAL_StatusTypeDef SPISource::Read(uint8_t *data, uint16_t size, uint8_t addr, uint32_t timeout)
 {
-  IByteSource::Write(0, &addr, 1);
+  IByteSource::Write(&addr, 1);
   std::cout << "receiving";
   for (int i = 0; i < size; ++i)
   {
@@ -91,16 +89,16 @@ HAL_StatusTypeDef SPISource::Read(uint8_t addr, uint8_t *data, uint16_t size)
             << (int) addr
             << std::endl;
   uint8_t *dummy = new uint8_t[size];
-  return IByteSource::WriteRead(0, dummy, data, size);
+  return IByteSource::WriteRead(dummy, data, size);
 }
 
-HAL_StatusTypeDef SPISource::WriteRead(uint8_t addr, uint8_t *txdata, uint8_t *rxdata, uint16_t size)
+HAL_StatusTypeDef SPISource::WriteRead(uint8_t *txdata, uint8_t *rxdata, uint16_t size, uint8_t addr, uint32_t timeout)
 {
-  Write(addr, txdata, size);
-  return Read(addr, rxdata, size);
+  Write (txdata, size, addr);
+  return Read(rxdata, size, addr);
 }
 
-HAL_StatusTypeDef SPISource::Strobe(uint8_t *data, uint16_t size)
+HAL_StatusTypeDef SPISource::Strobe(uint8_t *data, uint16_t size, uint32_t timeout)
 {
   std::cout << "send strobe";
   int threshold = 30;

@@ -7,7 +7,7 @@ if (NOT CMAKE_CROSSCOMPILING)
     add_definitions(-DTESTS)
     add_definitions(-DUSE_HAL_DRIVER -DSTM32F103xE)
 
-    include(Firmware/cmake/FindSDL2.cmake)
+    include(Simulator/cmake/FindSDL2.cmake)
     find_package(SDL2 REQUIRED SDL2)
 
     file(GLOB_RECURSE TEST_SOURCES
@@ -18,7 +18,13 @@ if (NOT CMAKE_CROSSCOMPILING)
             "Firmware/Source/drivers/adafruit/*.*"
             "Firmware/Source/drivers/common/*.*"
             "Firmware/Source/menu/*.*"
-            "Firmware/Source/common/*.*"
+            "Firmware/Source/common"
+            "Firmware/Source/common/Settings.cpp"
+            "Firmware/Source/common/Globals.cpp"
+            "Firmware/Source/common/Globals_C.cpp"
+            "Firmware/Source/common/Localization.cpp"
+            "Firmware/Source/codec/*.*"
+            "Firmware/segger"
             )
     file(GLOB_RECURSE SIM_SOURCES
             "Simulator/*.*"
@@ -34,19 +40,31 @@ if (NOT CMAKE_CROSSCOMPILING)
             ${SDL2_INCLUDE_DIRS}
             /usr/local/Cellar/sdl2/2.0.12_1/include
             Firmware/Tests
+            Firmware/Tests/common
+            Firmware/Source/codec
             Firmware/Tests/drivers
             Firmware/Tests/drivers/common
-            Firmware/Inc
+            Firmware/USB_DEVICE/App
+            Firmware/USB_DEVICE/Target
+            Firmware/Middlewares/ST/STM32_USB_Device_Library/
+            Firmware/Middlewares/ST/STM32_USB_Device_Library/Class
+            Firmware/Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc
+            Firmware/Middlewares/ST/STM32_USB_Device_Library/Core/Inc
+            Firmware/Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2
+            Firmware/Middlewares/Third_Party/FreeRTOS/Source/include
+            Firmware/Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM3
+            Firmware/segger
+            Firmware/Core/Inc
             Firmware/Drivers/STM32F1xx_HAL_Driver/Inc
             Firmware/Drivers/STM32F1xx_HAL_Driver/Inc/Legacy
             Firmware/Drivers/CMSIS/Device/ST/STM32F1xx/Include
             Firmware/Drivers/CMSIS/Include
-            Firmware/Middlewares/Third_Party/FreeRTOS/Source/include
-            Firmware/Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM3
-            Firmware/Source)
+            Firmware/Source
+    )
 
     add_executable(Tests ${TEST_SOURCES} )
     add_executable(Simulator ${SIM_SOURCES} Simulator/main.cpp)
+    target_compile_definitions(Tests PRIVATE MODE=0)
 
     target_link_libraries(Tests PRIVATE ${SDL2_LIBRARY})
     target_link_libraries(Simulator PRIVATE ${SDL2_LIBRARY})

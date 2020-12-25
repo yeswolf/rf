@@ -2,20 +2,19 @@
 // Created by jetbrains on 04.03.2020.
 //
 
-#include "I2CDriver.h"
+#include "I2CSource.h"
 #include <iostream>
 #include <iomanip>
-#include <bitset>
-#include <drivers/I2CDriver.h>
 
 using namespace std;
 
-I2CSource::I2CSource(I2C_HandleTypeDef *hi2c, uint16_t address, bool dma)
+I2CSource::I2CSource(I2C_HandleTypeDef *hi2c, uint16_t address, bool dma) : IByteSource(dma), hi2c(hi2c),
+                                                                            address(address)
 {
   setDma(dma);
 }
 
-HAL_StatusTypeDef I2CSource::Send(uint8_t addr, uint8_t *data, uint16_t size)
+HAL_StatusTypeDef I2CSource::Send(uint8_t *data, uint16_t size, uint8_t addr , uint32_t timeout)
 {
   std::cout << "sending";
   for (int i = 0; i < size; ++i)
@@ -34,12 +33,12 @@ HAL_StatusTypeDef I2CSource::Send(uint8_t addr, uint8_t *data, uint16_t size)
   return HAL_OK;
 };
 
-HAL_StatusTypeDef I2CSource::SendDma(uint8_t addr, uint8_t *data, uint16_t size)
+HAL_StatusTypeDef I2CSource::SendDma(uint8_t *data, uint16_t size, uint8_t addr)
 {
-  return Send(addr, data, size);
+  return Send( data, size, addr);
 }
 
-HAL_StatusTypeDef I2CSource::Receive(uint8_t addr, uint8_t *data, uint16_t size)
+HAL_StatusTypeDef I2CSource::Receive(uint8_t *data, uint16_t size, uint8_t addr, uint32_t timeout)
 {
   std::cout << "receiving";
   for (int i = 0; i < size; ++i)
@@ -58,18 +57,19 @@ HAL_StatusTypeDef I2CSource::Receive(uint8_t addr, uint8_t *data, uint16_t size)
   return HAL_OK;
 }
 
-HAL_StatusTypeDef I2CSource::ReceiveDma(uint8_t addr, uint8_t *data, uint16_t size)
+HAL_StatusTypeDef I2CSource::ReceiveDma(uint8_t *data, uint16_t size, uint8_t addr)
 {
-  return Receive(addr, data, size);
+  return Receive(data, size, addr);
 }
 
-HAL_StatusTypeDef I2CSource::SendReceive(uint8_t addr, uint8_t *txdata, uint8_t *rxdata, uint16_t size)
+HAL_StatusTypeDef I2CSource::SendReceive(uint8_t *txdata, uint8_t *rxdata, uint16_t size, uint8_t addr, uint32_t timeout)
 {
-  Send(addr, txdata, size);
-  return Receive(addr, rxdata, size);
+  Send(txdata, size, addr);
+  return Receive(rxdata, size, addr);
 }
 
-HAL_StatusTypeDef I2CSource::SendReceiveDma(uint8_t addr, uint8_t *txdata, uint8_t *rxdata, uint16_t size)
+HAL_StatusTypeDef I2CSource::SendReceiveDma(uint8_t *txdata, uint8_t *rxdata, uint16_t size, uint8_t addr)
 {
-  return SendReceive(addr, txdata, txdata, size);
+  return SendReceive(txdata, txdata, size, addr);
 }
+

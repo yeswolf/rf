@@ -70,6 +70,7 @@ public:
 
   void SetCH(uint8_t ch);
 
+  void setDma(bool dma) override;
 };
 #ifdef __cplusplus
 }
