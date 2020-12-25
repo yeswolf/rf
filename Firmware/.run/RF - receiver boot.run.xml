@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="RF - receiver boot" type="com.jetbrains.cidr.embedded.customgdbserver.type" factoryName="com.jetbrains.cidr.embedded.customgdbserver.factory" PROGRAM_PARAMS="-port 2331 -s -device STM32F103RC -endian little -speed 50000 -if swd -vd -nogui -select usb=772115520" REDIRECT_INPUT="false" ELEVATE="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="RF" TARGET_NAME="RF-bootloader.elf" CONFIG_NAME="Debug-Embed" version="1" RUN_TARGET_PROJECT_NAME="RF" RUN_TARGET_NAME="RF-bootloader.elf">
+    <custom-gdb-server version="1" gdb-connect="localhost:2331" executable="/Applications/SEGGER/JLink_V689b/JLinkGDBServerCLExe" warmup-ms="0" download-type="ALWAYS" reset-cmd="monitor reset" reset-after-download="true">
+      <debugger toolchainName="Embed" />
+    </custom-gdb-server>
+    <method v="2">
+      <option name="CLION.COMPOUND.BUILD" enabled="true" />
+    </method>
+  </configuration>
+</component>

@@ -124,7 +124,7 @@ if (CMAKE_CROSSCOMPILING)
         add_compile_options(-Og -g)
     endif ()
 
-    include_directories(
+    SET(FIRMWARE_INCLUDE_DIRECTORIES
             Firmware/USB_DEVICE/App
             Firmware/USB_DEVICE/Target
             Firmware/Middlewares/ST/STM32_USB_Device_Library/
@@ -143,9 +143,7 @@ if (CMAKE_CROSSCOMPILING)
             Firmware/Source
     )
 
-    add_definitions(-DSTM32F103xE -DUSE_HAL_DRIVER -DDEBUG)
-
-    file(GLOB_RECURSE SOURCES
+    file(GLOB_RECURSE FIRMWARE_SOURCES
             "Firmware/Source/*.*"
             "Firmware/Middlewares/*.*"
             "Firmware/Core/*.*"
@@ -153,26 +151,52 @@ if (CMAKE_CROSSCOMPILING)
             "Firmware/segger/*.*"
             "Firmware/USB_DEVICE/*.*")
 
-    set(LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/Firmware/STM32F103RCTX_FLASH.ld)
+    file(GLOB_RECURSE BOOTLOADER_SOURCES
+            "Bootloader/Middlewares/*.*"
+            "Bootloader/Core/*.*"
+            "Bootloader/startup/*.*"
+            "Bootloader/Drivers/*.*"
+            "Bootloader/USB_DEVICE/*.*"
+            )
+
+    SET(BOOTLOADER_INCLUDE_DIRECTORIES
+            Bootloader/Core/Inc
+            Bootloader/USB_DEVICE/App
+            Bootloader/USB_DEVICE/Target
+            Bootloader/Drivers/STM32F1xx_HAL_Driver/Inc
+            Bootloader/Drivers/STM32F1xx_HAL_Driver/Inc/Legacy
+            Bootloader/Middlewares/ST/STM32_USB_Device_Library/Core/Inc
+            Bootloader/Middlewares/ST/STM32_USB_Device_Library/Class/DFU/Inc
+            Bootloader/Drivers/CMSIS/Device/ST/STM32F1xx/Include
+            Bootloader/Drivers/CMSIS/Include
+            )
+
+
+    add_definitions(-DSTM32F103xE -DUSE_HAL_DRIVER -DDEBUG)
+    set(FIRMWARE_LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/Firmware/STM32F103RCTX_FLASH.ld)
+    set(BOOTLOADER_LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/Bootloader/STM32F103RCTX_FLASH.ld)
 
     add_link_options(-Wl,-gc-sections,--print-memory-usage,-Map=${PROJECT_BINARY_DIR}/${PROJECT_NAME}.map)
     add_link_options(-mcpu=cortex-m3 -mthumb -mthumb-interwork)
-    add_link_options(-T ${LINKER_SCRIPT})
 
     #Receiver
-    add_executable(${PROJECT_NAME}-recv.elf ${SOURCES} ${LINKER_SCRIPT})
+    add_executable(${PROJECT_NAME}-recv.elf ${FIRMWARE_SOURCES} ${FIRMWARE_LINKER_SCRIPT})
     target_compile_definitions(${PROJECT_NAME}-recv.elf PRIVATE MODE=1)
+    target_include_directories(${PROJECT_NAME}-recv.elf PRIVATE ${FIRMWARE_INCLUDE_DIRECTORIES})
+    target_link_options(${PROJECT_NAME}-recv.elf PRIVATE -T ${FIRMWARE_LINKER_SCRIPT})
     set(HEX_FILE ${PROJECT_BINARY_DIR}/${PROJECT_NAME}-recv.hex)
     set(BIN_FILE ${PROJECT_BINARY_DIR}/${PROJECT_NAME}-recv.bin)
 
     add_custom_command(TARGET ${PROJECT_NAME}-recv.elf POST_BUILD
             COMMAND ${CMAKE_OBJCOPY} -Oihex $<TARGET_FILE:${PROJECT_NAME}-recv.elf> ${HEX_FILE}
             COMMAND ${CMAKE_OBJCOPY} -Obinary $<TARGET_FILE:${PROJECT_NAME}-recv.elf> ${BIN_FILE}
-            COMMENT "Building ${HEX_FILE}
-Building ${BIN_FILE}")
+            COMMENT "Building ${HEX_FILE} Building ${BIN_FILE}")
 
-    add_executable(${PROJECT_NAME}-send.elf ${SOURCES} ${LINKER_SCRIPT})
+    #Transmitter
+    add_executable(${PROJECT_NAME}-send.elf ${FIRMWARE_SOURCES} ${FIRMWARE_LINKER_SCRIPT})
     target_compile_definitions(${PROJECT_NAME}-send.elf PRIVATE MODE=0)
+    target_include_directories(${PROJECT_NAME}-send.elf PRIVATE ${FIRMWARE_INCLUDE_DIRECTORIES})
+    target_link_options(${PROJECT_NAME}-send.elf PRIVATE -T ${FIRMWARE_LINKER_SCRIPT})
 
     set(HEX_FILE ${PROJECT_BINARY_DIR}/${PROJECT_NAME}-send.hex)
     set(BIN_FILE ${PROJECT_BINARY_DIR}/${PROJECT_NAME}-send.bin)
@@ -180,6 +204,18 @@ Building ${BIN_FILE}")
     add_custom_command(TARGET ${PROJECT_NAME}-send.elf POST_BUILD
             COMMAND ${CMAKE_OBJCOPY} -Oihex $<TARGET_FILE:${PROJECT_NAME}-send.elf> ${HEX_FILE}
             COMMAND ${CMAKE_OBJCOPY} -Obinary $<TARGET_FILE:${PROJECT_NAME}-send.elf> ${BIN_FILE}
-            COMMENT "Building ${HEX_FILE}
-Building ${BIN_FILE}")
+            COMMENT "Building ${HEX_FILE} Building ${BIN_FILE}")
+    #Bootloader
+    add_executable(${PROJECT_NAME}-bootloader.elf ${BOOTLOADER_SOURCES} ${BOOTLOADER_LINKER_SCRIPT})
+    target_compile_definitions(${PROJECT_NAME}-bootloader.elf PRIVATE MODE=0)
+    target_include_directories(${PROJECT_NAME}-bootloader.elf PRIVATE ${BOOTLOADER_INCLUDE_DIRECTORIES})
+    target_link_options(${PROJECT_NAME}-bootloader.elf PRIVATE -T ${BOOTLOADER_LINKER_SCRIPT})
+
+    set(HEX_FILE ${PROJECT_BINARY_DIR}/${PROJECT_NAME}-bootloader.hex)
+    set(BIN_FILE ${PROJECT_BINARY_DIR}/${PROJECT_NAME}-bootloader.bin)
+
+    add_custom_command(TARGET ${PROJECT_NAME}-bootloader.elf POST_BUILD
+            COMMAND ${CMAKE_OBJCOPY} -Oihex $<TARGET_FILE:${PROJECT_NAME}-bootloader.elf> ${HEX_FILE}
+            COMMAND ${CMAKE_OBJCOPY} -Obinary $<TARGET_FILE:${PROJECT_NAME}-bootloader.elf> ${BIN_FILE}
+            COMMENT "Building ${HEX_FILE} Building ${BIN_FILE}")
 endif ()

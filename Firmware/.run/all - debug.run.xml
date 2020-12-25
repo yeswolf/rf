@@ -1,7 +1,7 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="all - debug" type="CompoundRunConfigurationType">
-    <toRun name="RF - transmitter" type="com.jetbrains.cidr.embedded.customgdbserver.type" />
+  <configuration default="false" name="firmware - debug" type="CompoundRunConfigurationType">
     <toRun name="RF - receiver" type="com.jetbrains.cidr.embedded.customgdbserver.type" />
+    <toRun name="RF - transmitter" type="com.jetbrains.cidr.embedded.customgdbserver.type" />
     <method v="2" />
   </configuration>
 </component>
