@@ -10,7 +10,6 @@
   #include <drivers/common/fake_config.h>
 #else
 #include <drivers/common/hal_config.h>
-#include <drivers/i2c_err.h>
 
 #endif
 #include "BootScreen.h"

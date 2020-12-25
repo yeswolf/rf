@@ -26,9 +26,6 @@ extern QueueHandle_t encoderQueue;
 extern QueueHandle_t audioQueue;
 extern QueueHandle_t usbQueue;
 
-extern TaskHandle_t i2cCommTask;
-extern uint8_t i2cTaskRunning;
-extern uint8_t i2cTaskExited;
 extern void TransmitReceiveTask(void *params);
 
 extern void ButtonThread(void *params);

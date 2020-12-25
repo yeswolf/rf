@@ -7,6 +7,7 @@
 
 #include <menu/MenuItem.h>
 #include "Screen.h"
+#include <cmath>
 
 #define DEFAULT_ITEMS_COUNT 8
 

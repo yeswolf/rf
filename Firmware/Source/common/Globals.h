@@ -17,22 +17,18 @@
 #include <menu/screens/FreqScreen.h>
 #include <menu/screens/AudioSettingsScreen.h>
 #include <drivers/SystemDriver.h>
+#include "stm32f1xx_hal.h"
+#include <spi.h>
+#include "Diags.h"
 #ifdef __cplusplus
 extern "C" {
 #endif
 extern Settings settings;
-
 extern Adafruit_SSD1306 display;
 extern NavigationController nav;
-extern BootScreen bootScreen;
-extern MainMenuScreen menuScreen;
-extern FreqScreen freqScreen;
 extern AudioSettingsScreen audioSettingsScreen;
-
-extern SerialEncoderInputSource serialEncoder;
-extern EncoderInputSource realEncoder;
-extern KeyboardInputSource realKeyboard;
-extern SerialKeyboardInputSource serialKbd;
+extern FreqScreen freqScreen;
+extern Diags diags;
 
 extern A7190 rf;
 extern AK4954Source codec;

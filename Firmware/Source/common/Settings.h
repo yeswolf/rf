@@ -8,7 +8,6 @@
 #include <codec/data/AK4954reg.h>
 #include <common/data/I2CSource.h>
 #include <i2c.h>
-#include "Globals_C.h"
 #include <string>
 enum Input {
   LINEIN,

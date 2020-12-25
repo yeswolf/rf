@@ -9,27 +9,20 @@
 #include <spi.h>
 #include <usart.h>
 #include <drivers/common/hal_config.h>
+#include <Diags.h>
 #include "stm32f1xx_hal.h"
 #endif
 
 #include "Globals.h"
 
 Settings settings;
-
-Adafruit_SSD1306 display(&hspi3);
-SystemDriver sys;
-
 NavigationController nav;
-BootScreen bootScreen(&display);
-MainMenuScreen menuScreen(&display);
-FreqScreen freqScreen(&display);
+Adafruit_SSD1306 display(&hspi3);
 AudioSettingsScreen audioSettingsScreen(&display);
+FreqScreen freqScreen(&display);
+SystemDriver sys;
+Diags diags;
 
-SerialEncoderInputSource serialEncoder;
-EncoderInputSource realEncoder(TIM1);
-KeyboardInputSource realKeyboard(BTN_ENCODER_GPIO_Port, BTN_ENCODER_Pin);
-SerialKeyboardInputSource serialKbd;
 
 A7190 rf;
 AK4954Source codec;
-I2CSource devicesBus(&DEVICES_I2C, DEVICES_I2C_DEFAULT_ADDR, false);

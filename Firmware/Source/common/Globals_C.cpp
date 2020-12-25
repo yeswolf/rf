@@ -3,7 +3,7 @@
 //
 
 #include "Globals_C.h"
-int mode = RX;
+int mode = MODE;
 uint32_t audioBuffer[DOUBLE_BUFFER_LENGTH] = {0};
 uint8_t channel = 200;
 uint16_t i2cOwnAddress = 14;

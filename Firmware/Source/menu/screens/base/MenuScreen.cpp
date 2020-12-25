@@ -11,7 +11,7 @@ void MenuScreen::render()
   this->getGraphics()->setTextSize(1);
   this->getGraphics()->setTextColor(WHITE);
   uint8_t y = 0;
-  this->endIndex = startIndex + min((int) items.size(), DEFAULT_ITEMS_COUNT);
+  this->endIndex = startIndex + fmin((int) items.size(), DEFAULT_ITEMS_COUNT);
   if (this->selectedIndex > endIndex - 1)
   {
     this->startIndex++;

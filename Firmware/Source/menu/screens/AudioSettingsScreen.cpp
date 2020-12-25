@@ -2,10 +2,10 @@
 // Created by jetbrains on 19.03.2020.
 //
 
-#include <common/Localization.h>
 #include <common/Settings.h>
 #include <common/Globals.h>
 #include <codec/data/AK4954reg.h>
+#include <common/Localization.h>
 #include "AudioSettingsScreen.h"
 
 AudioSettingsScreen::AudioSettingsScreen(Adafruit_SSD1306 *graphics) : MenuScreen(graphics)

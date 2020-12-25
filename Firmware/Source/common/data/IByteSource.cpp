@@ -56,7 +56,18 @@ IByteSource::WriteRead(uint8_t *txdata, uint8_t *rxdata, uint16_t size, uint8_t 
 
 HAL_StatusTypeDef IByteSource::Strobe(uint8_t *data, uint16_t size, uint32_t timeout)
 {
-  return Send(data, size);
+  Start();
+  HAL_StatusTypeDef result;
+  if (isDma())
+  {
+    result = SendDma(data, size);
+    Wait();
+  } else
+  {
+    result = Send(data, size);
+    Finish();
+  }
+  return result;
 }
 
 IByteSource::IByteSource(bool dma) : IDMASource(dma)

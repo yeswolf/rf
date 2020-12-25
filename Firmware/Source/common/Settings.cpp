@@ -3,7 +3,6 @@
 //
 
 #include <drivers/common/hal_config.h>
-#include <audio.h>
 #include "Settings.h"
 
 Settings::Settings()

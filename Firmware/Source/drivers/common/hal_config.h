@@ -18,7 +18,6 @@ extern "C" {
 #define RF_SPI                  hspi1
 
 #define MAIN_I2C                hi2c1
-#define DEVICES_I2C             hi2c2
 #define DEVICES_I2C_DEFAULT_ADDR  7 << 1
 
 #define AK4954_I2C_ADDR         0x24
