@@ -25,6 +25,9 @@
 /* USER CODE BEGIN INCLUDE */
 #include <common/Globals_C.h>
 #include <SEGGER_RTT.h>
+#include <common/Globals.h>
+#include <logging/LoggerRepository.h>
+#include <logging/Loggers.h>
 
 /* USER CODE END INCLUDE */
 
@@ -158,7 +161,7 @@ static int8_t CDC_Init_FS(void)
   USBD_CDC_SetRxBuffer(&hUsbDeviceFS, UserRxBufferFS);
   UsbItem item;
   item.id = USB_INIT;
-  xQueueSendFromISR(usbQueue, &item, 0);
+  usbSource.Updates->OnNext(&item, true);
   return (USBD_OK);
   /* USER CODE END 3 */
 }
@@ -172,7 +175,7 @@ static int8_t CDC_DeInit_FS(void)
   /* USER CODE BEGIN 4 */
   UsbItem item;
   item.id = USB_DEINIT;
-  xQueueSendFromISR(usbQueue, &item, 0);
+  usbSource.Updates->OnNext(&item, true);
   return (USBD_OK);
   /* USER CODE END 4 */
 }
@@ -290,7 +293,7 @@ static int8_t CDC_Receive_FS(uint8_t* Buf, uint32_t *Len)
     item.id = USB_RECV;
     item.buffer = queueBuffer;
     item.length = lastIndex;
-    xQueueSendFromISR(usbQueue, &item, 0);
+    usbSource.Updates->OnNext(&item, true);
     lastIndex = 0;
   }
   return (USBD_OK);

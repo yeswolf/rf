@@ -41,9 +41,9 @@ typedef struct AudioItem {
 } AudioItem;
 
 typedef enum UsbMessageID {
-  USB_INIT,
-  USB_DEINIT,
-  USB_RECV
+  USB_INIT = 0,
+  USB_DEINIT = 1,
+  USB_RECV = 2
 } UsbMessageID;
 
 typedef struct UsbItem {

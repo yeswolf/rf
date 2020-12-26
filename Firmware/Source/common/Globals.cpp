@@ -22,7 +22,7 @@ AudioSettingsScreen audioSettingsScreen(&display);
 FreqScreen freqScreen(&display);
 SystemDriver sys;
 Diags diags;
-
+USBSource usbSource;
 
 A7190 rf;
 AK4954Source codec;

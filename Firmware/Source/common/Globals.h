@@ -19,6 +19,7 @@
 #include <drivers/SystemDriver.h>
 #include "stm32f1xx_hal.h"
 #include <spi.h>
+#include <usb/data/USBSource.h>
 #include "Diags.h"
 #ifdef __cplusplus
 extern "C" {
@@ -32,7 +33,7 @@ extern Diags diags;
 
 extern A7190 rf;
 extern AK4954Source codec;
-
+extern USBSource usbSource;
 extern SystemDriver sys;
 extern I2CSource devicesBus;
 #ifdef __cplusplus
