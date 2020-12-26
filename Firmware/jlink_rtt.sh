@@ -1,0 +1,1 @@
+JLinkRTTClient -RTTTelnetport $1

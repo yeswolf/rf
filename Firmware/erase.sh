@@ -1,0 +1,1 @@
+/Applications/SEGGER/JLink/JLinkExe -USB $1 -device STM32f103RC -if SWD -speed 50000 -autoconnect 1 -nogui 1 -CommandFile erase.jlink
