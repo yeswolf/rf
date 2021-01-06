@@ -17,6 +17,12 @@ public:
   uint32_t GetTick();
 
   uint32_t tick;
+
+  static uint32_t GetUID0();
+
+  static uint32_t GetUID1();
+
+  static uint32_t GetUID2();
 };
 #ifdef __cplusplus
 }

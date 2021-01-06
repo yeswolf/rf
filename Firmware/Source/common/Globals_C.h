@@ -24,15 +24,12 @@ extern int mode;
 extern uint16_t i2cOwnAddress;
 extern QueueHandle_t encoderQueue;
 extern QueueHandle_t audioQueue;
-extern QueueHandle_t usbQueue;
 
 extern void TransmitReceiveTask(void *params);
 
 extern void ButtonThread(void *params);
 
 extern void DisplayTask(void *params);
-
-extern void UsbTask(void *params);
 
 extern void I2CCommTask(void *params);
 

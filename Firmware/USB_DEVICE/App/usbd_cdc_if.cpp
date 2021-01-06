@@ -161,7 +161,7 @@ static int8_t CDC_Init_FS(void)
   USBD_CDC_SetRxBuffer(&hUsbDeviceFS, UserRxBufferFS);
   UsbItem item;
   item.id = USB_INIT;
-  usbSource.Updates->OnNext(&item, true);
+  usbSource->Updates->OnNext(&item, true);
   return (USBD_OK);
   /* USER CODE END 3 */
 }
@@ -175,7 +175,7 @@ static int8_t CDC_DeInit_FS(void)
   /* USER CODE BEGIN 4 */
   UsbItem item;
   item.id = USB_DEINIT;
-  usbSource.Updates->OnNext(&item, true);
+  usbSource->Updates->OnNext(&item, true);
   return (USBD_OK);
   /* USER CODE END 4 */
 }
@@ -293,7 +293,7 @@ static int8_t CDC_Receive_FS(uint8_t* Buf, uint32_t *Len)
     item.id = USB_RECV;
     item.buffer = queueBuffer;
     item.length = lastIndex;
-    usbSource.Updates->OnNext(&item, true);
+    usbSource->Updates->OnNext(&item, true);
     lastIndex = 0;
   }
   return (USBD_OK);

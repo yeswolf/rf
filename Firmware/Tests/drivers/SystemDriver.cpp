@@ -14,3 +14,18 @@ void SystemDriver::TickInc()
 {
   tick++;
 }
+
+uint32_t SystemDriver::GetUID0()
+{
+  return 1;
+}
+
+uint32_t SystemDriver::GetUID1()
+{
+  return 2;
+}
+
+uint32_t SystemDriver::GetUID2()
+{
+  return 3;
+}

@@ -11,33 +11,50 @@
 #include <cxxabi.h>
 
 template<typename T>
-PublishSubject<T>::PublishSubject(int elements, int minimalStacks)
+PublishSubject<T>::PublishSubject(int elements, int minimalStacks):minimalStacks(minimalStacks), queueElements(elements)
 {
-  LoggerRepository* logger = Loggers::main;
-
   queue = xQueueCreate(elements, sizeof(T));
-
-  PublishSubjectArgs<T>* args  = new PublishSubjectArgs<UsbItem>(queue, this);
-
-  int     status;
+  int status;
   const char *name = abi::__cxa_demangle(typeid(T).name(), 0, 0, &status);
   size_t nameLength = strlen(name);
-  std::string taskName = std::string (name, name+nameLength) + "Task";
+  taskName = std::string(name, name + nameLength) + "Task";
+}
 
+template<typename T>
+void PublishSubject<T>::Start()
+{
+  LoggerRepository *logger = Loggers::main;
+
+  PublishSubjectArgs<T> *args = new PublishSubjectArgs<UsbItem>(queue, this);
   logger->log("Created task name: " + taskName);
-
   xTaskCreate([](void *args) {
-    LoggerRepository* logger = Loggers::main;
-    PublishSubjectArgs<T>* publishSubjectArgs = static_cast<PublishSubjectArgs<T>*>(args);
-    for(;;){
+    LoggerRepository *logger = Loggers::main;
+    PublishSubjectArgs<T> *publishSubjectArgs = static_cast<PublishSubjectArgs<T> *>(args);
+    for (;;)
+    {
       T item;
-      if (xQueueReceive(publishSubjectArgs->queue, &item, 0)){
-        if(publishSubjectArgs->subject->OnReceive != nullptr){
+      if (xQueueReceive(publishSubjectArgs->queue, &item, 0))
+      {
+        if (publishSubjectArgs->subject->OnReceive != nullptr)
+        {
           publishSubjectArgs->subject->OnReceive(item);
         }
       }
     }
-  }, taskName.c_str(), configMINIMAL_STACK_SIZE * minimalStacks, args, configMAX_PRIORITIES - 1, nullptr);
+  }, taskName.c_str(), configMINIMAL_STACK_SIZE * minimalStacks, args, configMAX_PRIORITIES - 1, &task);
+}
+
+template<typename T>
+void PublishSubject<T>::Stop()
+{
+  if (task != nullptr)
+  {
+    vTaskDelete(task);
+  }
+  if (queue != nullptr)
+  {
+    vQueueDelete(queue);
+  }
 }
 
 template<typename T>
@@ -51,5 +68,9 @@ void PublishSubject<T>::OnNext(T *item, bool fromISR)
     xQueueSend(this->queue, item, 0);
   }
 }
-template class PublishSubjectArgs<UsbItem>;
-template class PublishSubject<UsbItem>;
+
+template
+class PublishSubjectArgs<UsbItem>;
+
+template
+class PublishSubject<UsbItem>;

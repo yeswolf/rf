@@ -14,3 +14,18 @@ void SystemDriver::TickInc()
 {
   HAL_IncTick();
 }
+
+uint32_t SystemDriver::GetUID0()
+{
+  return HAL_GetUIDw0();
+}
+
+uint32_t SystemDriver::GetUID1()
+{
+  return HAL_GetUIDw1();
+}
+
+uint32_t SystemDriver::GetUID2()
+{
+  return HAL_GetUIDw2();
+}

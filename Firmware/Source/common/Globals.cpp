@@ -22,7 +22,11 @@ AudioSettingsScreen audioSettingsScreen(&display);
 FreqScreen freqScreen(&display);
 SystemDriver sys;
 Diags diags;
-USBSource usbSource;
+
+USBSource* usbSource = new USBSource();
+RequestSource *requestSource = new RequestSource(usbSource);
+RequestRepository *requestRepository = new RequestRepository(requestSource);
+RequestsHandlerUseCase *requestsHandlerUseCase = new RequestsHandlerUseCase(requestRepository);
 
 A7190 rf;
 AK4954Source codec;

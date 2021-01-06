@@ -20,6 +20,9 @@
 #include "stm32f1xx_hal.h"
 #include <spi.h>
 #include <usb/data/USBSource.h>
+#include <requests/data/RequestSource.h>
+#include <requests/data/RequestRepository.h>
+#include <requests/domain/RequestsHandlerUseCase.h>
 #include "Diags.h"
 #ifdef __cplusplus
 extern "C" {
@@ -33,7 +36,12 @@ extern Diags diags;
 
 extern A7190 rf;
 extern AK4954Source codec;
-extern USBSource usbSource;
+
+extern USBSource* usbSource;
+extern RequestSource* requestSource;
+extern RequestRepository* requestRepository;
+extern RequestsHandlerUseCase* requestsHandlerUseCase;
+
 extern SystemDriver sys;
 extern I2CSource devicesBus;
 #ifdef __cplusplus

@@ -7,20 +7,27 @@
 
 #include <FreeRTOS.h>
 #include <queue.h>
+#include <task.h>
 #include <functional>
-
-
 
 template<typename T>
 class PublishSubject {
+private:
+  QueueHandle_t queue;
+  int queueElements;
+  TaskHandle_t task;
+  int minimalStacks;
+  std::string taskName;
 public:
   PublishSubject(int queueElements, int minimalStacks);
 
-  void OnNext(T* item, bool fromISR = false);
+  void Start();
+
+  void Stop();
+
+  void OnNext(T *item, bool fromISR = false);
 
   std::function<void(T)> OnReceive;
-
-  QueueHandle_t queue;
 };
 
 template<typename T>
@@ -29,9 +36,8 @@ public:
   PublishSubjectArgs(QueueHandle_t queue, PublishSubject<T> *subject) : queue(queue), subject(subject)
   {}
 
-  PublishSubject <T>* subject;
+  PublishSubject<T> *subject;
   QueueHandle_t queue;
 };
-
 
 #endif //RF_PUBLISHSUBJECT_H
