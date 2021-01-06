@@ -29,3 +29,8 @@ uint32_t SystemDriver::GetUID2()
 {
   return 3;
 }
+
+void SystemDriver::Delay(uint32_t ms)
+{
+
+}

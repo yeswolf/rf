@@ -17,6 +17,6 @@ void MenuItem::toggle()
   if (!this->editable)
   {
     saved();
-    settings.save();
+    settingsRepository->SaveSettings(settings);
   }
 }

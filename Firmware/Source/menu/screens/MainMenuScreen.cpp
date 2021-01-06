@@ -6,7 +6,7 @@
 #include "menu/screens/FreqScreen.h"
 #include "menu/screens/VolumeScreen.h"
 #include <menu/screens/AudioSettingsScreen.h>
-#include <common/Settings.h>
+#include <settings/data/Settings.h>
 #include <common/Globals.h>
 #include <common/Localization.h>
 #include <common/Globals_C.h>

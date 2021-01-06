@@ -21,6 +21,8 @@ public:
   static uint32_t GetUID1();
 
   static uint32_t GetUID2();
+
+  void Delay(uint32_t ms);
 };
 #ifdef __cplusplus
 }

@@ -8,7 +8,7 @@
 #include <i2c.h>
 #include <drivers/common/hal_config.h>
 #include <drivers/common/BitUtils.h>
-#include <common/Settings.h>
+#include <settings/data/Settings.h>
 
 #endif
 

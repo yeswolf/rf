@@ -20,29 +20,15 @@ enum Output {
   LINEOUT
 };
 
-#define TOTAL_KEYS 7
-#define MAX_NAME_LENGTH 20
-#define TOTAL_SERIALIZE_LENGTH (TOTAL_KEYS + MAX_NAME_LENGTH + 1 + 1)
-class Settings {
-private:
-  I2CSource* i2c;
-public:
-  I2CSource *getI2C() const;
-
-public:
-  uint32_t mode;
-  bool mute;
+struct Settings {
+  uint8_t mode = MODE;
+  bool mute = false;
   Input inputSource = LINEIN;
   Output outputSource = HEADPHONES;
   uint8_t inputGain = INPUT_GAIN_0DB;
   uint8_t inputVolume = INPUT_VOLUME_ZERO_DB_VALUE;
   uint8_t outputVolume = OUTPUT_VOLUME_ZERO_DB_VALUE;
-  std::string name = "Name";
-  Settings();
-
-  void save();
-  void load();
-  void bytes(uint8_t* bytes);
+  std::string name = std::string ("Name");
 };
 
 #endif //RF_SETTINGS_H

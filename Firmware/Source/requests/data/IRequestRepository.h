@@ -5,7 +5,7 @@
 #ifndef RF_IREQUESTREPOSITORY_H
 #define RF_IREQUESTREPOSITORY_H
 
-#include <common/Settings.h>
+#include <settings/data/Settings.h>
 #include <functional>
 #include "IRequestSource.h"
 

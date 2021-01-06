@@ -31,7 +31,6 @@ void StartupTask(void *args) {
   //Init queues
   encoderQueue = xQueueCreate(5, sizeof(uint8_t));
   audioQueue = xQueueCreate(10, sizeof(AudioItem));
-  settings.load();
   //Init threads
   xTaskCreate(BlinkTask, "BlinkTask", configMINIMAL_STACK_SIZE*2, nullptr, configMAX_PRIORITIES - 1, nullptr);
   xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", configMINIMAL_STACK_SIZE*4, nullptr, configMAX_PRIORITIES - 1, nullptr);
@@ -43,9 +42,11 @@ void StartupTask(void *args) {
   requestsHandlerUseCase->StartListen();
   requestsHandlerUseCase->OnSaveSettings = [logger] (Settings settings){
     logger->log("save settings");
+    settingsRepository->SaveSettings(settings);
   };
   requestsHandlerUseCase->OnGetSettings = [logger] {
     logger->log("get settings");
+    settings = settingsRepository->ReadSettings();
     requestsHandlerUseCase->SendSettings(settings);
   };
 
@@ -113,7 +114,6 @@ void TransmitReceiveTask(void *args) {
   } else {
     HAL_I2S_Transmit_DMA(&hi2s2, (uint16_t *) audioBuffer, DOUBLE_BUFFER_LENGTH);
   }
-  settings.load();
   codec.SetClocksUp();
   if (mode == TX) {
     codec.Record();

@@ -6,7 +6,7 @@
 #define RF_REQUESTMAPPER_H
 
 #include <json/cJSON.h>
-#include <common/Settings.h>
+#include <settings/data/Settings.h>
 
 class RequestMapper {
 public:

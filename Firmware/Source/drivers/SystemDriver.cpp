@@ -29,3 +29,8 @@ uint32_t SystemDriver::GetUID2()
 {
   return HAL_GetUIDw2();
 }
+
+void SystemDriver::Delay(uint32_t ms)
+{
+  HAL_Delay(ms);
+}

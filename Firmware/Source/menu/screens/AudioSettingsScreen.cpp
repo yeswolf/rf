@@ -2,7 +2,7 @@
 // Created by jetbrains on 19.03.2020.
 //
 
-#include <common/Settings.h>
+#include <settings/data/Settings.h>
 #include <common/Globals.h>
 #include <codec/data/AK4954reg.h>
 #include <common/Localization.h>

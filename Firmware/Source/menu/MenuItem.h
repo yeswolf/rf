@@ -4,7 +4,7 @@
 
 #include <cstdint>
 #include <functional>
-#include <common/Settings.h>
+#include <settings/data/Settings.h>
 class MenuItem {
 public:
     MenuItem(uint8_t id);

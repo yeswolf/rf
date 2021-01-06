@@ -24,7 +24,7 @@ HAL_StatusTypeDef I2CSource::Send(uint8_t *data, uint16_t size, uint8_t addr , u
               << ((int) data[i]) << " (0b"
               << std::bitset<8>(data[i])
               << ")";
-    registers[addr][i] = data[i];
+    registers[addr+i][0] = data[i];
   }
   std::cout << " to 0x"
             << setfill('0') << setw(2) << right << hex
@@ -43,7 +43,7 @@ HAL_StatusTypeDef I2CSource::Receive(uint8_t *data, uint16_t size, uint8_t addr,
   std::cout << "receiving";
   for (int i = 0; i < size; ++i)
   {
-    data[i] = registers[addr][i];
+    data[i] = registers[addr+i][0];
     std::cout << " 0x"
               << setfill('0') << setw(2) << right << hex
               << ((int) data[i]) << " (0b"

@@ -1,7 +1,7 @@
 #ifndef RADIO_BOOTSCREEN_H
 #define RADIO_BOOTSCREEN_H
 
-#include <common/Settings.h>
+#include <settings/data/Settings.h>
 #include "base/Screen.h"
 
 

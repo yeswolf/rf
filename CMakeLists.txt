@@ -20,7 +20,6 @@ if (NOT CMAKE_CROSSCOMPILING)
             "Firmware/Source/menu/*.*"
             "Firmware/Source/common"
             "Firmware/Source/common/data/IStringSource.cpp"
-            "Firmware/Source/common/Settings.cpp"
             "Firmware/Source/common/Globals.cpp"
             "Firmware/Source/common/Globals_C.cpp"
             "Firmware/Source/common/Localization.cpp"
@@ -28,6 +27,7 @@ if (NOT CMAKE_CROSSCOMPILING)
             "Firmware/Source/requests/*.*"
             "Firmware/Source/json/cJSON.c"
             "Firmware/Source/logging/*.*"
+            "Firmware/Source/settings/*.*"
             "Firmware/segger"
             )
     file(GLOB_RECURSE SIM_SOURCES
@@ -42,8 +42,7 @@ if (NOT CMAKE_CROSSCOMPILING)
             "Firmware/Source/menu/*.*"
             "Firmware/Source/common"
             "Firmware/Source/common/data/IStringSource.cpp"
-            "Firmware/Source/common/Settings.cpp"
-            "Firmware/Source/common/Settings.cpp"
+            "Firmware/Source/settings/*.*"
             "Firmware/Source/common/Globals.cpp"
             "Firmware/Source/common/Globals_C.cpp"
             "Firmware/Source/common/Localization.cpp"

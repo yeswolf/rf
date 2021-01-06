@@ -23,6 +23,8 @@
 #include <requests/data/RequestSource.h>
 #include <requests/data/RequestRepository.h>
 #include <requests/domain/RequestsHandlerUseCase.h>
+#include <settings/data/SettingsSource.h>
+#include <settings/data/SettingsRepository.h>
 #include "Diags.h"
 #ifdef __cplusplus
 extern "C" {
@@ -44,6 +46,11 @@ extern RequestsHandlerUseCase* requestsHandlerUseCase;
 
 extern SystemDriver sys;
 extern I2CSource devicesBus;
+
+extern I2CSource* flashSource;
+extern SettingsSource *settingsSource;
+extern SettingsRepository *settingsRepository;
+
 #ifdef __cplusplus
 }
 #endif

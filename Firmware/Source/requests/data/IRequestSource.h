@@ -4,7 +4,7 @@
 
 #ifndef RF_IREQUESTSOURCE_H
 #define RF_IREQUESTSOURCE_H
-#include <common/Settings.h>
+#include <settings/data/Settings.h>
 #include <json/cJSON.h>
 #include <functional>
 

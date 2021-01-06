@@ -6,7 +6,7 @@
 #define RF_REQUESTSOURCE_H
 
 #include <usb/data/USBSource.h>
-#include <common/Settings.h>
+#include <settings/data/Settings.h>
 #include <json/cJSON.h>
 #include "IRequestSource.h"
 
