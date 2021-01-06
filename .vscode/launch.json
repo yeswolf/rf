@@ -1,0 +1,34 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "RF",
+            "type": "cppdbg",
+            "program": "${command:cmake.launchTargetPath}",
+            "request": "launch",
+            "args": [],
+            "stopAtEntry": true,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "miDebuggerPath": "/Applications/ARM/bin/arm-none-eabi-gdb",
+            "debugServerPath": "/Applications/SEGGER/JLink_V689b/JLinkGDBServerCLExe",
+            "debugServerArgs": "-port 2334 -telnetport 2335 -RTTTelnetport 2336 -s -device STM32F103RC -endian little -speed 50000 -if swd -vd -nogui -select usb=772833854",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                },
+                {"text": "target remote localhost:2334" },
+                {"text": "file ${command:cmake.launchTargetPath}"},
+                {"text": "load"}, 
+                {"text": "monitor reset"},           
+            ],
+        }
+    ]
+}
