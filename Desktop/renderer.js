@@ -64,11 +64,11 @@ function saveSettingsRequest(){
         let device = devices[index];
         device["name"] = $("#"+device.deviceId0+" div > #name").val();
         device["mute"] = $("#"+device.deviceId0+" div > #mute").prop('checked');
-        device["inputSource"] = $("#"+device.deviceId0 +" > div > #inputSource").val()
-        device["inputGain"] = $("#"+device.deviceId0 +" > div > #inputGain").val()
-        device["inputVolume"] = $("#"+device.deviceId0 +" > div > #inputVolume").val()
-        device["outputSource"] = $("#"+device.deviceId0 +" > div > #outputSource").val()
-        device["outputVolume"] = $("#"+device.deviceId0 +" > div > #outputVolume").val()
+        device["inputSource"] = parseInt($("#"+device.deviceId0 +" > div > #inputSource").val());
+        device["inputGain"] = parseInt($("#"+device.deviceId0 +" > div > #inputGain").val())
+        device["inputVolume"] = parseInt($("#"+device.deviceId0 +" > div > #inputVolume").val())
+        device["outputSource"] = parseInt($("#"+device.deviceId0 +" > div > #outputSource").val())
+        device["outputVolume"] = parseInt($("#"+device.deviceId0 +" > div > #outputVolume").val())
     }
     request["devices"] = devices;
     return JSON.stringify(request);
