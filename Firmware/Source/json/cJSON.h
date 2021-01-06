@@ -22,7 +22,6 @@
 
 #ifndef cJSON__h
 #define cJSON__h
-
 #ifdef __cplusplus
 extern "C"
 {
@@ -84,7 +83,7 @@ then using the CJSON_API_VISIBILITY flag to "export" the same symbols the way CJ
 #define CJSON_VERSION_PATCH 13
 
 #include <stddef.h>
-
+#include <stdint.h>
 /* cJSON Types: */
 #define cJSON_Invalid (0)
 #define cJSON_False  (1 << 0)
