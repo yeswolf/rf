@@ -106,8 +106,6 @@
 extern USBD_HandleTypeDef hUsbDeviceFS;
 
 /* USER CODE BEGIN EXPORTED_VARIABLES */
-extern uint32_t AddressMyApplicationBegin;
-extern uint32_t AddressMyApplicationEnd;
 #define FLASH_ERASE_TIME    (uint16_t)50
 #define FLASH_PROGRAM_TIME  (uint16_t)50
 /* USER CODE END EXPORTED_VARIABLES */
@@ -205,9 +203,16 @@ uint16_t MEM_If_Erase_FS(uint32_t Add)
     FLASH_EraseInitTypeDef eraseinitstruct;
 
     /* Get the number of sector to erase from 1st sector*/
-    NbOfPages = ((AddressMyApplicationEnd - AddressMyApplicationBegin) / FLASH_PAGE_SIZE) + 1;
+    uint32_t flashEnd = 0;
+    #if defined(FLASH_BANK2_END)
+       flashEnd = FLASH_BANK2_END;
+    #else
+       flashEnd = FLASH_BANK1_END;
+    #endif
+
+    NbOfPages = ((flashEnd - USBD_DFU_APP_DEFAULT_ADD) / FLASH_PAGE_SIZE) + 1;
     eraseinitstruct.TypeErase = FLASH_TYPEERASE_PAGES;
-    eraseinitstruct.PageAddress = AddressMyApplicationBegin;
+    eraseinitstruct.PageAddress = USBD_DFU_APP_DEFAULT_ADD;
     eraseinitstruct.NbPages = NbOfPages;
     status = HAL_FLASHEx_Erase(&eraseinitstruct, &PageError);
 

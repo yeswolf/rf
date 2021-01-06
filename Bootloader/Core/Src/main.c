@@ -59,8 +59,6 @@ typedef  void (*pFunction)(void);
 
 pFunction JumpToApplication;
 uint32_t JumpAddress;
-uint32_t AddressMyApplicationBegin  = 0x08008000;
-uint32_t AddressMyApplicationEnd = 0x0807FFFF;
 
 /* USER CODE END 0 */
 
