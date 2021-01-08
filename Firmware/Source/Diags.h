@@ -6,7 +6,7 @@
 #define RF_DIAGS_H
 
 class Diags {
-private:
+public:
   uint32_t transferred = 0;
   uint32_t start = 0;
   uint32_t seconds = 0;
@@ -16,7 +16,9 @@ private:
   uint32_t rssi = 0;
   uint32_t mbps = 0;
   uint32_t packetLength = 0;
-
+  uint32_t audioPackets = 0;
+  uint32_t gotAudio = 0;
+  uint32_t indicator = 0;
 public:
   uint32_t getPacketLength() const
   {
@@ -90,6 +92,8 @@ public:
     bytesPerSecond = packetLength * sizeof(uint32_t) * packetsPerSecond;
     bitsPerSecond = 8 * bytesPerSecond;
     mbps = bitsPerSecond / 1024 / 1024;
+    audioPackets = gotAudio / seconds;
+    indicator = !indicator;
   }
 };
 

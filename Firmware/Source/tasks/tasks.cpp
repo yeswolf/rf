@@ -71,10 +71,13 @@ void DisplayTask(void *args) {
   sources.push_back(&realEncoder);
   nav.setInputSources(sources);
   nav.push(&bootScreen);
-  nav.push(&menuScreen);
+//  nav.push(&menuScreen);
   for (;;) {
+    display.clearDisplay();
+    bootScreen.render();
+
     display.display();
-    vTaskDelay(1000);
+    vTaskDelay(100);
   }
 }
 
@@ -128,39 +131,26 @@ void TransmitReceiveTask(void *args) {
     if (mode == TX) {
       AudioItem item{};
       if (xQueueReceive(audioQueue, &item, 0) == pdTRUE) {
-//        if(measuremenets == MAX_MEASUREMENTS){
-//          channel++;
-//          rf.SetCH(channel);
-//          measuremenets = 0;
-//        }
-//        if(channel == 255){
-//          channel = 0;
-//        }
+//      for (int i = 0; i < PACKET_LENGTH; ++i)
+//      {
+//        item.packet[i] = i;
+//      }
         rf.StrobeCmd(CMD_TFR);
         rf.WriteFIFO((uint8_t *) (item.packet), PACKET_LENGTH * sizeof(uint32_t));
         rf.StrobeCmd(CMD_TX);
         rf.Start();
         rf.Wait();
-//        measuremenets++;
+        diags.setRssi(rf.ReadRSSI());
+
         diags.incTransferred();
       }
     } else {
       AudioItem item{};
-//      if(measuremenets == MAX_MEASUREMENTS){
-//        channel++;
-//        rf.SetCH(channel);
-//        measuremenets = 0;
-//      }
-//      if (channel == 255)
-//      {
-//        channel = 0;
-//      }
       rf.StrobeCmd(CMD_RFR);
       rf.StrobeCmd(CMD_RX);
       rf.Start();
       rf.Wait();
       diags.setRssi(rf.ReadRSSI());
-//      measuremenets++;
       rf.ReadFIFO((uint8_t *) item.packet, PACKET_LENGTH * sizeof(uint32_t));
       xQueueSend(audioQueue, &item, 0);
       diags.incTransferred();

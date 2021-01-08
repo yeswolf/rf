@@ -4,10 +4,13 @@
 
 #ifndef TESTS
 #include <i2c.h>
+#include <common/Globals.h>
 #endif
 #include <cstdio>
 #ifdef TESTS
   #include <drivers/common/fake_config.h>
+#include <common/Globals.h>
+
 #else
 #include <drivers/common/hal_config.h>
 
@@ -21,12 +24,20 @@ BootScreen::BootScreen(Adafruit_SSD1306 *graphics) : Screen(graphics) {
 
 void BootScreen::render()
 {
-
   getGraphics()->setTextColor(WHITE);
   getGraphics()->setCursor(0, 0);
-  getGraphics()->println("Booting2...");
-  getGraphics()->println("Started scanning...");
-  getGraphics()->println("Fihished");
+  getGraphics()->print("BPS: ");
+  getGraphics()->println(diags.getBitsPerSecond());
+  getGraphics()->print("Packets: ");
+  getGraphics()->println(diags.getPacketsPerSecond());
+  getGraphics()->print("Got audio: ");
+  getGraphics()->println(diags.audioPackets);
+  getGraphics()->print("RSSI: ");
+  getGraphics()->println(diags.getRssi());
+  if (diags.indicator)
+  {
+    getGraphics()->println("...");
+  }
   Screen::render();
 }
 

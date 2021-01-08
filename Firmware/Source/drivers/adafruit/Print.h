@@ -25,6 +25,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <cstring>
+#include <string>
 
 #define DEC 10
 #define HEX 16

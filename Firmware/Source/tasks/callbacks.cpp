@@ -19,6 +19,7 @@ void HAL_I2C_MemRxCpltCallback(I2C_HandleTypeDef *hi2c) {
 }
 
 void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s) {
+  diags.gotAudio++;
   AudioItem newItem{};
   for (uint32_t i = BUFFER_LENGTH; i < BUFFER_LENGTH * 2; ++i) {
     newItem.packet[i - BUFFER_LENGTH] = audioBuffer[i * 2];
@@ -27,6 +28,7 @@ void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hi2s) {
 }
 
 void HAL_I2S_RxHalfCpltCallback(I2S_HandleTypeDef *hi2s) {
+  diags.gotAudio++;
   AudioItem newItem{};
   for (uint32_t i = 0; i < BUFFER_LENGTH; ++i) {
     newItem.packet[i] = audioBuffer[i * 2];
@@ -35,6 +37,7 @@ void HAL_I2S_RxHalfCpltCallback(I2S_HandleTypeDef *hi2s) {
 }
 
 void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s) {
+  diags.gotAudio++;
   AudioItem item{};
   if (xQueueReceiveFromISR(audioQueue, &item, NULL) == pdTRUE) {
     for (uint32_t i = BUFFER_LENGTH; i < BUFFER_LENGTH * 2; ++i) {
@@ -45,6 +48,7 @@ void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s) {
 }
 
 void HAL_I2S_TxHalfCpltCallback(I2S_HandleTypeDef *hi2s) {
+  diags.gotAudio++;
   AudioItem item{};
   if (xQueueReceiveFromISR(audioQueue, &item, NULL) == pdTRUE) {
     for (uint32_t i = 0; i < BUFFER_LENGTH; ++i) {
