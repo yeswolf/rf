@@ -33,7 +33,7 @@ void PublishSubject<T>::Start()
     for (;;)
     {
       T item;
-      if (xQueueReceive(publishSubjectArgs->queue, &item, 0))
+      if (xQueueReceive(publishSubjectArgs->queue, &item, portMAX_DELAY))
       {
         if (publishSubjectArgs->subject->OnReceive != nullptr)
         {

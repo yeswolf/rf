@@ -32,9 +32,9 @@ void StartupTask(void *args) {
   encoderQueue = xQueueCreate(5, sizeof(uint8_t));
   audioQueue = xQueueCreate(10, sizeof(AudioItem));
   //Init threads
-  xTaskCreate(BlinkTask, "BlinkTask", configMINIMAL_STACK_SIZE*2, nullptr, configMAX_PRIORITIES - 1, nullptr);
+//  xTaskCreate(BlinkTask, "BlinkTask", configMINIMAL_STACK_SIZE*2, nullptr, configMAX_PRIORITIES - 1, nullptr);
   xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", configMINIMAL_STACK_SIZE*4, nullptr, configMAX_PRIORITIES - 1, nullptr);
-  xTaskCreate(DisplayTask, "DisplayTask", configMINIMAL_STACK_SIZE*2, nullptr, configMAX_PRIORITIES - 1, nullptr);
+//  xTaskCreate(DisplayTask, "DisplayTask", configMINIMAL_STACK_SIZE*2, nullptr, configMAX_PRIORITIES - 1, nullptr);
   xTaskCreate(ButtonTask, "ButtonTask", configMINIMAL_STACK_SIZE*2, nullptr, configMAX_PRIORITIES - 1, nullptr);
 
   LoggerRepository* logger = Loggers::main;
@@ -71,13 +71,12 @@ void DisplayTask(void *args) {
   sources.push_back(&realEncoder);
   nav.setInputSources(sources);
   nav.push(&bootScreen);
-//  nav.push(&menuScreen);
-  for (;;) {
-    display.clearDisplay();
-    bootScreen.render();
+  nav.push(&menuScreen);
+  display.display();
 
+  for (;;) {
     display.display();
-    vTaskDelay(100);
+    vTaskDelay(10);
   }
 }
 
@@ -98,8 +97,7 @@ void BlinkTask(void *args) {
   {
     HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_11);
 //    logger->log("Free heap size " + std::to_string(xPortGetFreeHeapSize()));
-    HAL_Delay(100);
-    osDelay(1);
+    vTaskDelay(1000);
   }
 }
 
