@@ -32,9 +32,8 @@ void StartupTask(void *args) {
   encoderQueue = xQueueCreate(5, sizeof(uint8_t));
   audioQueue = xQueueCreate(10, sizeof(AudioItem));
   //Init threads
-//  xTaskCreate(BlinkTask, "BlinkTask", configMINIMAL_STACK_SIZE*2, nullptr, configMAX_PRIORITIES - 1, nullptr);
   xTaskCreate(TransmitReceiveTask, "TransmitReceiveTask", configMINIMAL_STACK_SIZE*4, nullptr, configMAX_PRIORITIES - 1, nullptr);
-//  xTaskCreate(DisplayTask, "DisplayTask", configMINIMAL_STACK_SIZE*2, nullptr, configMAX_PRIORITIES - 1, nullptr);
+  xTaskCreate(DisplayTask, "DisplayTask", configMINIMAL_STACK_SIZE*2, nullptr, configMAX_PRIORITIES - 1, nullptr);
   xTaskCreate(ButtonTask, "ButtonTask", configMINIMAL_STACK_SIZE*2, nullptr, configMAX_PRIORITIES - 1, nullptr);
 
   LoggerRepository* logger = Loggers::main;
@@ -76,7 +75,7 @@ void DisplayTask(void *args) {
 
   for (;;) {
     display.display();
-    vTaskDelay(10);
+    vTaskDelay(10000);
   }
 }
 
@@ -129,17 +128,12 @@ void TransmitReceiveTask(void *args) {
     if (mode == TX) {
       AudioItem item{};
       if (xQueueReceive(audioQueue, &item, 0) == pdTRUE) {
-//      for (int i = 0; i < PACKET_LENGTH; ++i)
-//      {
-//        item.packet[i] = i;
-//      }
         rf.StrobeCmd(CMD_TFR);
         rf.WriteFIFO((uint8_t *) (item.packet), PACKET_LENGTH * sizeof(uint32_t));
         rf.StrobeCmd(CMD_TX);
         rf.Start();
         rf.Wait();
         diags.setRssi(rf.ReadRSSI());
-
         diags.incTransferred();
       }
     } else {
