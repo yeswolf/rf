@@ -28,7 +28,7 @@ RequestSource *requestSource = new RequestSource(usbSource);
 RequestRepository *requestRepository = new RequestRepository(requestSource);
 RequestsHandlerUseCase *requestsHandlerUseCase = new RequestsHandlerUseCase(requestRepository);
 
-I2CSource *flashSource = new I2CSource(&MAIN_I2C, FLASH_ADDR, false);
+I2CSource *flashSource = new I2CSource(&MAIN_I2C, FLASH_ADDR, true);
 SettingsSource *settingsSource = new SettingsSource(flashSource);
 SettingsRepository *settingsRepository = new SettingsRepository(settingsSource);
 

@@ -15,7 +15,7 @@
 #include "AK4954Source.h"
 #include "AK4954reg.h"
 
-AK4954Source::AK4954Source() : ICodecSource(&MAIN_I2C, AK4954_I2C_ADDR, false)
+AK4954Source::AK4954Source() : ICodecSource(&MAIN_I2C, AK4954_I2C_ADDR, true)
 {}
 
 void AK4954Source::SetBeepFrequency(uint8_t freq)
