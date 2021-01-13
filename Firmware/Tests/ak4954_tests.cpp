@@ -4,7 +4,7 @@
 #include <drivers/common/BitUtils.h>
 #include <common/Globals.h>
 
-void ResetRegisters(AK4954Source* source)
+void ResetCodec(AK4954Source* source)
 {
   for (int i = 0; i < 512; ++i)
   {
@@ -13,6 +13,7 @@ void ResetRegisters(AK4954Source* source)
       source->registers[i][j] = 0;
     }
   }
+  codec.setDma(false);
 }
 
 TEST_CASE("Utils")
@@ -34,7 +35,7 @@ TEST_CASE("Utils")
 
 TEST_CASE("Loopback", "[AK4954]")
 {
-  ResetRegisters(&codec);
+  ResetCodec(&codec);
   codec.SetClocksUp();
   codec.SetMicPower(true, 2);
   codec.SetMicGain(0b00000110);
@@ -65,7 +66,7 @@ TEST_CASE("Loopback", "[AK4954]")
 TEST_CASE("Filters", "[AK4954]"){
   SECTION("Gain")
   {
-    ResetRegisters(&codec);
+    ResetCodec(&codec);
     codec.SetHighPassCutOffFrequency(2);
     REQUIRE(codec.registers[DIGITAL_FILTER_SELECT1][0] == 0b00000100);
     codec.SetAdcSharpRollOffFilter(true);
@@ -77,7 +78,7 @@ TEST_CASE("Filters", "[AK4954]"){
 TEST_CASE("Input volume", "[AK4954]"){
   SECTION("Gain")
   {
-    ResetRegisters(&codec);
+    ResetCodec(&codec);
     codec.SetMicGain(INPUT_GAIN_20DB);
     REQUIRE(codec.registers[SIGNAL_SELECT_1_REG][0] == 0b00000010);
     codec.SetMicGain(INPUT_GAIN_0DB);
@@ -89,7 +90,7 @@ TEST_CASE("Clocks", "[AK4954]")
 {
   SECTION("Clocks up")
   {
-    ResetRegisters(&codec);
+    ResetCodec(&codec);
     codec.SetClocksUp();
     REQUIRE(codec.registers[POWER_MAN_1_REG][0] == 0x40);
     REQUIRE(codec.registers[MODE_CONTROL_1_REG][0] == 0x07);
@@ -102,7 +103,7 @@ TEST_CASE("Beep", "[AK4954]")
 {
   SECTION("Beep Empty")
   {
-    ResetRegisters(&codec);
+    ResetCodec(&codec);
     REQUIRE(codec.registers[BEEP_VOLUME_REG][0] == 0x00);
     codec.Beep(true);
     REQUIRE(codec.registers[BEEP_VOLUME_REG][0] == 0x80);
@@ -111,7 +112,7 @@ TEST_CASE("Beep", "[AK4954]")
   }
   SECTION("Beep With Volume")
   {
-    ResetRegisters(&codec);
+    ResetCodec(&codec);
     codec.SetBeepVolume(0b00010100);
     REQUIRE(codec.registers[BEEP_VOLUME_REG][0] == 0b00010100);
     codec.Beep(true);
